@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro - Andrade Pet</title>
+<script type="application/json" id="cfg">{"loja":"Andrade Pet","whatsLoja":"5574999350749","api":"https://script.google.com/macros/s/AKfycbzgKZfhyPH6JyYMGOwGwyrgesk10agIy-YOLGUqzHwAiVWOuRBo8a6o551rm921dnl0/exec"}</script>
+<style>
+  :root {
+    --verde: #2e5449; --verde-claro: #e8f0ec; --texto: #1f2a27; --suave: #5f6b67;
+    --borda: #cfd8d4; --erro: #b3261e; --fundo: #f6f8f7; --branco: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--verde); color: #fff; padding: 18px 16px 22px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
+  main { max-width: 520px; margin: -10px auto 32px; padding: 0 12px; }
+  .card { background: var(--branco); border-radius: 12px; padding: 18px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 14px; }
+  .passos { display: flex; gap: 6px; margin: 0 0 14px; }
+  .passos span { flex: 1; height: 5px; border-radius: 3px; background: var(--borda); }
+  .passos span.on { background: var(--verde); }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .sub { color: var(--suave); font-size: 14px; margin: 0 0 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  label small { font-weight: 400; color: var(--suave); }
+  input[type=text], input[type=tel], input[type=date], select {
+    width: 100%; padding: 11px 12px; font: inherit; border: 1px solid var(--borda);
+    border-radius: 8px; background: #fff; color: var(--texto); }
+  input:focus, select:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+  .linha { display: flex; gap: 10px; }
+  .linha > div { flex: 1; min-width: 0; }
+  .linha > div.curto { flex: 0 0 34%; }
+  .erro-campo { color: var(--erro); font-size: 13px; margin-top: 3px; display: none; }
+  .invalido input, .invalido select, .invalido .opcoes { border-color: var(--erro); }
+  .invalido .erro-campo { display: block; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid transparent; border-radius: 8px; }
+  .opcoes label { margin: 0; font-weight: 500; flex: 1 1 auto; }
+  .opcoes input { position: absolute; opacity: 0; pointer-events: none; }
+  .opcoes span { display: block; text-align: center; padding: 10px 8px; border: 1px solid var(--borda);
+    border-radius: 8px; cursor: pointer; background: #fff; }
+  .opcoes span small { display: block; color: var(--suave); font-size: 12px; font-weight: 400; }
+  .opcoes input:checked + span { background: var(--verde-claro); border-color: var(--verde); color: var(--verde); font-weight: 700; }
+  .opcoes input:focus-visible + span { outline: 2px solid var(--verde); }
+  .porte span { min-width: 92px; }
+  .aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-top: 16px; }
+  .aceite input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; }
+  button { font: inherit; font-weight: 700; border-radius: 8px; padding: 12px 14px; cursor: pointer;
+    border: 1px solid var(--verde); background: var(--verde); color: #fff; flex: 1; }
+  button.sec { background: #fff; color: var(--verde); }
+  button.link { background: none; border: none; color: var(--verde); padding: 6px 0; flex: none; text-decoration: underline; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .pet { border-top: 1px solid var(--borda); padding-top: 6px; margin-top: 14px; }
+  .pet:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .pet-topo { display: flex; justify-content: space-between; align-items: center; }
+  .pet-topo h3 { font-size: 15px; margin: 8px 0 0; }
+  .aviso { background: #fdecea; color: var(--erro); padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; margin-top: 12px; }
+  .ok { text-align: center; padding: 28px 16px; }
+  .ok .icone { width: 56px; height: 56px; border-radius: 50%; background: var(--verde-claro); color: var(--verde);
+    display: grid; place-items: center; margin: 0 auto 12px; font-size: 30px; }
+  .rodape { text-align: center; color: var(--suave); font-size: 13px; }
+  .rodape a { color: var(--verde); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="tituloLoja">Andrade Pet</h1>
+  <p>Cadastro para banho e tosa</p>
+</header>
+<main>
+  <div class="passos" aria-hidden="true"><span id="p1" class="on"></span><span id="p2"></span></div>
+
+  <!-- ETAPA 1: TUTOR -->
+  <form id="etapa1" class="card" novalidate>
+    <h2>Seus dados</h2>
+    <p class="sub">Etapa 1 de 2. Leva menos de 2 minutos.</p>
+
+    <div class="campo" data-req><label for="nome">Nome completo</label>
+      <input type="text" id="nome" autocomplete="name" maxlength="120">
+      <div class="erro-campo">Informe seu nome.</div></div>
+
+    <div class="campo"><label for="apelido">Como prefere ser chamado(a)? <small>(opcional)</small></label>
+      <input type="text" id="apelido" autocomplete="nickname" maxlength="40"></div>
+
+    <div class="linha">
+      <div class="campo"><label for="nascimento">Data de nascimento <small>(opcional)</small></label>
+        <input type="date" id="nascimento" autocomplete="bday">
+        <div class="erro-campo">Data inválida.</div></div>
+      <div class="campo" data-req><label for="whatsapp">WhatsApp</label>
+        <input type="tel" id="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="16">
+        <div class="erro-campo">Número com DDD.</div></div>
+    </div>
+
+    <div class="linha">
+      <div class="campo curto" data-req><label for="cep">CEP</label>
+        <input type="text" id="cep" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9">
+        <div class="erro-campo" id="cepErro">CEP com 8 números.</div></div>
+      <div class="campo" data-req><label for="municipio">Município</label>
+        <input type="text" id="municipio" autocomplete="address-level2" maxlength="60">
+        <div class="erro-campo">Informe o município.</div></div>
+    </div>
+
+    <div class="campo" data-req><label for="endereco">Endereço <small>(rua, avenida)</small></label>
+      <input type="text" id="endereco" autocomplete="address-line1" maxlength="120">
+      <div class="erro-campo">Informe o endereço.</div></div>
+
+    <div class="linha">
+      <div class="campo curto" data-req><label for="numero">Nº</label>
+        <input type="text" id="numero" maxlength="10" placeholder="ou S/N">
+        <div class="erro-campo">Informe o nº.</div></div>
+      <div class="campo" data-req><label for="bairro">Bairro</label>
+        <input type="text" id="bairro" autocomplete="address-level3" maxlength="60">
+        <div class="erro-campo">Informe o bairro.</div></div>
+    </div>
+
+    <div class="campo"><label for="referencia">Ponto de referência <small>(opcional)</small></label>
+      <input type="text" id="referencia" maxlength="120" placeholder="Ex.: perto da praça"></div>
+
+    <div class="btns"><button type="submit">Continuar</button></div>
+  </form>
+
+  <!-- ETAPA 2: PETS -->
+  <form id="etapa2" class="card" novalidate hidden>
+    <h2>Seu pet</h2>
+    <p class="sub">Etapa 2 de 2. Tem mais de um? Use "Adicionar outro pet".</p>
+    <div id="listaPets"></div>
+    <button type="button" class="link" id="maisPet">+ Adicionar outro pet</button>
+
+    <label class="aceite" id="aceiteBox"><input type="checkbox" id="aceite">
+      <span>Autorizo a <b class="nomeLoja">loja</b> a guardar estes dados para agendamentos e para falar comigo pelo WhatsApp.</span></label>
+
+    <div class="aviso" id="aviso" role="alert"></div>
+    <div class="btns">
+      <button type="button" class="sec" id="voltar">Voltar</button>
+      <button type="submit" id="enviar">Concluir cadastro</button>
+    </div>
+  </form>
+
+  <!-- FIM -->
+  <div id="fim" class="card ok" hidden>
+    <div class="icone" aria-hidden="true">✓</div>
+    <h2 id="fimTitulo">Cadastro feito!</h2>
+    <p class="sub" id="fimTexto"></p>
+    <p class="sub">Já pode voltar para o WhatsApp e combinar o horário com a gente.</p>
+  </div>
+
+  <p class="rodape" id="rodape" hidden>Dúvidas? <a id="linkLoja" href="#">Fale com a loja no WhatsApp</a></p>
+</main>
+
+<template id="tplPet">
+  <div class="pet">
+    <div class="pet-topo"><h3 class="pet-titulo">Pet</h3>
+      <button type="button" class="link rm">Remover</button></div>
+    <div class="campo" data-req><label>Nome do pet</label>
+      <input type="text" name="nome" maxlength="40">
+      <div class="erro-campo">Informe o nome do pet.</div></div>
+    <div class="campo" data-req data-radio="sexo"><label>Sexo</label>
+      <div class="opcoes">
+        <label><input type="radio" value="Macho"><span>Macho</span></label>
+        <label><input type="radio" value="Fêmea"><span>Fêmea</span></label>
+      </div>
+      <div class="erro-campo">Escolha o sexo.</div></div>
+    <div class="campo" data-req><label>Raça</label>
+      <input type="text" name="raca" list="racas" maxlength="40" placeholder="Ex.: Shih Tzu, SRD (vira-lata)">
+      <div class="erro-campo">Informe a raça (ou SRD).</div></div>
+    <div class="campo" data-req data-radio="porte"><label>Porte</label>
+      <div class="opcoes porte">
+        <label><input type="radio" value="Mini"><span>Mini<small>até 3 kg</small></span></label>
+        <label><input type="radio" value="Pequeno"><span>Pequeno<small>3 a 10 kg</small></span></label>
+        <label><input type="radio" value="Médio"><span>Médio<small>10 a 25 kg</small></span></label>
+        <label><input type="radio" value="Grande"><span>Grande<small>25 a 45 kg</small></span></label>
+        <label><input type="radio" value="Gigante"><span>Gigante<small>acima de 45 kg</small></span></label>
+      </div>
+      <div class="erro-campo">Escolha o porte.</div></div>
+  </div>
+</template>
+
+<datalist id="racas">
+  <option value="SRD (vira-lata)"><option value="Shih Tzu"><option value="Poodle"><option value="Lhasa Apso">
+  <option value="Yorkshire"><option value="Maltês"><option value="Pinscher"><option value="Spitz Alemão (Lulu)">
+  <option value="Chihuahua"><option value="Dachshund (Salsicha)"><option value="Bulldog Francês"><option value="Pug">
+  <option value="Beagle"><option value="Schnauzer"><option value="Cocker Spaniel"><option value="Border Collie">
+  <option value="Labrador"><option value="Golden Retriever"><option value="Pastor Alemão"><option value="Husky Siberiano">
+  <option value="Chow Chow"><option value="Pit Bull"><option value="Rottweiler"><option value="Gato SRD"><option value="Persa">
+</datalist>
+
+<script>
+(function () {
+  var CFG = { loja: 'Andrade Pet', whats: '', whatsLoja: '' };
+  try { var c = JSON.parse(document.getElementById('cfg').textContent); for (var k in c) CFG[k] = c[k]; } catch (e) {}
+  if (!CFG.whats) { var mw = /[?&]w=(\d+)/.exec(location.search); if (mw) CFG.whats = mw[1].slice(0, 13); }
+
+  // Dentro do Google usa google.script.run. Fora (site/index.html) manda para o Apps Script por fetch.
+  // Sem nenhum dos dois (teste local) usa um servidor de mentira.
+  var servidor = (window.google && google.script && google.script.run) ? null : CFG.api ? {
+    salvarCadastro: function (d, ok, falha) {
+      fetch(CFG.api, { method: 'POST', body: JSON.stringify({ acao: 'salvarCadastro', dados: d }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok) ok(j); else falha(new Error((j && j.erro) || 'Não foi possível enviar.')); })
+        .catch(function () { falha(new Error('Sem conexão com a loja. Confira a internet.')); });
+    }
+  } : {
+    salvarCadastro: function (d, ok, falha) {
+      window.__ultimoEnvio = d;
+      setTimeout(function () { ok({ ok: true, nome: d.cliente.apelido || d.cliente.nome.split(' ')[0], pets: d.pets.map(function (p) { return p.nome; }) }); }, 500);
+    }
+  };
+  function chamar(nome, dados, ok, falha) {
+    if (servidor) return servidor[nome](dados, ok, falha);
+    google.script.run.withSuccessHandler(ok).withFailureHandler(falha)[nome](dados);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var digitos = function (v) { return String(v || '').replace(/\D/g, ''); };
+
+  document.title = 'Cadastro - ' + CFG.loja;
+  $('tituloLoja').textContent = CFG.loja;
+  Array.prototype.forEach.call(document.querySelectorAll('.nomeLoja'), function (el) { el.textContent = CFG.loja; });
+  if (CFG.whatsLoja) {
+    $('linkLoja').href = 'https://wa.me/' + CFG.whatsLoja;
+    $('rodape').hidden = false;
+  }
+
+  // ----- máscaras -----
+  function mascaraFone(v) {
+    var d = digitos(v);
+    if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    d = d.slice(0, 11);
+    if (d.length <= 2) return d;
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+  $('whatsapp').addEventListener('input', function () { this.value = mascaraFone(this.value); });
+  if (CFG.whats) $('whatsapp').value = mascaraFone(CFG.whats);
+
+  $('cep').addEventListener('input', function () {
+    var d = digitos(this.value).slice(0, 8);
+    this.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+    if (d.length === 8) buscarCep(d);
+  });
+
+  var ultimoCep = '';
+  function buscarCep(d) {
+    if (d === ultimoCep) return;
+    ultimoCep = d;
+    fetch('https://viacep.com.br/ws/' + d + '/json/')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var campo = $('cep').closest('.campo');
+        if (j.erro) { $('cepErro').textContent = 'CEP não encontrado. Confira ou preencha o endereço.'; campo.classList.add('invalido'); return; }
+        campo.classList.remove('invalido');
+        $('cepErro').textContent = 'CEP com 8 números.';
+        if (j.logradouro) $('endereco').value = j.logradouro;
+        if (j.bairro) $('bairro').value = j.bairro;
+        if (j.localidade) $('municipio').value = j.localidade + (j.uf ? ' - ' + j.uf : '');
+        (j.logradouro ? $('numero') : $('endereco')).focus();
+        ['endereco', 'bairro', 'municipio'].forEach(function (id) { $(id).closest('.campo').classList.remove('invalido'); });
+      })
+      .catch(function () { /* sem internet para o CEP: o cliente digita */ });
+  }
+
+  // ----- validação -----
+  function valorCampo(campo) {
+    var radio = campo.getAttribute('data-radio');
+    if (radio) { var m = campo.querySelector('input:checked'); return m ? m.value : ''; }
+    return campo.querySelector('input,select').value.trim();
+  }
+  function validar(form) {
+    var primeiro = null;
+    Array.prototype.forEach.call(form.querySelectorAll('.campo'), function (campo) {
+      var v = valorCampo(campo), ok = true, input = campo.querySelector('input');
+      if (campo.hasAttribute('data-req') && !v) ok = false;
+      if (input && input.id === 'whatsapp' && v) ok = [10, 11].indexOf(digitos(v).length) >= 0;
+      if (input && input.id === 'cep' && v) ok = digitos(v).length === 8;
+      if (input && input.id === 'nascimento' && v) { var dt = new Date(v + 'T12:00'); ok = !isNaN(dt) && dt < new Date() && dt.getFullYear() > 1900; }
+      campo.classList.toggle('invalido', !ok);
+      if (!ok && !primeiro) primeiro = campo;
+    });
+    if (primeiro) { var alvo = primeiro.querySelector('input'); if (alvo) alvo.focus(); primeiro.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return !primeiro;
+  }
+  document.addEventListener('input', function (e) { var c = e.target.closest && e.target.closest('.campo'); if (c) c.classList.remove('invalido'); });
+  document.addEventListener('change', function (e) { var c = e.target.closest && e.target.closest('.campo'); if (c) c.classList.remove('invalido'); });
+
+  // ----- pets -----
+  var contador = 0;
+  function adicionarPet() {
+    contador++;
+    var n = $('tplPet').content.firstElementChild.cloneNode(true);
+    Array.prototype.forEach.call(n.querySelectorAll('[data-radio]'), function (grupo) {
+      var nome = grupo.getAttribute('data-radio') + '_' + contador;
+      Array.prototype.forEach.call(grupo.querySelectorAll('input[type=radio]'), function (r) { r.name = nome; });
+    });
+    n.querySelector('.rm').addEventListener('click', function () { n.remove(); numerar(); });
+    $('listaPets').appendChild(n);
+    numerar();
+    return n;
+  }
+  function numerar() {
+    var pets = $('listaPets').querySelectorAll('.pet');
+    Array.prototype.forEach.call(pets, function (p, i) {
+      p.querySelector('.pet-titulo').textContent = pets.length > 1 ? 'Pet ' + (i + 1) : 'Dados do pet';
+      p.querySelector('.rm').hidden = pets.length === 1;
+    });
+  }
+  $('maisPet').addEventListener('click', function () {
+    var n = adicionarPet(); n.querySelector('input[name=nome]').focus();
+  });
+  adicionarPet();
+
+  // ----- navegação -----
+  function mostrar(etapa) {
+    $('etapa1').hidden = etapa !== 1;
+    $('etapa2').hidden = etapa !== 2;
+    $('fim').hidden = etapa !== 3;
+    $('p1').classList.toggle('on', etapa >= 1);
+    $('p2').classList.toggle('on', etapa >= 2);
+    window.scrollTo(0, 0);
+  }
+  $('etapa1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (validar(this)) { mostrar(2); $('listaPets').querySelector('input[name=nome]').focus(); }
+  });
+  $('voltar').addEventListener('click', function () { mostrar(1); });
+
+  $('etapa2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('aviso').style.display = 'none';
+    if (!validar(this)) return;
+    if (!$('aceite').checked) { mostrarAviso('Para concluir, marque a autorização de uso dos dados.'); $('aceite').focus(); return; }
+
+    var dados = {
+      cliente: {
+        nome: $('nome').value, apelido: $('apelido').value, nascimento: $('nascimento').value,
+        whatsapp: $('whatsapp').value, cep: $('cep').value, endereco: $('endereco').value,
+        numero: $('numero').value, bairro: $('bairro').value, municipio: $('municipio').value,
+        referencia: $('referencia').value, aceite: true
+      },
+      pets: Array.prototype.map.call($('listaPets').querySelectorAll('.pet'), function (p) {
+        var r = function (g) { var m = p.querySelector('[data-radio=' + g + '] input:checked'); return m ? m.value : ''; };
+        return { nome: p.querySelector('input[name=nome]').value, sexo: r('sexo'), raca: p.querySelector('input[name=raca]').value, porte: r('porte') };
+      })
+    };
+
+    var btn = $('enviar');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    chamar('salvarCadastro', dados, function (res) {
+      var nomes = res.pets.join(', ').replace(/, ([^,]*)$/, ' e $1');
+      $('fimTitulo').textContent = 'Pronto, ' + res.nome + '!';
+      $('fimTexto').textContent = 'Recebemos o seu cadastro e o de ' + nomes + '.';
+      mostrar(3);
+    }, function (err) {
+      btn.disabled = false; btn.textContent = 'Concluir cadastro';
+      mostrarAviso((err && err.message ? err.message.replace(/^Error:\s*/, '') : 'Não foi possível enviar.') + ' Tente de novo.');
+    });
+  });
+  function mostrarAviso(t) { $('aviso').textContent = t; $('aviso').style.display = 'block'; }
+})();
+</script>
+</body>
+</html>
