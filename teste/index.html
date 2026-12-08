@@ -203,6 +203,39 @@
   .horas input:checked + span { background: var(--verde); border-color: var(--verde); color: #fff; }
   .lista input:focus-visible + span, .dias input:focus-visible + span, .horas input:focus-visible + span { box-shadow: 0 0 0 3px rgba(46,84,73,.3); }
   .vazio { grid-column: 1 / -1; color: var(--suave); font-size: 15px; margin: 0; padding: 6px 0; }
+  /* clube (plano mensal) e pacote filhote */
+  .abas { display: flex; margin-top: 18px; background: var(--fundo); border-radius: 12px; padding: 4px; }
+  .abas button { flex: 1 1 0; min-height: 48px; font-size: 15px; padding: 4px 6px; border-radius: 9px; border: 0;
+    background: transparent; color: var(--suave); line-height: 1.2; }
+  .abas button + button { margin-left: 4px; }
+  .abas button[aria-selected=true] { background: #fff; color: var(--verde); box-shadow: 0 1px 3px rgba(20,40,34,.18); }
+  .lista label > span.desab { background: #f4f6f5; color: var(--suave); cursor: not-allowed; }
+  .lista input:disabled + span { cursor: not-allowed; }
+  .datas { list-style: none; margin: 0; padding: 0; }
+  .datas li { border: 1.5px solid var(--verde-medio); border-radius: 10px; padding: 10px 12px; background: var(--verde-claro); }
+  .datas li + li { margin-top: 8px; }
+  .datas li.conflito { border-color: var(--erro); background: var(--erro-claro); }
+  .datas .dt { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .datas .dt small { font-weight: 600; color: var(--verde); margin-left: 8px; flex: none; }
+  .datas li.conflito .dt small { color: var(--erro); }
+  .datas .itens { font-size: 13px; color: var(--suave); margin-top: 2px; }
+  .datas button.sec { min-height: 44px; font-size: 15px; margin-top: 8px; width: 100%; }
+  .troca { margin-top: 8px; }
+  .troca select { display: block; width: 100%; height: 48px; font: inherit; font-size: 16px; padding: 0 10px; margin: 4px 0 10px;
+    border: 1.5px solid var(--borda); border-radius: 10px; background: #fff; color: var(--texto); }
+  .troca label { font-size: 14px; margin: 0; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 18px; color: var(--verde);
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borda); }
+  .total > span:first-child { white-space: nowrap; margin-right: 10px; }
+  .total > span + span { text-align: right; }
+  .total small { display: block; font-size: 13px; font-weight: 600; color: var(--zap); }
+  .total s { font-weight: 400; color: var(--suave); font-size: 14px; margin-right: 6px; }
+  .regras { margin: 14px 0 0; padding: 12px 12px 12px 30px; background: var(--fundo); border-radius: 10px; font-size: 14px; }
+  .regras li + li { margin-top: 4px; }
+  .regras-tit { font-weight: 700; font-size: 15px; margin: 16px 0 0; }
+  .aceite.clube { margin-top: 10px; background: #fff; border: 1.5px solid var(--borda); min-height: 48px; }
+  .alerta-cli { background: #fff4d6; color: #6b4f00; border-radius: 10px; padding: 10px 12px; font-size: 15px; font-weight: 600; margin-top: 12px; }
+  .ok .lista-datas { text-align: left; margin: 10px auto 4px; padding-left: 20px; font-size: 15px; max-width: 340px; }
   .ok .resumo { font-size: 17px; font-weight: 700; color: var(--verde); margin: 10px 0 6px; }
   .ok button.largo { margin-top: 12px; }
   [hidden] { display: none !important; }
@@ -344,9 +377,40 @@
     </div>
 
     <fieldset class="ag-sec" id="agPetBox"><legend>Pet</legend><div class="lista" id="agPets"></div></fieldset>
+    <div class="abas" id="agModo" role="tablist" aria-label="Tipo de agendamento" hidden>
+      <button type="button" role="tab" id="abaAvulso" aria-selected="true">Banho avulso</button>
+      <button type="button" role="tab" id="abaClube" aria-selected="false">Clube (plano mensal)</button>
+    </div>
     <fieldset class="ag-sec" id="agServBox" hidden><legend>Serviço</legend><div class="lista" id="agServs"></div></fieldset>
     <fieldset class="ag-sec" id="agDiaBox" hidden><legend>Dia</legend><div class="dias" id="agDias"></div></fieldset>
     <fieldset class="ag-sec" id="agHoraBox" hidden><legend>Horário</legend><div class="horas" id="agHoras" aria-live="polite"></div></fieldset>
+
+    <!-- CLUBE ANDRADE PET (plano mensal) E PACOTE FILHOTE -->
+    <div id="plBox" hidden>
+      <fieldset class="ag-sec"><legend>Plano</legend><div class="lista" id="plNiveis"></div></fieldset>
+      <fieldset class="ag-sec" id="plIdadeBox" hidden><legend id="plIdadeTit">O pet tem até 6 meses?</legend><div class="opcoes" id="plIdade"></div>
+        <p class="nota" id="plIdadeNao" hidden></p></fieldset>
+      <fieldset class="ag-sec" id="plFreqBox" hidden><legend>Frequência <small>(preço por mês)</small></legend><div class="lista" id="plFreq"></div></fieldset>
+      <fieldset class="ag-sec" id="plExtrasBox" hidden><legend id="plExtrasTit">Extras</legend><div class="opcoes" id="plExtras"></div></fieldset>
+      <fieldset class="ag-sec" id="plDiaBox" hidden><legend>1º banho: dia</legend><div class="dias" id="plDias"></div></fieldset>
+      <fieldset class="ag-sec" id="plHoraBox" hidden><legend>1º banho: horário</legend><div class="horas" id="plHoras" aria-live="polite"></div></fieldset>
+      <fieldset class="ag-sec" id="plDatasBox" hidden><legend>Datas do plano</legend>
+        <p class="sub" id="plDatasSub">Todos os banhos no mesmo horário. Se alguma data estiver ocupada, troque só ela.</p>
+        <ul class="datas" id="plDatas" aria-live="polite"></ul>
+        <div class="alerta-cli" id="plAParte" hidden>Desembolo e pelo muito embolado são cobrados à parte.</div>
+        <div class="total" id="plTotal"></div>
+        <p class="regras-tit">Regras do clube</p>
+        <ol class="regras">
+          <li>Pagamento antecipado. O plano vale 30 dias a partir do 1º banho; banho não usado não acumula para o mês seguinte.</li>
+          <li>Horário garantido: quem é do clube pode marcar até 30 dias à frente.</li>
+          <li>Vagas limitadas por dia.</li>
+          <li>Falta sem avisar 24 h antes conta como banho usado.</li>
+          <li>Desembolo e pelo muito embolado são cobrados à parte.</li>
+          <li>Reajuste uma vez por ano, com aviso de 30 dias.</li>
+        </ol>
+        <label class="aceite clube"><input type="checkbox" id="plAceite"><span>Li e concordo com as regras do clube</span></label>
+      </fieldset>
+    </div>
 
     <div class="aviso" id="avisoAg" role="alert" hidden></div>
     <div class="btns"><button type="button" id="confirmar">Confirmar agendamento</button></div>
@@ -355,9 +419,10 @@
   <!-- AGENDADO -->
   <div id="agendado" class="card ok" hidden>
     <div class="icone" aria-hidden="true">&#10003;</div>
-    <h2>Agendamento feito!</h2>
+    <h2 id="agFeitoTit">Agendamento feito!</h2>
     <p class="resumo" id="agResumo"></p>
-    <p class="sub">A loja vai confirmar pelo WhatsApp.</p>
+    <ol class="lista-datas" id="agDatasFim" hidden></ol>
+    <p class="sub" id="agFeitoSub">A loja vai confirmar pelo WhatsApp.</p>
     <a class="botao" id="agZap" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>Falar com a loja no WhatsApp</span></a>
     <button type="button" class="sec largo" id="outroPet">Agendar outro pet</button>
   </div>
@@ -470,45 +535,76 @@
     verificarCadastro: postar('verificarCadastro'),
     clienteBuscar: postar('cliente.buscar'),
     clienteHorarios: postar('cliente.horarios'),
-    clienteAgendar: postar('cliente.agendar')
+    clienteAgendar: postar('cliente.agendar'),
+    clientePlanoSimular: postar('cliente.planoSimular'),
+    clientePlanoContratar: postar('cliente.planoContratar')
   } : servidorDemo();
 
   // ----- servidor de mentira (teste local, sem "api") -----
-  // Clientes de teste: (74) 99999-0000 = Maria (Thor e Luna, CPF 529.982.247-25) e (74) 98888-7777 = João (só a Mel).
+  // Clientes de teste: (74) 99999-0000 = Maria (Thor e Luna, CPF 529.982.247-25) e (74) 98888-7777 = João (Mel Mini com pelo
+  // longo muito embolado, Bob Grande, Gigi Gigante). Segundo pet da Maria no Clube ganha 10%.
   function servidorDemo() {
     var MENTIRA_CPF = '52998224725';
     var db = {
       clientes: {
         '74999990000': { nome: 'Maria', cpf: MENTIRA_CPF, pets: [{ id: 'P0001', nome: 'Thor', porte: 'Médio', raca: 'SRD' }, { id: 'P0005', nome: 'Luna', porte: 'Pequeno', raca: 'Poodle' }] },
-        '74988887777': { nome: 'João', cpf: '', pets: [{ id: 'P0002', nome: 'Mel', porte: 'Mini', raca: 'Shih Tzu' }] }
+        '74988887777': { nome: 'João', cpf: '', pets: [{ id: 'P0002', nome: 'Mel', porte: 'Mini', raca: 'Shih Tzu' },
+          { id: 'P0003', nome: 'Bob', porte: 'Grande', raca: 'Labrador' }, { id: 'P0006', nome: 'Gigi', porte: 'Gigante', raca: 'São Bernardo' }] }
       },
-      ags: [], seqPet: 10
+      ags: [], seqPet: 10, seqPlano: 0
     };
     window.__demo = db;
-    var precos = { Pequeno: 40, 'Médio': 50, Grande: 70, Gigante: 90, 'Chow Chow': 120 };
+    // Mesmos preços da aba Serviços (Pequeno, Médio, Grande, Gigante) e mesmas regras do Agenda.gs (resumidas).
+    var PORTES_D = ['Pequeno', 'Médio', 'Grande', 'Gigante'];
+    var AVULSOS = [['Banho', [35, 45, 65, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85]],
+      ['Banho + tosa na tesoura', [75, 85, 95]], ['Banho + tosa bebê', [85, 95, 100]]];
+    var CLUBE = { Essencial: [[66, 85, 125, 145], [125, 160, 235, 270]], Cuidado: [[125, 145, 180, 199], [210, 245, 315, 350]], Completo: [[169, 189, 225], [259, 295, 365]] };
+    var TODO = { Essencial: [], Cuidado: ['Corte de unha', 'Higienização dental'], Completo: ['Corte de unha', 'Higienização dental'] };
+    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa na máquina', 'Antipulgas e carrapaticida'] };
+    var FILHOTE = { Pequeno: 95, 'Médio': 120 };
+    var DUR = { Pequeno: 30, 'Médio': 40, Grande: 60, Gigante: 60 };
     var janelas = [[], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660]]];
     function w(v) { var d = digitos(v); return d.length > 11 && d.indexOf('55') === 0 ? d.slice(2) : d; }
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
     function hm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+    function mais(data, n) { var p = data.split('-'); return iso(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
+    function slug(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    function porteDe(p) { return p.porte === 'Mini' ? 'Pequeno' : p.porte; }
     function servicos(p) {
-      var porte = p.porte === 'Mini' ? 'Pequeno' : /chow/i.test(p.raca || '') ? 'Chow Chow' : p.porte, base = precos[porte] || 40, n = 0;
-      return [['Banho', 0], ['Banho + tosa higiênica', 10], ['Banho + tosa na máquina', 30], ['Banho + tosa na tesoura', 45]].map(function (s) {
-        return { codigo: String(900 + Object.keys(precos).indexOf(porte) * 10 + n++), servico: s[0], preco: base + s[1], pacote: false };
-      }).concat([{ codigo: String(990 + Object.keys(precos).indexOf(porte)), servico: 'Pacote mensal (4 banhos)', preco: base * 3.5, pacote: true }]);
+      var porte = porteDe(p), i = PORTES_D.indexOf(porte), chow = /chow/i.test(p.raca || '');
+      var out = AVULSOS.map(function (s, n) { return { codigo: String(900 + i * 10 + n), servico: s[0], preco: s[1][i], pacote: false }; })
+        .filter(function (s) { return s.preco != null; });
+      if (chow) out.push({ codigo: '950', servico: 'Banho (Chow Chow)', preco: 75, pacote: false });
+      return out.sort(function (a, b) { return a.preco - b.preco; });
     }
-    function dias() {
+    function planos(p) {
+      var porte = porteDe(p), i = PORTES_D.indexOf(porte), out = [];
+      Object.keys(CLUBE).forEach(function (nv) {
+        ['quinzenal', 'semanal'].forEach(function (fq, f) {
+          var preco = CLUBE[nv][f][i];
+          if (preco == null) return; // Completo Gigante: não existe
+          var nome = 'Clube ' + nv + ' ' + fq;
+          out.push({ codigo: slug(nome + ' ' + porte), servico: nome, preco: preco, clube: true, filhote: false, nivel: nv, freq: fq,
+            banhos: f ? 4 : 2, repetir: f ? 7 : 14, todo: TODO[nv], umaVez: UMAVEZ[nv] });
+        });
+      });
+      if (FILHOTE[porte]) out.push({ codigo: slug('Pacote Filhote (3 banhos) ' + porte), servico: 'Pacote Filhote (3 banhos)', preco: FILHOTE[porte],
+        clube: false, filhote: true, nivel: '', freq: 'semanal', banhos: 3, repetir: 7, todo: [], umaVez: [] });
+      return out;
+    }
+    function dias(n) {
       var out = [], hoje = new Date(), agora = hoje.getHours() * 60 + hoje.getMinutes() + 60;
-      for (var i = 0; i < 14; i++) {
+      for (var i = 0; i < (n || 14); i++) {
         var d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i), jan = janelas[d.getDay()];
         out.push({ data: iso(d), aberto: jan.length > 0 && (i > 0 || jan.some(function (j) { return j[1] > agora; })) });
       }
       return out;
     }
-    function livres(data, dur) {
+    function livres(data, dur, extra) {
       var p = data.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), agora = new Date(), out = [];
       var lim = data === iso(agora) ? agora.getHours() * 60 + agora.getMinutes() + 60 : -1;
-      var oc = db.ags.filter(function (a) { return a.data === data; });
+      var oc = db.ags.concat(extra || []).filter(function (a) { return a.data === data; });
       janelas[d.getDay()].forEach(function (j) {
         for (var s = j[0]; s + dur <= j[1]; s += 30) {
           if (s < lim) continue;
@@ -524,10 +620,77 @@
       if (!c) return { erro: 'Não encontramos seu cadastro. Faça o cadastro para poder agendar.' };
       if (!pet) return { erro: 'Este pet não está no seu cadastro. Atualize a página e tente de novo.' };
       if (!s) return { erro: 'Este serviço não está disponível para o ' + pet.nome + '. Atualize a página e escolha outro.' };
-      return { c: c, pet: pet, s: s, dur: /tosa/i.test(s.servico) ? 90 : 60 };
+      return { c: c, pet: pet, s: s, dur: DUR[porteDe(pet)] + (/tosa/i.test(s.servico) ? 40 : 0) };
     }
+    // ----- planos (mesmas regras do montarPlano_ do Agenda.gs, resumidas) -----
+    function acharPlano(q) {
+      var c = db.clientes[w(q.whatsapp)];
+      var pet = c && c.pets.filter(function (p) { return p.id === q.idPet; })[0];
+      if (!c) return { erro: 'Não encontramos seu cadastro. Faça o cadastro para poder agendar.' };
+      if (!pet) return { erro: 'Este pet não está no seu cadastro. Atualize a página e tente de novo.' };
+      var s = planos(pet).filter(function (x) { return x.codigo === q.codigo; })[0];
+      if (!s) return { erro: 'Este plano não está disponível para o porte do ' + pet.nome + '.' };
+      if (s.filhote && q.filhote !== true) return { erro: 'O Pacote Filhote é só para pet com até 6 meses.' };
+      var hoje = iso(new Date());
+      if (db.ags.some(function (a) { return a.plano && a.idPet === pet.id && a.data >= hoje; })) return { erro: pet.nome + ' já tem um plano ativo. Um novo plano só depois do último banho do atual.' };
+      if (!q.data || q.data < hoje || q.data > mais(hoje, 29)) return { erro: 'O 1º banho do plano tem que ser entre hoje e os próximos 30 dias.' };
+      if (!janelas[dataDe(q.data).getDay()].length) return { erro: 'A loja não atende neste dia. Escolha outro.' };
+      return { c: c, pet: pet, s: s };
+    }
+    function montarPlano(x, q) {
+      var s = x.s, fim = mais(q.data, 29), hoje = iso(new Date()), banhos = [], extra = [];
+      for (var i = 0; i < s.banhos; i++) {
+        var tr = (q.banhos || [])[i] || {}, data = mais(q.data, i * s.repetir), outra = i > 0 && tr.data ? tr.data : '';
+        if (outra) data = outra;
+        var hora = tr.hora || (outra ? '' : q.hora || '');
+        var itens = s.todo.concat(i === (q.extrasEm === 'ultimo' ? s.banhos - 1 : 0) ? s.umaVez : []);
+        var dur = DUR[porteDe(x.pet)] + (itens.some(function (t) { return /hidrata/i.test(t); }) ? 10 : 0) + (itens.some(function (t) { return /tosa/i.test(t); }) ? 40 : 0);
+        var b = { n: i + 1, data: data, hora: hora, ok: false, motivo: '', livres: [], itens: itens };
+        if (data < q.data || data > fim) b.motivo = 'Fora dos 30 dias do plano.';
+        else if (banhos.some(function (y) { return y.data === data; })) b.motivo = 'Já tem outro banho do plano neste dia.';
+        else if (!janelas[dataDe(data).getDay()].length) b.motivo = 'A loja não atende neste dia.';
+        else if (data < hoje) b.motivo = 'Este dia já passou.';
+        else {
+          b.livres = livres(data, dur, extra);
+          if (!hora) b.motivo = 'Escolha o horário.';
+          else if (b.livres.indexOf(hora) < 0) b.motivo = 'Horário ocupado.';
+          else b.ok = true;
+        }
+        if (b.ok) { var p = hora.split(':'), ini = +p[0] * 60 + +p[1]; b.fim = hm(ini + dur); extra.push({ data: data, ini: ini, fim: ini + dur }); }
+        b._dur = dur;
+        banhos.push(b);
+      }
+      // desconto: outro pet da mesma casa com Clube ainda valendo
+      var outro = s.clube && db.ags.some(function (a) { return a.plano && a.clube && a.idPet !== x.pet.id && x.c.pets.some(function (p) { return p.id === a.idPet; }) && a.validade >= hoje; });
+      var desconto = outro ? 10 : 0, cheio = s.preco;
+      var diasJ = []; for (var k = 0; k < 30; k++) { var dk = mais(q.data, k); diasJ.push({ data: dk, aberto: janelas[dataDe(dk).getDay()].length > 0 }); }
+      return { ok: banhos.every(function (y) { return y.ok; }), codigo: s.codigo, nome: s.servico, clube: s.clube, filhote: s.filhote, nivel: s.nivel, freq: s.freq,
+        dataFim: fim, preco: Math.round(cheio * (100 - desconto)) / 100, precoCheio: cheio, desconto: desconto,
+        descontoTxt: desconto ? desconto + '% de desconto: segundo pet da casa' : '', cobradoAParte: x.pet.nome === 'Mel', dias: diasJ, banhos: banhos };
+    }
+    function semDur(pl) { pl = JSON.parse(JSON.stringify(pl)); pl.banhos.forEach(function (b) { delete b._dur; }); return pl; }
     function depois(fn, ms) { return function (d, ok, falha) { setTimeout(function () { fn(d, ok, falha); }, ms || 350); }; }
     return {
+      clientePlanoSimular: depois(function (q, ok, falha) {
+        var x = acharPlano(q);
+        if (x.erro) return falha(new Error(x.erro));
+        ok({ ok: true, plano: semDur(montarPlano(x, q)) });
+      }),
+      clientePlanoContratar: depois(function (q, ok, falha) {
+        if (q.aceite !== true) return falha(new Error('Para contratar, marque "Li e concordo com as regras do clube".'));
+        var x = acharPlano(q);
+        if (x.erro) return falha(new Error(x.erro));
+        var pl = montarPlano(x, q);
+        if (!pl.ok) return falha(new Error('Estas datas não estão livres: ' + pl.banhos.filter(function (b) { return !b.ok; }).map(function (b) { return b.n + 'º banho ' + ddmm(b.data) + ' (' + b.motivo.replace(/\.$/, '') + ')'; }).join('; ') + '. Troque o horário delas.'));
+        var id = 'PL' + ('000' + (++db.seqPlano)).slice(-4);
+        pl.banhos.forEach(function (b) {
+          var p = b.hora.split(':'), ini = +p[0] * 60 + +p[1];
+          db.ags.push({ idPet: x.pet.id, data: b.data, ini: ini, fim: ini + b._dur, plano: id, clube: pl.clube, validade: pl.dataFim });
+        });
+        pl = semDur(pl); pl.id = id; pl.pet = x.pet.nome;
+        window.__ultimoPlano = { pedido: q, plano: pl };
+        ok({ ok: true, plano: pl });
+      }, 500),
       verificarCadastro: depois(function (q, ok) {
         (window.__verificacoes = window.__verificacoes || []).push(q);
         var c = db.clientes[w(q.whatsapp)];
@@ -549,8 +712,8 @@
       clienteBuscar: depois(function (q, ok) {
         var c = db.clientes[w(q.whatsapp)];
         if (!c) return ok({ ok: true, achou: false });
-        ok({ ok: true, achou: true, nome: c.nome, dias: dias(),
-          pets: c.pets.map(function (p) { return { id: p.id, nome: p.nome, porte: p.porte, servicos: servicos(p) }; }) });
+        ok({ ok: true, achou: true, nome: c.nome, dias: dias(), diasPlano: dias(30), idadeFilhote: 6, descontoSegundoPet: 10,
+          pets: c.pets.map(function (p) { return { id: p.id, nome: p.nome, porte: p.porte, servicos: servicos(p), planos: planos(p) }; }) });
       }),
       clienteHorarios: depois(function (q, ok, falha) {
         var x = achar(q);
@@ -561,7 +724,7 @@
         var x = achar(q);
         if (x.erro) return falha(new Error(x.erro));
         var hoje = iso(new Date());
-        var futuros = db.ags.filter(function (a) { return a.idPet === x.pet.id && a.data >= hoje; }).length;
+        var futuros = db.ags.filter(function (a) { return !a.plano && a.idPet === x.pet.id && a.data >= hoje; }).length;
         if (futuros >= 3) return falha(new Error(x.pet.nome + ' já tem ' + futuros + ' agendamentos marcados. Para marcar outro, fale com a loja pelo WhatsApp.'));
         if (livres(q.data, x.dur).indexOf(q.hora) < 0) return falha(new Error('O horário ' + q.hora + ' não está mais livre. Escolha outro.'));
         var p = q.hora.split(':'), ini = +p[0] * 60 + +p[1];
@@ -1033,6 +1196,8 @@
     AG = { pet: null, serv: null, data: '', hora: '' };
     seqHoras++;
     aviso('avisoAg', '');
+    MODO = 'avulso'; PL = null; seqPl++;
+    $('agModo').hidden = true; $('plBox').hidden = true;
     $('agServBox').hidden = true; $('agDiaBox').hidden = true; $('agHoraBox').hidden = true;
     var pets = (CLI && CLI.pets) || [], box = $('agPets');
     limpar(box);
@@ -1066,7 +1231,11 @@
         el('span', { class: 'preco', text: reais(s.preco) })
       ], function () { escolherServ(s); }));
     });
-    atualizarBotao();
+    // Clube / Pacote Filhote
+    PL = null; seqPl++;
+    $('agModo').hidden = !(p.planos && p.planos.length);
+    desenharNiveis(p);
+    definirModo('avulso');
   }
 
   function escolherServ(s) {
@@ -1119,10 +1288,278 @@
   }
 
   function atualizarBotao() {
+    if (MODO === 'clube') {
+      $('confirmar').textContent = PL && PL.sim && PL.sim.ok && PL.hora ? 'Contratar plano (' + reais(PL.sim.preco) + ')' : 'Contratar plano';
+      return;
+    }
     $('confirmar').textContent = AG.hora ? 'Confirmar agendamento (' + AG.hora + ')' : 'Confirmar agendamento';
   }
 
+  // ===================== CLUBE ANDRADE PET (plano mensal) E PACOTE FILHOTE =====================
+  // PL = {nivel, filhote (resposta da idade), serv (plano escolhido), extrasEm, data, hora, trocas:[{data, hora}], abertos:{}, sim}
+  var MODO = 'avulso', PL = null, seqPl = 0;
+  var NIVEIS = ['Essencial', 'Cuidado', 'Completo'];
+
+  function definirModo(m) {
+    MODO = m;
+    $('abaAvulso').setAttribute('aria-selected', m === 'avulso' ? 'true' : 'false');
+    $('abaClube').setAttribute('aria-selected', m === 'clube' ? 'true' : 'false');
+    var av = m === 'avulso';
+    $('agServBox').hidden = !av;
+    $('agDiaBox').hidden = !av || !AG.serv;
+    $('agHoraBox').hidden = !av || !AG.serv || !AG.data;
+    $('plBox').hidden = av;
+    aviso('avisoAg', '');
+    atualizarBotao();
+  }
+  $('abaAvulso').addEventListener('click', function () { definirModo('avulso'); });
+  $('abaClube').addEventListener('click', function () { definirModo('clube'); });
+
+  function minusc(lista) { return lista.map(function (x) { return String(x).charAt(0).toLowerCase() + String(x).slice(1); }); }
+  function freqTxt(s) { return s.repetir === 7 ? 'Toda semana' : s.repetir === 14 ? 'A cada 15 dias' : 'A cada ' + s.repetir + ' dias'; }
+  /** "Banho + unha e dental em todo banho; 1 vez no mês: hidratação profunda" */
+  function incluiTxt(s) {
+    var t = s.todo && s.todo.length ? 'Banho + ' + juntar(minusc(s.todo)) + ' em todo banho' : 'Banho';
+    if (s.umaVez && s.umaVez.length) t += '; 1 vez no mês: ' + juntar(minusc(s.umaVez));
+    return t;
+  }
+
+  /** Lista de planos do pet: níveis do clube (sem linha para o porte = "Consulte a loja") e o Pacote Filhote. */
+  function desenharNiveis(p) {
+    var box = $('plNiveis'); limpar(box);
+    ['plIdadeBox', 'plFreqBox', 'plExtrasBox', 'plDiaBox', 'plHoraBox', 'plDatasBox'].forEach(function (id) { $(id).hidden = true; });
+    $('plAceite').checked = false;
+    var planos = p.planos || [], niveis = NIVEIS.slice();
+    planos.forEach(function (s) { if (s.clube && s.nivel && niveis.indexOf(s.nivel) < 0) niveis.push(s.nivel); });
+    niveis.forEach(function (nv) {
+      var doNivel = planos.filter(function (s) { return s.clube && s.nivel === nv; });
+      if (!doNivel.length) {
+        box.appendChild(opcao('plNivel', nv, false, [el('span', {}, ['Clube ' + nv, el('small', { text: 'Consulte a loja para o porte ' + (p.porte || '') })])], null, true));
+        box.lastChild.querySelector('span').className = 'desab';
+        return;
+      }
+      var menor = Math.min.apply(null, doNivel.map(function (s) { return s.preco; }));
+      box.appendChild(opcao('plNivel', nv, false, [
+        el('span', {}, ['Clube ' + nv, el('small', { text: incluiTxt(doNivel[0]) })]),
+        el('span', { class: 'preco', text: 'desde ' + reais(menor) })
+      ], function () { escolherNivel(nv, doNivel); }));
+    });
+    planos.filter(function (s) { return s.filhote; }).forEach(function (s) {
+      box.appendChild(opcao('plNivel', s.codigo, false, [
+        el('span', {}, [s.servico, el('small', { text: s.banhos + ' banhos, 1 a cada ' + s.repetir + ' dias. Para filhote até ' + idadeFilhote() + ' meses.' })]),
+        el('span', { class: 'preco', text: reais(s.preco) })
+      ], function () { escolherFilhote(s); }));
+    });
+  }
+  function idadeFilhote() { return (CLI && CLI.idadeFilhote) || 6; }
+
+  function novoPlano(extra) {
+    seqPl++;
+    PL = { nivel: '', filhote: null, serv: null, extrasEm: 'primeiro', data: '', hora: '', trocas: [], abertos: {}, sim: null };
+    for (var k in extra || {}) PL[k] = extra[k];
+    ['plIdadeBox', 'plFreqBox', 'plExtrasBox', 'plDiaBox', 'plHoraBox', 'plDatasBox'].forEach(function (id) { $(id).hidden = true; });
+    aviso('avisoAg', '');
+    atualizarBotao();
+  }
+
+  function escolherNivel(nv, lista) {
+    novoPlano({ nivel: nv });
+    var box = $('plFreq'); limpar(box);
+    lista.slice().sort(function (a, b) { return b.repetir - a.repetir; }).forEach(function (s) {
+      box.appendChild(opcao('plFreq', s.codigo, false, [
+        el('span', {}, [freqTxt(s), el('small', { text: s.banhos + ' banhos no mês' })]),
+        el('span', { class: 'preco', text: reais(s.preco) + '/mês' })
+      ], function () { PL.serv = s; mostrarExtrasEDias(); }));
+    });
+    $('plFreqBox').hidden = false;
+    $('plFreqBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function escolherFilhote(s) {
+    novoPlano({ nivel: 'Filhote' });
+    $('plIdadeTit').textContent = 'O pet tem até ' + idadeFilhote() + ' meses?';
+    var box = $('plIdade'); limpar(box);
+    [['sim', 'Sim'], ['nao', 'Não']].forEach(function (o) {
+      box.appendChild(opcao('plIdade', o[0], false, [o[1]], function () {
+        PL.filhote = o[0] === 'sim';
+        $('plIdadeNao').hidden = PL.filhote;
+        $('plIdadeNao').textContent = 'O Pacote Filhote é só para pet com até ' + idadeFilhote() + ' meses. Veja os planos do Clube acima.';
+        if (PL.filhote) { PL.serv = s; mostrarExtrasEDias(); }
+        else {
+          PL.serv = null; PL.sim = null; seqPl++;
+          ['plExtrasBox', 'plDiaBox', 'plHoraBox', 'plDatasBox'].forEach(function (id) { $(id).hidden = true; });
+          atualizarBotao();
+        }
+      }));
+    });
+    $('plIdadeNao').hidden = true;
+    $('plIdadeBox').hidden = false;
+    $('plIdadeBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function mostrarExtrasEDias() {
+    var s = PL.serv;
+    PL.trocas = []; PL.abertos = {};
+    var tem = s.umaVez && s.umaVez.length;
+    $('plExtrasBox').hidden = !tem;
+    if (tem) {
+      $('plExtrasTit').textContent = 'Extras do plano (' + juntar(minusc(s.umaVez)) + ')';
+      var box = $('plExtras'); limpar(box);
+      [['primeiro', 'No 1º banho'], ['ultimo', 'No último banho']].forEach(function (o) {
+        box.appendChild(opcao('plExtras', o[0], PL.extrasEm === o[0], [o[1]], function () { PL.extrasEm = o[0]; PL.trocas = []; if (PL.data) simular(); }));
+      });
+    }
+    desenharDiasPlano();
+    $('plDiaBox').hidden = false;
+    if (PL.data) simular(); else $('plDiaBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    atualizarBotao();
+  }
+
+  function desenharDiasPlano() {
+    var box = $('plDias'); limpar(box);
+    var dias = (CLI && (CLI.diasPlano || CLI.dias)) || [];
+    if (PL.data && !dias.some(function (d) { return d.data === PL.data && d.aberto; })) PL.data = '';
+    dias.forEach(function (d, i) {
+      var dt = dataDe(d.data);
+      box.appendChild(opcao('plDia', d.data, d.data === PL.data, [
+        el('small', { text: i === 0 ? 'hoje' : i === 1 ? 'amanhã' : DIAS_CURTO[dt.getDay()] }),
+        el('b', { text: pad2(dt.getDate()) }),
+        el('small', { text: d.aberto ? ddmm(d.data) : 'fechado' })
+      ], function () { PL.data = d.data; PL.hora = ''; PL.trocas = []; PL.abertos = {}; simular(); }, !d.aberto));
+    });
+  }
+
+  function pedidoPlano() {
+    return { whatsapp: WHATS, idPet: AG.pet.id, codigo: PL.serv.codigo, data: PL.data, hora: PL.hora,
+      extrasEm: PL.extrasEm, banhos: PL.trocas, filhote: PL.serv.filhote ? PL.filhote === true : undefined };
+  }
+
+  /** Pede ao servidor as datas do plano (e os horários livres do 1º dia). Resposta antiga é ignorada. */
+  function simular() {
+    var meu = ++seqPl, pl = PL;
+    aviso('avisoAg', '');
+    $('plHoraBox').hidden = false;
+    if (!PL.hora) {
+      $('plDatasBox').hidden = true;
+      var hb = $('plHoras'); limpar(hb);
+      hb.appendChild(el('p', { class: 'vazio', text: 'Buscando horários livres...' }));
+    } else {
+      $('plDatasSub').textContent = 'Conferindo as datas...';
+    }
+    PL.sim = null; atualizarBotao();
+    chamar('clientePlanoSimular', pedidoPlano(), function (r) {
+      if (meu !== seqPl || pl !== PL) return;
+      PL.sim = r.plano;
+      desenharHorasPlano(r.plano.banhos[0]);
+      if (PL.hora) desenharDatas(r.plano);
+      atualizarBotao();
+    }, function (err) {
+      if (meu !== seqPl || pl !== PL) return;
+      limpar($('plHoras'));
+      $('plDatasBox').hidden = true;
+      aviso('avisoAg', msgErro(err));
+    });
+  }
+
+  function desenharHorasPlano(b1) {
+    var box = $('plHoras'); limpar(box);
+    var hs = b1.livres || [];
+    if (PL.hora && hs.indexOf(PL.hora) < 0 && !b1.ok) { PL.hora = ''; $('plDatasBox').hidden = true; }
+    var motivo = /livre|ocupado|escolha o/i.test(b1.motivo || '') ? '' : b1.motivo;
+    if (!hs.length) box.appendChild(el('p', { class: 'vazio', text: (motivo || 'Nenhum horário livre neste dia.') + ' Escolha outro dia.' }));
+    hs.forEach(function (h) {
+      box.appendChild(opcao('plHora', h, h === PL.hora, [h], function () { PL.hora = h; PL.trocas = []; PL.abertos = {}; simular(); }));
+    });
+    if (!PL.hora) $('plHoraBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function dataCurta(iso) { return DIAS_CURTO[dataDe(iso).getDay()] + ' ' + ddmm(iso); }
+
+  function desenharDatas(pl) {
+    var ul = $('plDatas'); limpar(ul);
+    var conflitos = pl.banhos.filter(function (b) { return !b.ok; }).length;
+    $('plDatasSub').textContent = conflitos
+      ? (conflitos === 1 ? '1 data está ocupada. Troque o horário ou o dia só dela.' : conflitos + ' datas estão ocupadas. Troque o horário ou o dia só delas.')
+      : 'Todos os horários estão livres. Válido até ' + ddmm(pl.dataFim) + '.';
+    var usadas = pl.banhos.map(function (b) { return b.data; });
+    pl.banhos.forEach(function (b, i) {
+      var li = el('li', { class: b.ok ? '' : 'conflito' }, [
+        el('div', { class: 'dt' }, [el('span', { text: b.n + 'º banho ' + dataCurta(b.data) + ' ' + (b.hora || '--:--') }),
+          el('small', { text: b.ok ? 'livre' : b.motivo.replace(/\.$/, '') })]),
+        el('div', { class: 'itens', text: b.itens && b.itens.length ? 'Banho + ' + juntar(minusc(b.itens)) : 'Banho' })
+      ]);
+      if (!b.ok && i === 0) li.appendChild(el('div', { class: 'itens', text: 'Escolha outro horário ou outro dia para o 1º banho, acima.' }));
+      if (i > 0 && (!b.ok || PL.trocas[i])) {
+        if (PL.abertos[i] || !b.ok && b.livres && b.livres.length === 0) PL.abertos[i] = true;
+        var troca = el('div', { class: 'troca' });
+        var abrir = el('button', { type: 'button', class: 'sec', text: b.ok ? 'Trocar de novo' : 'Trocar horário ou dia', onclick: function () { PL.abertos[i] = true; abrir.hidden = true; troca.hidden = false; } });
+        troca.hidden = !PL.abertos[i]; abrir.hidden = !!PL.abertos[i];
+        var idH = 'plTrocaH' + i, idD = 'plTrocaD' + i;
+        var selH = el('select', { id: idH, onchange: function () { if (!selH.value) return; PL.trocas[i] = { data: b.data, hora: selH.value }; simular(); } },
+          [el('option', { value: '', text: b.livres && b.livres.length ? 'Escolha o horário' : 'Sem horário livre neste dia' })]);
+        (b.livres || []).forEach(function (h) { selH.appendChild(el('option', { value: h, text: h })); });
+        if (b.ok) selH.value = b.hora;
+        var selD = el('select', { id: idD, onchange: function () { if (!selD.value) return; PL.trocas[i] = { data: selD.value }; simular(); } });
+        (pl.dias || []).forEach(function (d) {
+          if (d.data <= pl.banhos[0].data || (usadas.indexOf(d.data) >= 0 && d.data !== b.data)) return;
+          selD.appendChild(el('option', { value: d.data, text: dataCurta(d.data) + (d.aberto ? '' : ' (fechado)'), disabled: !d.aberto }));
+        });
+        selD.value = b.data;
+        troca.appendChild(el('label', { for: idH, text: 'Horário em ' + dataCurta(b.data) }));
+        troca.appendChild(selH);
+        troca.appendChild(el('label', { for: idD, text: 'Ou outro dia (até ' + ddmm(pl.dataFim) + ')' }));
+        troca.appendChild(selD);
+        li.appendChild(abrir); li.appendChild(troca);
+      }
+      ul.appendChild(li);
+    });
+    var tot = $('plTotal'); limpar(tot);
+    tot.appendChild(el('span', { text: 'Total do plano' }));
+    tot.appendChild(el('span', {}, [pl.desconto ? el('s', { text: reais(pl.precoCheio) }) : null, reais(pl.preco),
+      pl.desconto ? el('small', { text: pl.descontoTxt }) : null]));
+    $('plAParte').hidden = !pl.cobradoAParte;
+    $('plDatasBox').hidden = false;
+  }
+
+  function contratarPlano(btn) {
+    if (!PL || !PL.serv) return aviso('avisoAg', PL && PL.filhote === false ? 'O Pacote Filhote é só para pet com até ' + idadeFilhote() + ' meses.' : 'Escolha o plano.');
+    if (!PL.data) return aviso('avisoAg', 'Escolha o dia do 1º banho.');
+    if (!PL.hora) return aviso('avisoAg', 'Escolha o horário do 1º banho.');
+    if (!PL.sim) return aviso('avisoAg', 'Espere conferir as datas.');
+    if (!PL.sim.ok) return aviso('avisoAg', 'Algumas datas estão ocupadas. Troque o horário delas antes de contratar.');
+    if (!$('plAceite').checked) { $('plAceite').focus(); return aviso('avisoAg', 'Para contratar, marque "Li e concordo com as regras do clube".'); }
+    btn.disabled = true; btn.textContent = 'Contratando...';
+    aviso('avisoAg', '');
+    var d = pedidoPlano(); d.aceite = true;
+    chamar('clientePlanoContratar', d, function (r) {
+      btn.disabled = false; atualizarBotao();
+      mostrarPlanoFeito(r.plano);
+    }, function (err) {
+      btn.disabled = false;
+      aviso('avisoAg', msgErro(err));
+      simular(); // datas podem ter mudado
+    });
+  }
+
+  function mostrarPlanoFeito(p) {
+    var datas = p.banhos.map(function (b) { return b.n + 'º banho ' + DIAS_SEMANA[dataDe(b.data).getDay()] + ' ' + ddmm(b.data) + ' às ' + b.hora; });
+    $('agFeitoTit').textContent = 'Plano contratado!';
+    $('agResumo').textContent = p.pet + ' · ' + p.nome + ' · ' + reais(p.preco) + (p.desconto ? ' (' + p.descontoTxt + ')' : '');
+    var ol = $('agDatasFim'); limpar(ol);
+    datas.forEach(function (t) { ol.appendChild(el('li', { text: t })); });
+    ol.hidden = false;
+    $('agFeitoSub').textContent = 'Pagamento antecipado. Vale até ' + ddmm(p.dataFim) + '. A loja vai confirmar pelo WhatsApp.';
+    var zap = $('agZap');
+    zap.hidden = !CFG.whatsLoja;
+    if (CFG.whatsLoja) {
+      zap.href = 'https://wa.me/' + CFG.whatsLoja + '?text=' + encodeURIComponent(
+        'Olá! Acabei de contratar pela página o ' + p.nome + ' para ' + p.pet + ' (' + reais(p.preco) + '). Datas: ' + datas.join('; ') + '. Aguardo a confirmação.');
+    }
+    mostrar(5);
+  }
+
   $('confirmar').addEventListener('click', function () {
+    if (MODO === 'clube') return contratarPlano(this);
     if (!AG.pet) return aviso('avisoAg', 'Escolha o pet.');
     if (!AG.serv) return aviso('avisoAg', 'Escolha o serviço.');
     if (!AG.data) return aviso('avisoAg', 'Escolha o dia.');
@@ -1145,6 +1582,9 @@
   function mostrarAgendado(a) {
     var dia = DIAS_SEMANA[dataDe(a.data).getDay()] + ' ' + ddmm(a.data);
     var resumo = a.pet + ' · ' + dia + ' às ' + a.hora + ' · ' + a.servico + ' · ' + reais(a.preco);
+    $('agFeitoTit').textContent = 'Agendamento feito!';
+    $('agDatasFim').hidden = true;
+    $('agFeitoSub').textContent = 'A loja vai confirmar pelo WhatsApp.';
     $('agResumo').textContent = resumo;
     var zap = $('agZap');
     zap.hidden = !CFG.whatsLoja;

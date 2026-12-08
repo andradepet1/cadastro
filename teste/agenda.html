@@ -90,6 +90,23 @@
   .badge.finalizado { background: var(--verde-claro); color: var(--verde); }
   .badge.cancelado { background: #eceeed; color: var(--suave); }
   .badge.cliente { background: #fff4d6; color: #7a5a00; font-size: 11px; padding: 2px 7px; vertical-align: 2px; margin-left: 4px; }
+  .badge.faltou { background: #fdecea; color: var(--erro); }
+  .badge.plano { background: #e3edfb; color: #1d4f91; font-size: 11px; padding: 2px 7px; vertical-align: 2px; margin-left: 4px; }
+
+  /* planos (clube / filhote) */
+  .datas { list-style: none; margin: 0; padding: 0; }
+  .datas li { border: 1px solid var(--borda); border-left: 5px solid var(--verde); border-radius: 8px; padding: 8px 10px; }
+  .datas li + li { margin-top: 8px; }
+  .datas li.conflito { border-left-color: var(--erro); background: #fdecea; }
+  .datas .dt { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .datas .dt small { color: var(--verde); font-weight: 600; flex: none; }
+  .datas li.conflito .dt small { color: var(--erro); }
+  .datas .itens { font-size: 13px; color: var(--suave); }
+  .troca { display: flex; gap: 8px; margin-top: 8px; }
+  .troca select { flex: 1 1 0; min-width: 0; min-height: 44px; font: inherit; font-size: 15px; padding: 0 6px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 17px; color: var(--verde); margin-top: 12px; }
+  .total small { display: block; font-size: 13px; text-align: right; }
+  .total s { font-weight: 400; color: var(--suave); font-size: 14px; margin-right: 6px; }
 
   /* novo agendamento */
   .lista-opcoes { display: flex; flex-direction: column; gap: 8px; }
@@ -184,10 +201,16 @@
     </div>
     <div class="escolhido" id="petEscolhido" hidden></div>
 
+    <div id="passoModo" hidden>
+      <h3>Tipo</h3>
+      <div class="seg" id="modoNovo" role="group" aria-label="Tipo de agendamento"></div>
+    </div>
+
     <div id="passoServ" hidden>
-      <h3>Serviço</h3>
+      <h3 id="tituloServ">Serviço</h3>
       <p class="nota" id="notaServ" hidden></p>
       <div class="lista-opcoes" id="listaServ"></div>
+      <div id="opcoesPlano"></div>
     </div>
 
     <div id="passoTempo" hidden>
@@ -199,8 +222,15 @@
     </div>
 
     <div id="passoHora" hidden>
-      <h3>Horário <small id="duracaoTxt" style="font-weight:400;color:var(--suave)"></small></h3>
+      <h3><span id="tituloHora">Horário</span> <small id="duracaoTxt" style="font-weight:400;color:var(--suave)"></small></h3>
       <div class="horas" id="listaHoras"></div>
+    </div>
+
+    <div id="passoDatas" hidden>
+      <h3>Datas do plano</h3>
+      <p class="nota" id="notaDatas"></p>
+      <ul class="datas" id="listaDatas" aria-live="polite"></ul>
+      <div class="total" id="totalPlano"></div>
     </div>
 
     <div id="passoFim" hidden>
@@ -217,7 +247,7 @@
   <!-- SALVO -->
   <section id="telaOk" class="card ok" hidden>
     <div class="icone" aria-hidden="true">✓</div>
-    <h2>Agendado!</h2>
+    <h2 id="okTitulo">Agendado!</h2>
     <p class="sub" id="okTexto"></p>
     <div class="aviso" id="okAviso" hidden></div>
     <div class="btns">
@@ -421,7 +451,7 @@
     if (j && !j.length) resumo = 'Fechado neste dia.';
     else if (cfg) resumo = 'Horário: ' + (cfg.horarios[d.getDay()] || '');
     var ags = (S.dados && S.dados.agendamentos) || [];
-    var ativos = ags.filter(function (a) { return a.etapa !== 'Cancelado'; }).length;
+    var ativos = ags.filter(function (a) { return a.etapa !== 'Cancelado' && a.etapa !== 'Faltou'; }).length;
     if (S.dados && S.dados.agendamentos) resumo += (resumo ? ' · ' : '') + ativos + (ativos === 1 ? ' agendamento' : ' agendamentos');
     $('resumoDia').textContent = resumo;
     $('btnNovo').hidden = S.data < S.hoje || (j && !j.length) || !S.dados;
@@ -440,9 +470,13 @@
     var valor = des > 0
       ? reais(Number(a.preco) + des) + ' (' + (/tosa/i.test(a.servico) ? 'banho e tosa' : 'banho') + ' ' + reais(a.preco) + ' + desembolo ' + reais(des) + ')'
       : reais(a.preco);
+    // banho de plano: o valor do plano está só na linha do 1º banho
+    var txtValor = a.plano
+      ? (Number(a.preco) > 0 ? ' Valor do plano: ' + reais(a.preco) + ', pagamento antecipado.' : ' Já incluído no plano.') + (des > 0 ? ' Desembolo à parte: ' + reais(des) + '.' : '')
+      : ' Valor: ' + valor + '.';
     return 'Olá, ' + semAspas(nome) + '! Confirmando o ' + semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + ' do(a) ' + semAspas(a.pet) + ' na ' + CFG.loja + ': ' +
       ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'][d.getDay()] + ' ' +
-      ddmm(a.data) + ' às ' + a.hora + '. Valor: ' + valor + '.' +
+      ddmm(a.data) + ' às ' + a.hora + '.' + txtValor +
       (des > 0 && a.fim ? ' Previsão para buscar: ' + a.fim + '.' : '') + ' Qualquer coisa é só chamar por aqui.';
   }
 
@@ -453,29 +487,74 @@
     ags.forEach(function (a) { box.appendChild(cartao(a)); });
   }
 
+  /** "Clube 1/2", "Filhote 2/3" (coluna U Tipo do plano + T Banho do plano). */
+  function seloPlano(a) {
+    if (!a.plano) return '';
+    var tipo = chave(a.tipoPlano) === 'clube' ? 'Clube' : /filhote/i.test(a.servico) ? 'Filhote' : 'Pacote';
+    return tipo + ' ' + (a.banhoPlano || '');
+  }
+  /** Minutos até o início do banho (pelo relógio do aparelho). */
+  function minutosAte(a) {
+    var p = String(a.hora).split(':'), d = dataDe(a.data);
+    d.setHours(+p[0] || 0, +p[1] || 0, 0, 0);
+    return (d.getTime() - Date.now()) / 60000;
+  }
+
   function cartao(a) {
-    var cancelado = a.etapa === 'Cancelado';
+    var cancelado = a.etapa === 'Cancelado' || a.etapa === 'Faltou';
     var finalizado = a.etapa === 'Finalizado';
     var acoes = el('div', { class: 'ag-acoes' });
     function acoesNormais() {
       limpar(acoes);
       if (digitos(a.whats)) acoes.appendChild(el('a', { class: 'btn sec', href: linkWhats(a.whats, mensagemDe(a)), target: '_blank', rel: 'noopener', text: 'WhatsApp' }));
-      if (!cancelado && !finalizado) acoes.appendChild(el('button', { type: 'button', class: 'perigo', text: 'Cancelar', onclick: confirmar }));
+      if (!cancelado && !finalizado) {
+        if (a.plano) acoes.appendChild(el('button', { type: 'button', class: 'sec', text: 'Faltou', onclick: confirmarFaltou }));
+        acoes.appendChild(el('button', { type: 'button', class: 'perigo', text: 'Cancelar', onclick: confirmar }));
+      }
+      if (a.plano) acoes.appendChild(el('button', { type: 'button', class: 'link', text: 'Cancelar o plano inteiro', onclick: confirmarPlano }));
+    }
+    /** Pergunta com botões; cada botão = [texto, classe, ação, dados, texto enquanto envia]. */
+    function perguntar(texto, botoes) {
+      limpar(acoes);
+      acoes.appendChild(el('p', { text: texto }));
+      var els = [];
+      botoes.forEach(function (b) {
+        var bt = el('button', { type: 'button', class: b[1], text: b[0] });
+        bt.addEventListener('click', function () {
+          if (!b[2]) return acoesNormais();
+          els.forEach(function (x) { x.disabled = true; });
+          bt.textContent = b[4] || 'Enviando...';
+          chamar(b[2], b[3], function () { carregar(S.data); }, function (err, tratado) {
+            if (tratado) return;
+            acoesNormais();
+            acoes.appendChild(el('p', { class: 'aviso', text: msgErro(err) }));
+          });
+        });
+        els.push(bt); acoes.appendChild(bt);
+      });
     }
     function confirmar() {
-      limpar(acoes);
-      var sim = el('button', { type: 'button', class: 'perigo cheio', text: 'Sim, cancelar' });
-      var nao = el('button', { type: 'button', class: 'sec', text: 'Não', onclick: acoesNormais });
-      sim.addEventListener('click', function () {
-        sim.disabled = true; nao.disabled = true; sim.textContent = 'Cancelando...';
-        chamar('agenda.cancelar', { id: a.id }, function () { carregar(S.data); }, function (err, tratado) {
-          if (tratado) return;
-          acoesNormais();
-          acoes.appendChild(el('p', { class: 'aviso', text: msgErro(err) }));
-        });
-      });
-      acoes.appendChild(el('p', { text: 'Cancelar o agendamento de ' + semAspas(a.pet) + ' às ' + a.hora + '?' }));
-      acoes.appendChild(sim); acoes.appendChild(nao);
+      // Banho de plano com menos de 24 h: pela regra do clube conta como banho usado.
+      if (a.plano && minutosAte(a) < 24 * 60) {
+        return perguntar('Menos de 24 h: conta como banho usado. Marcar como Faltou?', [
+          ['Marcar como Faltou', 'perigo cheio', 'agenda.faltou', { id: a.id }, 'Marcando...'],
+          ['Cancelar mesmo assim', 'perigo', 'agenda.cancelar', { id: a.id }, 'Cancelando...'],
+          ['Não', 'sec']
+        ]);
+      }
+      perguntar('Cancelar o agendamento de ' + semAspas(a.pet) + ' às ' + a.hora + '?', [
+        ['Sim, cancelar', 'perigo cheio', 'agenda.cancelar', { id: a.id }, 'Cancelando...'], ['Não', 'sec']
+      ]);
+    }
+    function confirmarFaltou() {
+      perguntar(semAspas(a.pet) + ' faltou? Conta como banho usado do plano.', [
+        ['Sim, faltou', 'perigo cheio', 'agenda.faltou', { id: a.id }, 'Marcando...'], ['Não', 'sec']
+      ]);
+    }
+    function confirmarPlano() {
+      perguntar('Cancelar todos os banhos de hoje em diante do plano ' + a.plano + ' (' + semAspas(a.pet) + ')?', [
+        ['Sim, cancelar o plano', 'perigo cheio', 'agenda.cancelarPlano', { plano: a.plano }, 'Cancelando...'], ['Não', 'sec']
+      ]);
     }
     acoesNormais();
     return el('div', { class: 'ag' + (cancelado ? ' cancelado' : '') }, [
@@ -484,8 +563,9 @@
         el('span', { class: 'badge ' + classeEtapa(a.etapa), text: a.etapa || 'Sem etapa' })
       ]),
       el('div', { class: 'ag-pet' }, [semAspas(a.pet) + ' ', el('small', { text: '(' + semAspas(a.tutor) + ')' }),
+        a.plano ? el('span', { class: 'badge plano', text: seloPlano(a) }) : null,
         peloCliente(a) ? el('span', { class: 'badge cliente', text: 'pelo cliente' }) : null]),
-      el('div', { class: 'ag-info', text: semAspas(a.servico) + ' · ' + reais(a.preco) + (a.porte ? ' · ' + a.porte : '') }),
+      el('div', { class: 'ag-info', text: semAspas(a.servico) + ' · ' + (a.plano && !Number(a.preco) ? 'incluído no plano' : reais(a.preco)) + (a.porte ? ' · ' + a.porte : '') }),
       Number(a.desembolo) > 0 ? el('div', { class: 'ag-info', text: '+ Desembolo ' + reais(a.desembolo) + ' = ' + reais(Number(a.preco) + Number(a.desembolo)) + ' · fica na loja no almoço' }) : null,
       a.calculo ? el('div', { class: 'ag-info', text: 'Tempo: ' + a.calculo }) : null,
       a.responsavel ? el('div', { class: 'ag-info', text: 'Responsável: ' + semAspas(a.responsavel) }) : null,
@@ -511,7 +591,7 @@
   }
 
   $('btnNovo').addEventListener('click', function () {
-    S.novo = { pet: null, serv: null, hora: '', fatores: null, tempo: null };
+    S.novo = { pet: null, serv: null, hora: '', fatores: null, tempo: null, modo: 'avulso' };
     $('novoData').textContent = $('tituloDia').textContent;
     $('busca').value = ''; $('responsavel').value = ''; $('obs').value = '';
     aviso('avisoNovo', '');
@@ -527,8 +607,11 @@
 
   function passoPet() {
     $('passoPet').hidden = false; $('petEscolhido').hidden = true;
-    $('passoServ').hidden = true; $('passoTempo').hidden = true; $('passoHora').hidden = true; $('passoFim').hidden = true;
+    esconderPassos();
     buscar();
+  }
+  function esconderPassos() {
+    ['passoModo', 'passoServ', 'passoTempo', 'passoHora', 'passoDatas', 'passoFim'].forEach(function (id) { $(id).hidden = true; });
   }
 
   function buscar() {
@@ -554,27 +637,89 @@
   $('busca').addEventListener('input', buscar);
 
   function escolherPet(p) {
-    S.novo.pet = p; S.novo.serv = null; S.novo.hora = ''; S.novo.fatores = null; S.novo.tempo = null;
+    S.novo.pet = p; S.novo.serv = null; S.novo.hora = ''; S.novo.fatores = null; S.novo.tempo = null; S.novo.modo = 'avulso';
     $('passoPet').hidden = true;
     var box = $('petEscolhido'); limpar(box); box.hidden = false;
     box.appendChild(el('span', {}, [el('b', { text: semAspas(p.nome) }), el('small', { text: semAspas(p.tutor) + ' · ' + (p.porte || 'sem porte') + (p.raca ? ' · ' + p.raca : '') })]));
     box.appendChild(el('button', { type: 'button', class: 'link', text: 'Trocar', onclick: passoPet }));
-    $('passoTempo').hidden = true; $('passoHora').hidden = true; $('passoFim').hidden = true;
+    esconderPassos();
     aviso('avisoNovo', '');
-
-    var lista = $('listaServ'); limpar(lista);
     var servs = p.porte ? servicosDoPet(p) : [];
+    var temClube = servs.some(function (s) { return s.plano && s.clube; }), temFilhote = servs.some(function (s) { return s.plano && s.filhote; });
+    $('passoModo').hidden = !temClube && !temFilhote;
+    desenharModo(temClube, temFilhote);
+    desenharServicos();
+  }
+
+  function desenharModo(temClube, temFilhote) {
+    var box = $('modoNovo'); limpar(box);
+    [['avulso', 'Avulso', true], ['clube', 'Clube', temClube], ['filhote', 'Filhote', temFilhote]].forEach(function (m) {
+      if (!m[2]) return;
+      var sel = S.novo.modo === m[0];
+      box.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: m[1], onclick: function () {
+        if (S.novo.modo === m[0]) return;
+        S.novo.modo = m[0]; S.novo.serv = null; S.novo.hora = ''; S.novo.tempo = null; S.novo.plano = null; seqTempo++;
+        ['passoTempo', 'passoHora', 'passoDatas', 'passoFim'].forEach(function (id) { $(id).hidden = true; });
+        aviso('avisoNovo', '');
+        Array.prototype.forEach.call(box.children, function (b) { var s = b.textContent === m[1]; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s ? 'true' : 'false'); });
+        desenharServicos();
+      } }));
+    });
+  }
+
+  /** Lista do passo "Serviço" conforme o tipo: avulso, clube (níveis x frequência) ou filhote. */
+  function desenharServicos() {
+    var n = S.novo, p = n.pet, modo = n.modo;
+    var lista = $('listaServ'); limpar(lista); limpar($('opcoesPlano'));
+    var servs = (p.porte ? servicosDoPet(p) : []).filter(function (s) {
+      return modo === 'avulso' ? !s.plano : modo === 'clube' ? s.plano && s.clube : s.plano && s.filhote;
+    });
+    $('tituloServ').textContent = modo === 'avulso' ? 'Serviço' : modo === 'clube' ? 'Plano do clube' : 'Pacote Filhote';
     $('notaServ').hidden = chave(p.porte) !== 'mini';
     $('notaServ').textContent = 'Porte Mini: preço do porte Pequeno.';
     $('passoServ').hidden = false;
     if (!p.porte) { lista.appendChild(el('p', { class: 'nota', text: 'Este pet está sem porte no cadastro. Corrija na aba Pets.' })); return; }
     if (!servs.length) { lista.appendChild(el('p', { class: 'nota', text: 'Nenhum serviço ativo para o porte ' + p.porte + '. Confira a aba Serviços.' })); return; }
+    if (modo === 'clube') {
+      servs.sort(function (a, b) { return NIVEL_ORDEM(a) - NIVEL_ORDEM(b) || b.repetir - a.repetir; });
+      if (!servs.some(function (s) { return s.nivel === 'Completo'; })) lista.appendChild(el('p', { class: 'nota', text: 'Clube Completo: não tem para o porte ' + p.porte + ' (consulte a loja).' }));
+    }
     servs.forEach(function (s) {
+      var sub = s.plano ? s.banhos + ' banhos, 1 a cada ' + s.repetir + ' dias' + (incluiTxt(s) ? ' · ' + incluiTxt(s) : '') : s.porte;
       lista.appendChild(el('button', { type: 'button', class: 'opcao', 'data-codigo': s.codigo, onclick: function () { escolherServ(s); } }, [
-        el('span', {}, [semAspas(s.servico), el('small', { text: s.tipo === 'Pacote' ? 'Pacote · ' + s.porte : s.porte })]),
+        el('span', {}, [semAspas(s.servico), el('small', { text: sub })]),
         el('b', { text: reais(s.preco) })
       ]));
     });
+  }
+  function NIVEL_ORDEM(s) { var i = ['Essencial', 'Cuidado', 'Completo'].indexOf(s.nivel); return i < 0 ? 9 : i; }
+  function incluiTxt(s) {
+    var t = s.todo && s.todo.length ? 'todo banho: ' + s.todo.join(', ').toLowerCase() : '';
+    if (s.umaVez && s.umaVez.length) t += (t ? '; ' : '') + '1 vez: ' + s.umaVez.join(', ').toLowerCase();
+    return t;
+  }
+
+  /** Opções do plano escolhido: idade do filhote e extras no 1º ou no último banho. */
+  function desenharOpcoesPlano() {
+    var n = S.novo, s = n.serv, box = $('opcoesPlano'); limpar(box);
+    if (s.filhote) {
+      var cx = el('input', { type: 'checkbox' });
+      cx.checked = n.filhoteOk === true;
+      cx.addEventListener('change', function () { n.filhoteOk = cx.checked; atualizarTempo(); });
+      var idade = (S.dados.config && S.dados.config.idadeFilhote) || 6;
+      box.appendChild(el('label', { class: 'incluir' }, [cx, el('span', { text: 'O pet tem até ' + idade + ' meses' })]));
+    }
+    if (s.umaVez && s.umaVez.length) {
+      var grupo = el('div', { class: 'seg', role: 'group', 'aria-label': 'Extras do plano' });
+      [['primeiro', 'Extras no 1º banho'], ['ultimo', 'Extras no último']].forEach(function (o) {
+        var sel = n.extrasEm === o[0];
+        grupo.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: o[1], onclick: function () {
+          if (n.extrasEm === o[0]) return;
+          n.extrasEm = o[0]; n.trocas = []; desenharOpcoesPlano(); atualizarTempo();
+        } }));
+      });
+      box.appendChild(el('div', { class: 'fator' }, [el('p', { class: 'fator-tit', text: 'Uma vez no plano: ' + s.umaVez.join(', ').toLowerCase() }), grupo]));
+    }
   }
 
   // ---------- tempo estimado ----------
@@ -638,7 +783,10 @@
     S.novo.serv = s; S.novo.hora = '';
     if (!S.novo.fatores) S.novo.fatores = copiaFatores(S.novo.pet.fatores);
     Array.prototype.forEach.call($('listaServ').querySelectorAll('.opcao'), function (b) { b.classList.toggle('sel', b.getAttribute('data-codigo') === s.codigo); });
-    $('passoFim').hidden = true;
+    $('passoFim').hidden = true; $('passoDatas').hidden = true;
+    S.novo.plano = null; S.novo.trocas = [];
+    $('tituloHora').textContent = s.plano ? '1º banho: horário' : 'Horário';
+    if (s.plano) { if (!S.novo.extrasEm) S.novo.extrasEm = 'primeiro'; desenharOpcoesPlano(); } else limpar($('opcoesPlano'));
     aviso('avisoNovo', '');
     desenharPetInfo(S.novo.pet);
     desenharFatores();
@@ -649,6 +797,7 @@
   /** Pede a duração e os horários para os fatores atuais. Resposta de pedido antigo é ignorada. */
   var seqTempo = 0;
   function atualizarTempo(rolar) {
+    if (S.novo && S.novo.serv && S.novo.serv.plano) return simularPlano(rolar);
     var n = S.novo, s = n.serv, meu = ++seqTempo;
     n.tempo = null;
     $('passoHora').hidden = false;
@@ -681,10 +830,98 @@
     });
   }
 
-  /** Com desembolo o botão mostra o intervalo real (ex.: 08:00–15:20). */
+  /** Com desembolo o botão mostra o intervalo real (ex.: 08:00–15:20). Plano: mostra o valor. */
   function textoSalvar() {
     var n = S.novo, fins = (n && n.tempo && n.tempo.fins) || {};
+    if (n && n.serv && n.serv.plano) {
+      $('salvar').textContent = n.plano && n.plano.ok && n.hora ? 'Salvar plano (' + reais(n.plano.preco) + ')' : 'Salvar plano';
+      return;
+    }
     $('salvar').textContent = n && n.hora && fins[n.hora] ? 'Salvar (' + n.hora + '–' + fins[n.hora] + ')' : 'Salvar agendamento';
+  }
+
+  // ---------- plano (Clube / Pacote Filhote): 1º banho no dia aberto na agenda ----------
+  function simularPlano(rolar) {
+    var n = S.novo, s = n.serv, meu = ++seqTempo;
+    n.tempo = null; n.plano = null;
+    $('passoHora').hidden = false;
+    $('tituloHora').textContent = '1º banho: horário';
+    $('duracaoTxt').textContent = '';
+    limpar($('avisosTempo'));
+    $('calculoTxt').textContent = 'Calculando o tempo...';
+    if (!n.hora) {
+      limpar($('listaHoras'));
+      $('listaHoras').appendChild(el('p', { class: 'nota', text: 'Buscando horários livres...' }));
+      $('passoDatas').hidden = true; $('passoFim').hidden = true;
+    } else $('notaDatas').textContent = 'Conferindo as datas...';
+    textoSalvar();
+    chamar('agenda.planoSimular', {
+      idPet: n.pet.id, codigo: s.codigo, data: S.data, hora: n.hora, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
+      fatores: copiaFatores(n.fatores), filhote: n.filhoteOk === true
+    }, function (r) {
+      if (meu !== seqTempo || n !== S.novo || n.serv !== s) return;
+      var pl = r.plano, b1 = pl.banhos[0];
+      aviso('avisoNovo', '');
+      n.plano = pl;
+      n.tempo = { duracao: b1.duracao, calculo: b1.calculo, avisos: pl.avisos || [], desembolo: pl.desembolo, fatores: pl.fatores, horarios: b1.livres, fins: {} };
+      if (pl.fatores) { n.fatores = copiaFatores(pl.fatores); desenharFatores(); }
+      desenharTempo(n.tempo);
+      $('duracaoTxt').textContent = '(' + b1.duracao + ' min)';
+      var box = $('listaHoras'); limpar(box);
+      if (n.hora && b1.livres.indexOf(n.hora) < 0) n.hora = '';
+      if (!b1.livres.length) box.appendChild(el('p', { class: 'nota', text: (/vagas|atende/i.test(b1.motivo) ? b1.motivo + ' ' : '') + 'Nenhum horário livre neste dia para o 1º banho.' }));
+      b1.livres.forEach(function (h) {
+        box.appendChild(el('button', { type: 'button', class: h === n.hora ? 'sel' : null, 'data-hora': h, onclick: function () { escolherHora(h); } }, [h]));
+      });
+      if (n.hora) desenharDatasPlano(pl); else { $('passoDatas').hidden = true; $('passoFim').hidden = true; }
+      textoSalvar();
+      if (rolar) $('passoTempo').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, function (err, tratado) {
+      if (meu !== seqTempo || tratado) return;
+      limpar($('listaHoras'));
+      $('calculoTxt').textContent = '';
+      $('passoDatas').hidden = true; $('passoFim').hidden = true;
+      aviso('avisoNovo', msgErro(err));
+    });
+  }
+
+  function dataCurta(iso) { return DIAS_CURTO[dataDe(iso).getDay()] + ' ' + ddmm(iso); }
+
+  function desenharDatasPlano(pl) {
+    var n = S.novo, ul = $('listaDatas'); limpar(ul);
+    var ruins = pl.banhos.filter(function (b) { return !b.ok; }).length;
+    $('notaDatas').textContent = ruins ? ruins + (ruins === 1 ? ' data com conflito: troque o horário ou o dia dela.' : ' datas com conflito: troque o horário ou o dia delas.')
+      : 'Tudo livre. O plano vale até ' + ddmm(pl.dataFim) + '.';
+    var usadas = pl.banhos.map(function (b) { return b.data; });
+    pl.banhos.forEach(function (b, i) {
+      var li = el('li', { class: b.ok ? null : 'conflito' }, [
+        el('div', { class: 'dt' }, [el('span', { text: b.n + 'º ' + dataCurta(b.data) + ' ' + (b.hora || '--:--') + (b.fim ? '–' + b.fim : '') }),
+          el('small', { text: b.ok ? 'livre' : b.motivo.replace(/\.$/, '') })]),
+        el('div', { class: 'itens', text: (b.itens && b.itens.length ? 'Banho + ' + b.itens.join(', ').toLowerCase() : 'Banho') + ' · ' + b.duracao + ' min' })
+      ]);
+      if (i > 0 && (!b.ok || (n.trocas && n.trocas[i]))) {
+        var selH = el('select', { 'aria-label': 'Horário do ' + b.n + 'º banho', onchange: function () { if (!selH.value) return; n.trocas[i] = { data: b.data, hora: selH.value }; simularPlano(); } },
+          [el('option', { value: '', text: b.livres && b.livres.length ? 'Horário' : 'Sem horário' })]);
+        (b.livres || []).forEach(function (h) { selH.appendChild(el('option', { value: h, text: h })); });
+        if (b.ok) selH.value = b.hora;
+        var selD = el('select', { 'aria-label': 'Dia do ' + b.n + 'º banho', onchange: function () { if (!selD.value) return; n.trocas[i] = { data: selD.value }; simularPlano(); } });
+        (pl.dias || []).forEach(function (d) {
+          if (d.data <= pl.banhos[0].data || (usadas.indexOf(d.data) >= 0 && d.data !== b.data)) return;
+          var op = el('option', { value: d.data, text: dataCurta(d.data) + (d.aberto ? '' : ' (fechado)') });
+          if (!d.aberto) op.disabled = true;
+          selD.appendChild(op);
+        });
+        selD.value = b.data;
+        li.appendChild(el('div', { class: 'troca' }, [selH, selD]));
+      }
+      ul.appendChild(li);
+    });
+    var tot = $('totalPlano'); limpar(tot);
+    tot.appendChild(el('span', { text: 'Valor do plano' }));
+    tot.appendChild(el('span', {}, [pl.desconto ? el('s', { text: reais(pl.precoCheio) }) : null, reais(pl.preco),
+      pl.desconto ? el('small', { text: pl.descontoTxt }) : null]));
+    $('passoDatas').hidden = false;
+    $('passoFim').hidden = !pl.ok;
   }
 
   function desenharTempo(r) {
@@ -706,6 +943,7 @@
   function escolherHora(h) {
     S.novo.hora = h;
     Array.prototype.forEach.call($('listaHoras').querySelectorAll('button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-hora') === h); });
+    if (S.novo.serv && S.novo.serv.plano) { S.novo.trocas = []; simularPlano(); return; }
     textoSalvar();
     $('passoFim').hidden = false;
     aviso('avisoNovo', '');
@@ -717,6 +955,7 @@
     if (!n || !n.pet || !n.serv || !n.hora) { aviso('avisoNovo', 'Escolha o pet, o serviço e o horário.'); return; }
     if (!n.tempo) { aviso('avisoNovo', 'Espere terminar o cálculo do tempo.'); return; }
     var btn = this;
+    if (n.serv.plano) return salvarPlano(btn);
     btn.disabled = true; btn.textContent = 'Salvando...';
     aviso('avisoNovo', '');
     chamar('agenda.salvar', {
@@ -726,6 +965,7 @@
       btn.disabled = false; btn.textContent = 'Salvar agendamento';
       var a = r.agendamento;
       var des = Number(a.desembolo) || 0;
+      $('okTitulo').textContent = 'Agendado!';
       $('okTexto').textContent = semAspas(a.pet) + ' · ' + semAspas(a.servico) + (des > 0 ? ' + desembolo' : '') + ' · ' +
         DIAS[dataDe(a.data).getDay()] + ' ' + ddmm(a.data) + ' ' + a.hora + (a.fim ? '–' + a.fim : '') + ' · ' +
         (des > 0 ? reais(a.preco) + ' + desembolo ' + reais(des) + ' = ' + reais(Number(a.preco) + des) : reais(a.preco)) +
@@ -743,6 +983,36 @@
       aviso('avisoNovo', msgErro(err));
     });
   });
+  function salvarPlano(btn) {
+    var n = S.novo;
+    if (!n.plano) { aviso('avisoNovo', 'Espere conferir as datas.'); return; }
+    if (!n.plano.ok) { aviso('avisoNovo', 'Troque o horário das datas com conflito antes de salvar.'); return; }
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    aviso('avisoNovo', '');
+    chamar('agenda.planoContratar', {
+      idPet: n.pet.id, codigo: n.serv.codigo, data: S.data, hora: n.hora, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
+      fatores: copiaFatores(n.fatores), filhote: n.filhoteOk === true,
+      responsavel: $('responsavel').value.trim(), obs: $('obs').value.trim()
+    }, function (r) {
+      btn.disabled = false; textoSalvar();
+      var p = r.plano;
+      $('okTitulo').textContent = 'Plano salvo!';
+      $('okTexto').textContent = semAspas(n.pet.nome) + ' · ' + semAspas(p.nome) + ' (' + p.id + ') · ' + reais(p.preco) +
+        (p.desconto ? ' (' + p.descontoTxt + ')' : '') + ' · ' +
+        p.banhos.map(function (b) { return b.n + 'º ' + dataCurta(b.data) + ' ' + b.hora; }).join(' · ');
+      aviso('okAviso', r.aviso || '');
+      var w = $('okWhats');
+      w.hidden = !digitos(n.pet.whats);
+      w.href = linkWhats(n.pet.whats, r.mensagem || '');
+      mostrar('telaOk');
+      carregar(S.data);
+    }, function (err, tratado) {
+      btn.disabled = false; textoSalvar();
+      if (tratado) return;
+      aviso('avisoNovo', msgErro(err));
+      simularPlano(); // datas podem ter mudado
+    });
+  }
   $('okVoltar').addEventListener('click', function () { mostrar('telaAgenda'); });
 
   // ---------- início ----------
@@ -753,7 +1023,7 @@
   // ---------- servidor de mentira (teste local) ----------
   function servidorDemo() {
     var cfg = {
-      capacidade: 2, passo: 10, tosaExtra: 40,
+      capacidade: 2, passo: 10, tosaExtra: 40, hidratacaoExtra: 10, descontoSegundoPet: 10, vagasClubeDia: 0, reservaClube: 0, idadeFilhote: 6, planoDias: 30,
       horarios: ['08:00-11:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', 'fechado'],
       duracoes: { Mini: 30, Pequeno: 30, 'Médio': 40, Grande: 60, Gigante: 60 },
       acrescimos: { peloMedio: 10, peloLongo: 20, embolado: 15, agitado: 10, agressivo: 30, idoso: 10 },
@@ -780,12 +1050,28 @@
       { id: 'P0006', nome: 'Bela', porte: 'Grande', raca: 'Golden Retriever', tutor: 'Paulo Rocha', apelido: '', whats: '5574955556666',
         pelo: 'Longo', estadoCliente: 'Muito embolado', estadoLoja: '', saude: '', comportamento: '', obs: '' }
     ];
-    var servicos = [];
-    [['Pequeno', 40], ['Médio', 50], ['Grande', 70], ['Gigante', 90], ['Chow Chow', 120]].forEach(function (pp, i) {
-      [['Banho', 0], ['Banho + tosa higiênica', 10], ['Banho + tosa na máquina', 30], ['Banho + tosa na tesoura', 45]].forEach(function (ss, j) {
-        servicos.push({ codigo: String(900 + i * 10 + j), servico: ss[0], porte: pp[0], preco: pp[1] + ss[1], tipo: 'Base' });
+    // Mesmos preços da aba Serviços (Pequeno, Médio, Grande, Gigante, Chow Chow) e tabelas do clube.
+    var servicos = [], PORTES_S = ['Pequeno', 'Médio', 'Grande', 'Gigante', 'Chow Chow'];
+    [['Banho', [35, 45, 65, 75, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85]],
+      ['Banho + tosa na tesoura', [75, 85, 95]], ['Banho + tosa bebê', [85, 95, 100]]].forEach(function (ss, j) {
+      ss[1].forEach(function (preco, i) { servicos.push({ codigo: String(900 + i * 10 + j), zetta: String(900 + i * 10 + j), servico: ss[0], porte: PORTES_S[i], preco: preco, tipo: 'Base' }); });
+    });
+    function slug(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    var CLUBE = { Essencial: [[66, 85, 125, 145], [125, 160, 235, 270]], Cuidado: [[125, 145, 180, 199], [210, 245, 315, 350]], Completo: [[169, 189, 225], [259, 295, 365]] };
+    var TODO = { Essencial: [], Cuidado: ['Corte de unha', 'Higienização dental'], Completo: ['Corte de unha', 'Higienização dental'] };
+    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa na máquina', 'Antipulgas e carrapaticida'] };
+    Object.keys(CLUBE).forEach(function (nv) {
+      ['quinzenal', 'semanal'].forEach(function (fq, f) {
+        CLUBE[nv][f].forEach(function (preco, i) {
+          var nome = 'Clube ' + nv + ' ' + fq;
+          servicos.push({ codigo: slug(nome + ' ' + PORTES_S[i]), zetta: '', servico: nome, porte: PORTES_S[i], preco: preco, tipo: 'Clube',
+            plano: true, clube: true, filhote: false, nivel: nv, freq: fq, banhos: f ? 4 : 2, repetir: f ? 7 : 14, todo: TODO[nv], umaVez: UMAVEZ[nv] });
+        });
       });
-      servicos.push({ codigo: String(990 + i), servico: 'Pacote semanal premium', porte: pp[0], preco: pp[1] * 3.5, tipo: 'Pacote' });
+    });
+    [['Pequeno', 95], ['Médio', 120]].forEach(function (x) {
+      servicos.push({ codigo: slug('Pacote Filhote (3 banhos) ' + x[0]), zetta: '', servico: 'Pacote Filhote (3 banhos)', porte: x[0], preco: x[1], tipo: 'Pacote',
+        plano: true, clube: false, filhote: true, nivel: '', freq: 'semanal', banhos: 3, repetir: 7, todo: [], umaVez: [] });
     });
     var hoje = isoDe(new Date());
     var amanha = isoDe(new Date(Date.now() + 86400000));
@@ -817,14 +1103,16 @@
         comportamento: opcao(f.comportamento, COMPS) || i.comportamento, idoso: typeof f.idoso === 'boolean' ? f.idoso : i.idoso,
         desembolo: f.desembolo === true };
     }
-    function calc(pet, serv, f) {
+    function calc(pet, serv, f, extras) {
       var ac = cfg.acrescimos, des = cfg.desembolo;
+      extras = extras || {};
       var porte = opcao(pet.porte, PORTES) || 'Pequeno', base = cfg.duracoes[porte] || cfg.duracoes.Pequeno || 30;
-      var tosa = serv.tipo !== 'Pacote' && /tosa/i.test(serv.servico);
+      var tosa = (serv.tipo !== 'Pacote' && /tosa/i.test(serv.servico)) || extras.tosa === true;
       var pode = f.pelo === 'Longo' && f.estado === 'Muito embolado', incl = pode && f.desembolo === true;
       var itens = [['Banho ' + porte, base]];
       function soma(r, m) { if (m > 0) itens.push([r, m]); }
       if (tosa) soma('tosa', cfg.tosaExtra);
+      if (extras.hidratacao) soma('hidratação', cfg.hidratacaoExtra);
       if (f.pelo === 'Médio') soma('pelo médio', ac.peloMedio);
       if (f.pelo === 'Longo') soma('pelo longo', ac.peloLongo);
       if (f.estado === 'Embolado') soma('embolado', ac.embolado);
@@ -879,10 +1167,11 @@
       var porte = chave(pet.porte) === 'mini' ? 'pequeno' : chave(pet.porte), chow = /chow/i.test(pet.raca);
       return servicos.filter(function (s) { var p = chave(s.porte); return p.indexOf('chow') >= 0 ? chow : p === porte; });
     }
-    function livres(data, d, atr) {
+    function ativo(a) { return a.etapa !== 'Cancelado' && a.etapa !== 'Faltou'; }
+    function livres(data, d, atr, extra) {
       if (data < hoje) return [];
       var agora = new Date(), lim = data === hoje ? agora.getHours() * 60 + agora.getMinutes() : -1;
-      var oc = ags.filter(function (a) { return a.data === data && a.etapa !== 'Cancelado'; }).map(function (a) { return { ini: min(a.hora), fim: min(a.fim) }; });
+      var oc = ags.concat(extra || []).filter(function (a) { return a.data === data && ativo(a); }).map(function (a) { return { ini: min(a.hora), fim: min(a.fim) }; });
       var jan = janelasDia(data), out = [];
       jan.forEach(function (j) {
         for (var s = j.ini; s < j.fim; s += cfg.passo) {
@@ -896,13 +1185,88 @@
       });
       return out.sort();
     }
+    // --- planos: mesmas regras do montarPlano_ / planoContratar_ do Agenda.gs (resumidas) ---
+    var seqPlano = 0;
+    function mais(data, n) { var d = dataDe(data); d.setDate(d.getDate() + n); return isoDe(d); }
+    function petEPlano(c) {
+      var pet = pets.filter(function (p) { return p.id === c.idPet; })[0];
+      if (!pet) return { erro: 'Pet não encontrado. Atualize a página.' };
+      var s = servDoPet(pet).filter(function (x) { return x.plano && x.codigo === c.codigo; })[0];
+      if (!s) return { erro: 'Este plano não está disponível para o porte do ' + pet.nome + '.' };
+      if (s.filhote && c.filhote !== true) return { erro: 'O Pacote Filhote é só para pet com até ' + cfg.idadeFilhote + ' meses.' };
+      var ativo1 = ags.filter(function (a) { return a.plano && a.idPet === pet.id && a.data >= hoje && ativo(a) && a.etapa !== 'Finalizado'; })[0];
+      if (ativo1) return { erro: pet.nome + ' já tem um plano ativo (' + ativo1.plano + '). Um novo plano só depois do último banho do atual.' };
+      if (c.data < hoje) return { erro: 'O 1º banho não pode ser num dia que já passou.' };
+      return { pet: pet, s: s };
+    }
+    function montarPlano(pet, s, c) {
+      var f = fatoresDe(c.fatores, pet), fim = mais(c.data, 29), banhos = [], extra = [];
+      for (var i = 0; i < s.banhos; i++) {
+        var tr = (c.banhos || [])[i] || {}, data = mais(c.data, i * s.repetir), outra = i > 0 && tr.data ? tr.data : '';
+        if (outra) data = outra;
+        var hora = tr.hora || (outra ? '' : c.hora || '');
+        var itens = s.todo.concat(i === (c.extrasEm === 'ultimo' ? s.banhos - 1 : 0) ? s.umaVez : []);
+        var fi = i === 0 ? f : Object.assign({}, f, { desembolo: false });
+        var t = calc(pet, { servico: 'Banho', tipo: 'Base' }, fi, {
+          hidratacao: itens.some(function (x) { return /hidrata/i.test(x); }), tosa: itens.some(function (x) { return /tosa/i.test(x); }) });
+        var b = { n: i + 1, data: data, hora: hora, ok: false, motivo: '', livres: [], itens: itens, duracao: t.duracao, calculo: t.calculo, _t: t };
+        if (data < c.data || data > fim) b.motivo = 'Fora dos 30 dias do plano.';
+        else if (banhos.some(function (y) { return y.data === data; })) b.motivo = 'Já tem outro banho do plano neste dia.';
+        else if (!janelasDia(data).length) b.motivo = 'A loja não atende neste dia.';
+        else if (data < hoje) b.motivo = 'Este dia já passou.';
+        else {
+          b.livres = livres(data, t.duracao, t.desembolo.incluido, extra);
+          if (!hora) b.motivo = 'Escolha o horário.';
+          else if (b.livres.indexOf(hora) < 0) b.motivo = 'Horário ocupado.';
+          else b.ok = true;
+        }
+        if (b.ok) {
+          var ini = min(hora), fm = t.desembolo.incluido ? fimReal(janelasDia(data), ini, t.duracao, true) : ini + t.duracao;
+          b.fim = hm(fm);
+          extra.push({ data: data, hora: hora, fim: b.fim, etapa: 'Lembrar' });
+        }
+        banhos.push(b);
+      }
+      var outro = s.clube && ags.some(function (a) { return a.plano && a.tipoPlano === 'Clube' && a.idPet !== pet.id && a.whats === pet.whats && a.etapa !== 'Cancelado' && a.validade >= hoje; });
+      var desconto = outro ? cfg.descontoSegundoPet : 0, t1 = banhos[0]._t, dias = [];
+      for (var k = 0; k < 30; k++) { var dk = mais(c.data, k); dias.push({ data: dk, aberto: janelasDia(dk).length > 0 }); }
+      return { ok: banhos.every(function (y) { return y.ok; }), codigo: s.codigo, nome: s.servico, clube: s.clube, filhote: s.filhote, nivel: s.nivel, freq: s.freq,
+        dataFim: fim, preco: Math.round(s.preco * (100 - desconto)) / 100, precoCheio: s.preco, desconto: desconto,
+        descontoTxt: desconto ? desconto + '% de desconto: segundo pet da casa' : '', cobradoAParte: t1.desembolo.pode,
+        avisos: t1.avisos, fatores: t1.fatores, desembolo: { pode: t1.desembolo.pode, minutos: t1.desembolo.minutos, valor: t1.desembolo.valor },
+        dias: dias, banhos: banhos };
+    }
+    function curto(x) { return /unha/i.test(x) ? 'unha' : /dental/i.test(x) ? 'dental' : /hidrata/i.test(x) ? 'hidratação' : /antipulga/i.test(x) ? 'antipulgas' : x.toLowerCase(); }
+    function contratar(pet, s, m, c) {
+      var id = 'PL' + ('000' + (++seqPlano)).slice(-4);
+      var linhas = m.banhos.map(function (b, i) {
+        var t = b._t, des = i === 0 && t.desembolo.incluido ? t.desembolo.valor : 0;
+        var a = { id: 'A' + ('000' + (++seq)).slice(-4), data: b.data, hora: b.hora, fim: b.fim, idPet: pet.id, pet: pet.nome, tutor: pet.tutor,
+          whats: pet.whats, porte: pet.porte, servico: s.servico + ' (banho ' + b.n + ' de ' + s.banhos + ')' + (b.itens.length ? ' + ' + b.itens.map(curto).join(', ') : ''),
+          codigo: '', preco: i === 0 ? m.preco : 0, responsavel: c.responsavel || '', etapa: 'Lembrar', obs: c.obs || '', duracao: b.duracao, calculo: b.calculo,
+          desembolo: des, plano: id, banhoPlano: b.n + '/' + s.banhos, tipoPlano: s.clube ? 'Clube' : 'Pacote', validade: m.dataFim };
+        ags.push(a); return a;
+      });
+      pet.estadoLoja = m.fatores.estado;
+      return { id: id, linhas: linhas };
+    }
+    function semT(m) { m = JSON.parse(JSON.stringify(m, function (k, v) { return k === '_t' ? undefined : v; })); return m; }
+    // Exemplo: Luna (Maria) já está no Clube Essencial semanal, então o Thor (mesma casa) ganha 10% no clube.
+    (function () {
+      var luna = pets[4], s = servicos.filter(function (x) { return x.codigo === 'CLUBE-ESSENCIAL-SEMANAL-PEQUENO'; })[0];
+      for (var i = 1; i < 8; i++) {
+        var m = montarPlano(luna, s, { data: mais(hoje, i), hora: '10:00', extrasEm: 'primeiro' });
+        if (m.ok) { contratar(luna, s, m, { obs: 'Agendado pelo cliente.' }); break; }
+      }
+    })();
+
     function resp(o) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(o))); }, 350); }); }
     return {
       chamar: function (c) {
         window.__ultimaChamada = c;
         if (c.pin !== '1234') return resp({ ok: false, pinInvalido: true, erro: 'Senha errada. (teste: 1234)' });
         var pet = pets.filter(function (p) { return p.id === c.idPet; })[0];
-        var sv = pet && servDoPet(pet).filter(function (s) { return s.codigo === c.codigo; })[0];
+        var sv = pet && servDoPet(pet).filter(function (s) { return !s.plano && s.codigo === c.codigo; })[0];
         var t = sv ? calc(pet, sv, fatoresDe(c.fatores, pet)) : null;
         switch (c.acao) {
           case 'agenda.entrar': return resp({ ok: true, loja: CFG.loja });
@@ -923,8 +1287,28 @@
             pet.estadoLoja = t.fatores.estado; // como a coluna Q da aba Pets
             return resp({ ok: true, agendamento: a, mensagem: mensagemDe(a) });
           case 'agenda.cancelar':
-            ags.forEach(function (x) { if (x.id === c.id) x.etapa = 'Cancelado'; });
+          case 'agenda.faltou':
+            var alvo = ags.filter(function (x) { return x.id === c.id; })[0];
+            if (alvo && alvo.etapa === 'Faltou') return resp({ ok: false, erro: 'Este banho já foi marcado como Faltou.' });
+            if (alvo) alvo.etapa = c.acao === 'agenda.faltou' ? 'Faltou' : 'Cancelado';
             return resp({ ok: true });
+          case 'agenda.cancelarPlano':
+            var n = 0;
+            ags.forEach(function (x) { if (x.plano === c.plano && x.data >= hoje && ativo(x) && x.etapa !== 'Finalizado') { x.etapa = 'Cancelado'; n++; } });
+            return resp({ ok: true, cancelados: n });
+          case 'agenda.planoSimular':
+          case 'agenda.planoContratar':
+            var pp = petEPlano(c);
+            if (pp.erro) return resp({ ok: false, erro: pp.erro });
+            var m = montarPlano(pp.pet, pp.s, c);
+            if (c.acao === 'agenda.planoSimular') return resp({ ok: true, plano: semT(m) });
+            if (!m.ok) return resp({ ok: false, erro: 'Estas datas não estão livres: ' + m.banhos.filter(function (b) { return !b.ok; }).map(function (b) { return b.n + 'º banho ' + ddmm(b.data) + ' (' + b.motivo.replace(/\.$/, '') + ')'; }).join('; ') + '. Troque o horário delas.' });
+            var feito = contratar(pp.pet, pp.s, m, c);
+            var pl = semT(m); pl.id = feito.id; pl.pet = pp.pet.nome;
+            var nomeT = pp.pet.apelido || pp.pet.tutor.split(' ')[0];
+            return resp({ ok: true, plano: pl, mensagem: 'Olá, ' + nomeT + '! Confirmando o ' + pp.s.servico + ' do(a) ' + pp.pet.nome + ' na ' + CFG.loja + ': ' +
+              m.banhos.map(function (b) { return b.n + 'º banho ' + ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'][dataDe(b.data).getDay()] + ' ' + ddmm(b.data) + ' às ' + b.hora; }).join('; ') +
+              '. Valor do plano: ' + reais(m.preco) + (m.desconto ? ' (' + m.descontoTxt + ')' : '') + ', pagamento antecipado. Qualquer coisa é só chamar por aqui.' });
         }
         return resp({ ok: false, erro: 'Ação desconhecida.' });
       }
