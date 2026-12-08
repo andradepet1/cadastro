@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agenda - Andrade Pet (TESTE)</title>
+<!-- Colar aqui o link /exec do Apps Script da planilha de TESTE (no "api"). Com "api" vazio a página usa o servidor de mentira (demo, senha 1234). -->
+<script type="application/json" id="cfg">{"loja":"Andrade Pet","api":"https://script.google.com/macros/s/AKfycbyrnMSUq3xL9OkZgougQxqf6Aeaa_CbHGy_wU2O6U03TGkjDiBYW3NbdLF9EnWDUUgQ3g/exec"}</script>
+<style>
+  :root {
+    --verde: #2e5449; --verde-claro: #e8f0ec; --texto: #1f2a27; --suave: #5f6b67;
+    --borda: #cfd8d4; --erro: #b3261e; --fundo: #f6f8f7; --branco: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--verde); color: #fff; padding: 14px 16px 22px; }
+  .topo { max-width: 620px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .topo div { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; opacity: .85; font-size: 14px; }
+  header button { flex: none; background: transparent; border-color: rgba(255,255,255,.7); min-height: 40px; padding: 6px 14px; }
+  main { max-width: 620px; margin: -10px auto 32px; padding: 0 12px; }
+  .card { background: var(--branco); border-radius: 12px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 14px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; }
+  .sub { color: var(--suave); font-size: 14px; margin: 0 0 12px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  label small { font-weight: 400; color: var(--suave); }
+  input[type=text], input[type=password], input[type=search], input[type=date], textarea {
+    width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; border: 1px solid var(--borda);
+    border-radius: 8px; background: #fff; color: var(--texto); }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+  button, a.btn { font: inherit; font-weight: 700; border-radius: 8px; padding: 10px 14px; cursor: pointer; min-height: 44px;
+    border: 1px solid var(--verde); background: var(--verde); color: #fff; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+  button.sec, a.btn.sec { background: #fff; color: var(--verde); }
+  button.perigo { background: #fff; color: var(--erro); border-color: var(--erro); }
+  button.perigo.cheio { background: var(--erro); color: #fff; }
+  button.link { background: none; border: none; color: var(--verde); padding: 6px 4px; text-decoration: underline; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; }
+  .btns > * { flex: 1; }
+  .aviso { background: #fdecea; color: var(--erro); padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-top: 12px; }
+  .aviso.info { background: var(--verde-claro); color: var(--verde); }
+  [hidden] { display: none !important; }
+  .faixa-teste { background: #ffd84d; color: #4a3b00; text-align: center; font: 700 12px/22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .08em; }
+  /* celular: data do mesmo tamanho dos outros campos */
+  input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; height: 44px; text-align: left; }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+
+  /* dias */
+  .dias { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .dia { flex: 0 0 auto; min-width: 62px; min-height: 64px; padding: 6px 4px; flex-direction: column; gap: 0;
+    background: #fff; color: var(--texto); border: 1px solid var(--borda); font-weight: 600; line-height: 1.2; }
+  .dia b { font-size: 19px; }
+  .dia small { font-size: 11px; font-weight: 500; color: var(--suave); }
+  .dia.fechado { background: #f0f2f1; color: var(--suave); }
+  .dia.hoje { border-color: var(--verde); }
+  .dia.sel { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .dia.sel small { color: #fff; opacity: .85; }
+  .outra { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .outra label { margin: 0; flex: none; font-weight: 500; color: var(--suave); }
+  .outra input { flex: 1; }
+
+  /* lista do dia */
+  .dia-topo { display: flex; align-items: flex-start; gap: 10px; }
+  .dia-topo div { flex: 1; min-width: 0; }
+  .dia-topo button { flex: none; }
+  .vazio { color: var(--suave); text-align: center; padding: 18px 0 6px; }
+  .ag { border: 1px solid var(--borda); border-left: 5px solid var(--verde); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .ag.cancelado { opacity: .55; border-left-color: var(--borda); }
+  .ag.cancelado .ag-pet { text-decoration: line-through; }
+  .ag-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ag-hora { font-weight: 700; font-size: 17px; }
+  .ag-pet { font-weight: 700; margin-top: 2px; }
+  .ag-pet small { font-weight: 400; color: var(--suave); }
+  .ag-info { font-size: 14px; color: var(--suave); }
+  .ag-obs { font-size: 14px; margin-top: 4px; background: var(--fundo); border-radius: 6px; padding: 4px 8px; }
+  .ag-acoes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .ag-acoes > a, .ag-acoes > button { flex: 1 1 120px; }
+  .ag-acoes p { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 600; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap; background: var(--verde-claro); color: var(--verde); }
+  .badge.lembrar { background: #fff4d6; color: #7a5a00; }
+  .badge.agendado { background: #e3edfb; color: #1d4f91; }
+  .badge.em-atendimento { background: #ede4fb; color: #5b2d91; }
+  .badge.finalizado { background: var(--verde-claro); color: var(--verde); }
+  .badge.cancelado { background: #eceeed; color: var(--suave); }
+  .badge.cliente { background: #fff4d6; color: #7a5a00; font-size: 11px; padding: 2px 7px; vertical-align: 2px; margin-left: 4px; }
+
+  /* novo agendamento */
+  .lista-opcoes { display: flex; flex-direction: column; gap: 8px; }
+  .opcao { width: 100%; justify-content: space-between; background: #fff; color: var(--texto); border-color: var(--borda); font-weight: 500; text-align: left; gap: 10px; }
+  .opcao span { min-width: 0; }
+  .opcao small { display: block; color: var(--suave); font-size: 13px; font-weight: 400; }
+  .opcao b { flex: none; color: var(--verde); }
+  .opcao.sel { background: var(--verde-claro); border-color: var(--verde); }
+  .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+  .horas button { background: #fff; color: var(--verde); padding: 8px 4px; }
+  .horas button.sel { background: var(--verde); color: #fff; }
+  .horas .nota { grid-column: 1 / -1; }
+  .escolhido { display: flex; align-items: center; gap: 8px; background: var(--verde-claro); border-radius: 8px; padding: 6px 6px 6px 12px; }
+  .escolhido span { flex: 1; min-width: 0; }
+  .escolhido small { display: block; color: var(--suave); font-size: 13px; }
+  .nota { font-size: 13px; color: var(--suave); margin: 0 0 8px; }
+  .horas button small { display: block; font-size: 12px; font-weight: 500; }
+  .horas button { flex-direction: column; line-height: 1.15; }
+
+  /* tempo estimado */
+  .pet-info { font-size: 13px; color: var(--suave); background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 0 0 4px; }
+  .pet-info div + div { margin-top: 2px; }
+  .pet-info b { color: var(--texto); font-weight: 600; }
+  .fator { margin-top: 10px; }
+  .fator-tit { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+  .fator-tit small { font-weight: 400; color: var(--suave); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1 1 0; min-width: 0; background: #fff; color: var(--verde); padding: 6px 4px; font-size: 15px; line-height: 1.2; }
+  .seg button.sel { background: var(--verde); color: #fff; }
+  .alerta { background: #fff4d6; color: #6b4f00; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  label.incluir { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 8px 0 0; padding: 6px 10px;
+    background: #fff; border: 1px solid #e0c97a; border-radius: 8px; cursor: pointer; font-size: 15px; }
+  label.incluir input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--verde); }
+  .calculo { margin-top: 12px; font-size: 14px; background: var(--verde-claro); color: var(--verde); border-radius: 8px; padding: 8px 10px; }
+  .calculo b { font-size: 16px; display: block; }
+  .ok { text-align: center; }
+  .ok .icone { width: 56px; height: 56px; border-radius: 50%; background: var(--verde-claro); color: var(--verde);
+    display: grid; place-items: center; margin: 4px auto 12px; font-size: 30px; }
+  .ok .btns { flex-direction: column; }
+  .rodape { text-align: center; color: var(--suave); font-size: 14px; }
+  .rodape a { color: var(--verde); display: inline-block; padding: 12px 4px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="faixa-teste" role="note">AMBIENTE DE TESTE</div>
+<header>
+  <div class="topo">
+    <div><h1 id="tituloLoja">Andrade Pet</h1><p>Agenda de banho e tosa</p></div>
+    <button type="button" id="sair" hidden>Sair</button>
+  </div>
+</header>
+<main>
+
+  <!-- SENHA -->
+  <form id="telaPin" class="card" novalidate hidden>
+    <h2>Entrar</h2>
+    <p class="sub">Digite a senha da equipe. Neste aparelho ela fica guardada até tocar em "Sair".</p>
+    <label for="pin">Senha da equipe</label>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" maxlength="40">
+    <div class="aviso" id="avisoPin" role="alert" hidden></div>
+    <div class="btns"><button type="submit" id="entrar">Entrar</button></div>
+  </form>
+
+  <!-- AGENDA DO DIA -->
+  <section id="telaAgenda" hidden>
+    <div class="card">
+      <div class="dias" id="dias" role="tablist" aria-label="Dias"></div>
+      <div class="outra"><label for="outraData">Outra data</label><input type="date" id="outraData"></div>
+    </div>
+    <div class="card">
+      <div class="dia-topo">
+        <div><h2 id="tituloDia">Hoje</h2><p class="sub" id="resumoDia"></p></div>
+        <button type="button" id="btnNovo">+ Novo</button>
+      </div>
+      <div class="aviso" id="avisoDia" role="alert" hidden></div>
+      <div id="lista"></div>
+    </div>
+    <p class="rodape"><a id="linkCadastro" href="https://iandrade165-byte.github.io/cadastro/teste/" target="_blank" rel="noopener">Cadastrar cliente novo</a></p>
+  </section>
+
+  <!-- NOVO AGENDAMENTO -->
+  <section id="telaNovo" class="card" hidden>
+    <div class="dia-topo">
+      <div><h2>Novo agendamento</h2><p class="sub" id="novoData"></p></div>
+      <button type="button" class="sec" id="fecharNovo">Voltar</button>
+    </div>
+
+    <div id="passoPet">
+      <label for="busca">Pet <small>(nome do pet, do tutor ou WhatsApp)</small></label>
+      <input type="search" id="busca" autocomplete="off" placeholder="Digite para buscar">
+      <div class="lista-opcoes" id="resPets" style="margin-top:8px"></div>
+    </div>
+    <div class="escolhido" id="petEscolhido" hidden></div>
+
+    <div id="passoServ" hidden>
+      <h3>Serviço</h3>
+      <p class="nota" id="notaServ" hidden></p>
+      <div class="lista-opcoes" id="listaServ"></div>
+    </div>
+
+    <div id="passoTempo" hidden>
+      <h3>Tempo estimado</h3>
+      <div class="pet-info" id="petInfo"></div>
+      <div id="fatores"></div>
+      <div id="avisosTempo"></div>
+      <div class="calculo" id="calculoTxt" aria-live="polite"></div>
+    </div>
+
+    <div id="passoHora" hidden>
+      <h3>Horário <small id="duracaoTxt" style="font-weight:400;color:var(--suave)"></small></h3>
+      <div class="horas" id="listaHoras"></div>
+    </div>
+
+    <div id="passoFim" hidden>
+      <label for="responsavel">Quem vai atender <small>(opcional)</small></label>
+      <input type="text" id="responsavel" maxlength="60" list="responsaveis" autocomplete="off">
+      <datalist id="responsaveis"></datalist>
+      <label for="obs">Observação <small>(opcional)</small></label>
+      <textarea id="obs" maxlength="200" placeholder="Ex.: cliente vai buscar às 11h"></textarea>
+      <div class="btns"><button type="button" id="salvar">Salvar agendamento</button></div>
+    </div>
+    <div class="aviso" id="avisoNovo" role="alert" hidden></div>
+  </section>
+
+  <!-- SALVO -->
+  <section id="telaOk" class="card ok" hidden>
+    <div class="icone" aria-hidden="true">✓</div>
+    <h2>Agendado!</h2>
+    <p class="sub" id="okTexto"></p>
+    <div class="aviso" id="okAviso" hidden></div>
+    <div class="btns">
+      <a class="btn" id="okWhats" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+      <button type="button" class="sec" id="okVoltar">Voltar para a agenda</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var CFG = { loja: 'Andrade Pet', api: '' };
+  try { var c = JSON.parse(document.getElementById('cfg').textContent); for (var k in c) CFG[k] = c[k]; } catch (e) {}
+  var DEMO = /[?&]demo=1/.test(location.search) || !CFG.api;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  var DIAS_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+  // ---------- utilidades ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isoDe(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dataDe(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function ddmm(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  function reais(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+  function digitos(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+  function chave(v) { return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function semAspas(v) { return String(v == null ? '' : v).replace(/^'/, ''); }
+  function fone(w) {
+    var d = digitos(w); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return d;
+  }
+  function linkWhats(whats, texto) {
+    var d = digitos(whats);
+    if (d.length === 10 || d.length === 11) d = '55' + d;
+    return 'https://wa.me/' + d + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  }
+  /** Cria elemento. Texto sempre via textContent (nada do servidor vira HTML). */
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    (filhos || []).forEach(function (f) {
+      if (f == null || f === false) return;
+      e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    });
+    return e;
+  }
+  function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
+  function aviso(id, texto, info) {
+    var a = $(id); a.textContent = texto || ''; a.hidden = !texto; a.classList.toggle('info', !!info);
+  }
+  function msgErro(err) { return String(err && err.message ? err.message : err || 'Erro.').replace(/^Error:\s*/, ''); }
+
+  // ---------- servidor ----------
+  var servidor = DEMO ? servidorDemo() : {
+    chamar: function (corpo) {
+      return fetch(CFG.api, { method: 'POST', body: JSON.stringify(corpo) })
+        .then(function (r) { return r.json(); }, function () { throw new Error('Sem conexão com a planilha. Confira a internet.'); });
+    }
+  };
+  var PIN_KEY = 'agendaBanhoPin';
+  function pinGuardado() { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } }
+  function guardarPin(p) { try { if (p) localStorage.setItem(PIN_KEY, p); else localStorage.removeItem(PIN_KEY); } catch (e) {} }
+  var PIN = pinGuardado();
+
+  /** Chama uma ação. Problema de senha volta para a tela de senha. */
+  function chamar(acao, dados, ok, falha) {
+    var corpo = { acao: acao, pin: PIN };
+    for (var k in dados || {}) corpo[k] = dados[k];
+    servidor.chamar(corpo).then(function (j) {
+      if (j && j.ok) return ok(j);
+      if (j && (j.pinInvalido || j.semSenha || j.bloqueado)) {
+        if (j.pinInvalido) { PIN = ''; guardarPin(''); }
+        telaPin(j.erro);
+        if (falha) falha(new Error(j.erro), true);
+        return;
+      }
+      if (falha) falha(new Error((j && j.erro) || 'Não foi possível falar com a planilha.'));
+    }).catch(function (err) { if (falha) falha(err); });
+  }
+
+  // ---------- estado ----------
+  var S = {
+    data: isoDe(new Date()),
+    hoje: isoDe(new Date()),
+    dados: null, // resposta de agenda.dados
+    pedido: 0,
+    novo: null   // {pet, serv, hora}
+  };
+
+  function mostrar(tela) {
+    ['telaPin', 'telaAgenda', 'telaNovo', 'telaOk'].forEach(function (t) { $(t).hidden = t !== tela; });
+    $('sair').hidden = tela === 'telaPin';
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- senha ----------
+  function telaPin(erro) {
+    mostrar('telaPin');
+    aviso('avisoPin', erro || '');
+    $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+    $('pin').value = '';
+    setTimeout(function () { $('pin').focus(); }, 50);
+  }
+  $('telaPin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = $('pin').value.trim();
+    if (!p) { aviso('avisoPin', 'Digite a senha.'); return; }
+    aviso('avisoPin', '');
+    $('entrar').disabled = true; $('entrar').textContent = 'Entrando...';
+    PIN = p;
+    chamar('agenda.entrar', {}, function (r) {
+      guardarPin(p);
+      if (r.loja) definirLoja(r.loja);
+      mostrar('telaAgenda');
+      carregar(S.data);
+    }, function (err, tratado) {
+      if (tratado) return;
+      $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+      aviso('avisoPin', msgErro(err));
+    });
+  });
+  $('sair').addEventListener('click', function () { PIN = ''; guardarPin(''); S.dados = null; telaPin(''); });
+
+  function definirLoja(nome) {
+    CFG.loja = nome;
+    $('tituloLoja').textContent = nome;
+    document.title = 'Agenda - ' + nome;
+  }
+
+  // ---------- dias ----------
+  function janelasDo(iso) {
+    if (!S.dados || !S.dados.config) return null;
+    return S.dados.config.janelas[dataDe(iso).getDay()] || [];
+  }
+  function fechado(iso) { var j = janelasDo(iso); return !!j && j.length === 0; }
+
+  function desenharDias() {
+    var box = $('dias'); limpar(box);
+    var base = dataDe(S.hoje), selNoStrip = false;
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      var iso = isoDe(d), sel = iso === S.data;
+      if (sel) selNoStrip = true;
+      var cls = 'dia' + (sel ? ' sel' : '') + (i === 0 ? ' hoje' : '') + (fechado(iso) ? ' fechado' : '');
+      box.appendChild(el('button', { type: 'button', class: cls, role: 'tab', 'aria-selected': sel ? 'true' : 'false', 'data-iso': iso,
+        onclick: (function (x) { return function () { carregar(x); }; })(iso) }, [
+        el('small', { text: i === 0 ? 'hoje' : DIAS_CURTO[d.getDay()] }),
+        el('b', { text: pad(d.getDate()) }),
+        el('small', { text: fechado(iso) ? 'fechado' : pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2) })
+      ]));
+    }
+    $('outraData').value = S.data;
+    var alvo = box.querySelector('.sel');
+    if (alvo && alvo.scrollIntoView && selNoStrip) {
+      var esq = alvo.offsetLeft - box.offsetLeft - 8;
+      box.scrollLeft = Math.max(0, esq);
+    }
+  }
+  $('outraData').addEventListener('change', function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) carregar(this.value); });
+
+  // ---------- carregar dia ----------
+  function carregar(iso) {
+    S.data = iso;
+    var meu = ++S.pedido;
+    desenharDias();
+    tituloDia();
+    aviso('avisoDia', '');
+    limpar($('lista'));
+    $('lista').appendChild(el('p', { class: 'vazio', text: 'Carregando...' }));
+    chamar('agenda.dados', { data: iso }, function (r) {
+      if (meu !== S.pedido) return;
+      S.dados = r;
+      if (r.hoje) S.hoje = r.hoje;
+      if (r.loja) definirLoja(r.loja);
+      desenharDias();
+      tituloDia();
+      desenharLista();
+    }, function (err, tratado) {
+      if (meu !== S.pedido || tratado) return;
+      limpar($('lista'));
+      aviso('avisoDia', msgErro(err));
+      $('lista').appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Tentar de novo', onclick: function () { carregar(S.data); } })]));
+    });
+  }
+
+  function tituloDia() {
+    var d = dataDe(S.data);
+    $('tituloDia').textContent = (S.data === S.hoje ? 'Hoje, ' + DIAS[d.getDay()].toLowerCase() : DIAS[d.getDay()]) + ', ' + ddmm(S.data);
+    var j = janelasDo(S.data), resumo = '';
+    var cfg = S.dados && S.dados.config;
+    if (j && !j.length) resumo = 'Fechado neste dia.';
+    else if (cfg) resumo = 'Horário: ' + (cfg.horarios[d.getDay()] || '');
+    var ags = (S.dados && S.dados.agendamentos) || [];
+    var ativos = ags.filter(function (a) { return a.etapa !== 'Cancelado'; }).length;
+    if (S.dados && S.dados.agendamentos) resumo += (resumo ? ' · ' : '') + ativos + (ativos === 1 ? ' agendamento' : ' agendamentos');
+    $('resumoDia').textContent = resumo;
+    $('btnNovo').hidden = S.data < S.hoje || (j && !j.length) || !S.dados;
+  }
+
+  /** Agendamento feito pelo próprio cliente na página pública (Agenda.gs grava a observação assim). */
+  function peloCliente(a) { return semAspas(a.obs).indexOf('Agendado pelo cliente.') === 0; }
+
+  function classeEtapa(e) { return chave(e).replace(/\s+/g, '-'); }
+
+  function mensagemDe(a) {
+    var pet = petPorId(a.idPet);
+    var nome = (pet && pet.apelido) || String(a.tutor || '').split(' ')[0];
+    var d = dataDe(a.data);
+    var des = Number(a.desembolo) || 0;
+    var valor = des > 0
+      ? reais(Number(a.preco) + des) + ' (' + (/tosa/i.test(a.servico) ? 'banho e tosa' : 'banho') + ' ' + reais(a.preco) + ' + desembolo ' + reais(des) + ')'
+      : reais(a.preco);
+    return 'Olá, ' + semAspas(nome) + '! Confirmando o ' + semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + ' do(a) ' + semAspas(a.pet) + ' na ' + CFG.loja + ': ' +
+      ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'][d.getDay()] + ' ' +
+      ddmm(a.data) + ' às ' + a.hora + '. Valor: ' + valor + '.' +
+      (des > 0 && a.fim ? ' Previsão para buscar: ' + a.fim + '.' : '') + ' Qualquer coisa é só chamar por aqui.';
+  }
+
+  function desenharLista() {
+    var box = $('lista'); limpar(box);
+    var ags = (S.dados.agendamentos || []).slice().sort(function (a, b) { return String(a.hora).localeCompare(String(b.hora)); });
+    if (!ags.length) { box.appendChild(el('p', { class: 'vazio', text: 'Nenhum agendamento neste dia.' })); return; }
+    ags.forEach(function (a) { box.appendChild(cartao(a)); });
+  }
+
+  function cartao(a) {
+    var cancelado = a.etapa === 'Cancelado';
+    var finalizado = a.etapa === 'Finalizado';
+    var acoes = el('div', { class: 'ag-acoes' });
+    function acoesNormais() {
+      limpar(acoes);
+      if (digitos(a.whats)) acoes.appendChild(el('a', { class: 'btn sec', href: linkWhats(a.whats, mensagemDe(a)), target: '_blank', rel: 'noopener', text: 'WhatsApp' }));
+      if (!cancelado && !finalizado) acoes.appendChild(el('button', { type: 'button', class: 'perigo', text: 'Cancelar', onclick: confirmar }));
+    }
+    function confirmar() {
+      limpar(acoes);
+      var sim = el('button', { type: 'button', class: 'perigo cheio', text: 'Sim, cancelar' });
+      var nao = el('button', { type: 'button', class: 'sec', text: 'Não', onclick: acoesNormais });
+      sim.addEventListener('click', function () {
+        sim.disabled = true; nao.disabled = true; sim.textContent = 'Cancelando...';
+        chamar('agenda.cancelar', { id: a.id }, function () { carregar(S.data); }, function (err, tratado) {
+          if (tratado) return;
+          acoesNormais();
+          acoes.appendChild(el('p', { class: 'aviso', text: msgErro(err) }));
+        });
+      });
+      acoes.appendChild(el('p', { text: 'Cancelar o agendamento de ' + semAspas(a.pet) + ' às ' + a.hora + '?' }));
+      acoes.appendChild(sim); acoes.appendChild(nao);
+    }
+    acoesNormais();
+    return el('div', { class: 'ag' + (cancelado ? ' cancelado' : '') }, [
+      el('div', { class: 'ag-linha' }, [
+        el('span', { class: 'ag-hora', text: a.hora + (a.fim ? '–' + a.fim : '') }),
+        el('span', { class: 'badge ' + classeEtapa(a.etapa), text: a.etapa || 'Sem etapa' })
+      ]),
+      el('div', { class: 'ag-pet' }, [semAspas(a.pet) + ' ', el('small', { text: '(' + semAspas(a.tutor) + ')' }),
+        peloCliente(a) ? el('span', { class: 'badge cliente', text: 'pelo cliente' }) : null]),
+      el('div', { class: 'ag-info', text: semAspas(a.servico) + ' · ' + reais(a.preco) + (a.porte ? ' · ' + a.porte : '') }),
+      Number(a.desembolo) > 0 ? el('div', { class: 'ag-info', text: '+ Desembolo ' + reais(a.desembolo) + ' = ' + reais(Number(a.preco) + Number(a.desembolo)) + ' · fica na loja no almoço' }) : null,
+      a.calculo ? el('div', { class: 'ag-info', text: 'Tempo: ' + a.calculo }) : null,
+      a.responsavel ? el('div', { class: 'ag-info', text: 'Responsável: ' + semAspas(a.responsavel) }) : null,
+      a.obs ? el('div', { class: 'ag-obs', text: semAspas(a.obs) }) : null,
+      acoes
+    ]);
+  }
+
+  // ---------- novo agendamento ----------
+  function petPorId(id) {
+    var ps = (S.dados && S.dados.pets) || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    return null;
+  }
+  function servicosDoPet(pet) {
+    var porte = chave(pet.porte) === 'mini' ? 'pequeno' : chave(pet.porte);
+    var chow = /chow/i.test(pet.raca || '');
+    return (S.dados.servicos || []).filter(function (s) {
+      var p = chave(s.porte);
+      if (p.indexOf('chow') >= 0) return chow;
+      return p === porte || p === 'todos';
+    }).sort(function (a, b) { return Number(a.preco) - Number(b.preco); });
+  }
+
+  $('btnNovo').addEventListener('click', function () {
+    S.novo = { pet: null, serv: null, hora: '', fatores: null, tempo: null };
+    $('novoData').textContent = $('tituloDia').textContent;
+    $('busca').value = ''; $('responsavel').value = ''; $('obs').value = '';
+    aviso('avisoNovo', '');
+    var resp = {};
+    (S.dados.agendamentos || []).forEach(function (a) { if (a.responsavel) resp[semAspas(a.responsavel)] = 1; });
+    limpar($('responsaveis'));
+    Object.keys(resp).forEach(function (r) { $('responsaveis').appendChild(el('option', { value: r })); });
+    passoPet();
+    mostrar('telaNovo');
+    setTimeout(function () { $('busca').focus(); }, 50);
+  });
+  $('fecharNovo').addEventListener('click', function () { mostrar('telaAgenda'); });
+
+  function passoPet() {
+    $('passoPet').hidden = false; $('petEscolhido').hidden = true;
+    $('passoServ').hidden = true; $('passoTempo').hidden = true; $('passoHora').hidden = true; $('passoFim').hidden = true;
+    buscar();
+  }
+
+  function buscar() {
+    var q = chave($('busca').value.trim()), qd = digitos(q);
+    var box = $('resPets'); limpar(box);
+    if (!q) { box.appendChild(el('p', { class: 'nota', text: (S.dados.pets || []).length + ' pets cadastrados. Digite para buscar.' })); return; }
+    var achados = (S.dados.pets || []).filter(function (p) {
+      if (qd.length >= 3 && digitos(p.whats).indexOf(qd) >= 0) return true;
+      return chave(p.nome).indexOf(q) >= 0 || chave(p.tutor).indexOf(q) >= 0 || chave(p.apelido).indexOf(q) >= 0;
+    }).sort(function (a, b) { return chave(a.nome).localeCompare(chave(b.nome)); });
+    if (!achados.length) {
+      box.appendChild(el('p', { class: 'nota' }, ['Nenhum pet encontrado. ', el('a', { href: $('linkCadastro').href, target: '_blank', rel: 'noopener', text: 'Cadastrar cliente novo' })]));
+      return;
+    }
+    achados.slice(0, 30).forEach(function (p) {
+      box.appendChild(el('button', { type: 'button', class: 'opcao', onclick: function () { escolherPet(p); } }, [
+        el('span', {}, [semAspas(p.nome), el('small', { text: semAspas(p.tutor) + (p.whats ? ' · ' + fone(p.whats) : '') })]),
+        el('small', { text: (p.porte || 'sem porte') + (p.raca ? ' · ' + p.raca : '') })
+      ]));
+    });
+    if (achados.length > 30) box.appendChild(el('p', { class: 'nota', text: 'Mostrando 30 de ' + achados.length + '. Digite mais para filtrar.' }));
+  }
+  $('busca').addEventListener('input', buscar);
+
+  function escolherPet(p) {
+    S.novo.pet = p; S.novo.serv = null; S.novo.hora = ''; S.novo.fatores = null; S.novo.tempo = null;
+    $('passoPet').hidden = true;
+    var box = $('petEscolhido'); limpar(box); box.hidden = false;
+    box.appendChild(el('span', {}, [el('b', { text: semAspas(p.nome) }), el('small', { text: semAspas(p.tutor) + ' · ' + (p.porte || 'sem porte') + (p.raca ? ' · ' + p.raca : '') })]));
+    box.appendChild(el('button', { type: 'button', class: 'link', text: 'Trocar', onclick: passoPet }));
+    $('passoTempo').hidden = true; $('passoHora').hidden = true; $('passoFim').hidden = true;
+    aviso('avisoNovo', '');
+
+    var lista = $('listaServ'); limpar(lista);
+    var servs = p.porte ? servicosDoPet(p) : [];
+    $('notaServ').hidden = chave(p.porte) !== 'mini';
+    $('notaServ').textContent = 'Porte Mini: preço do porte Pequeno.';
+    $('passoServ').hidden = false;
+    if (!p.porte) { lista.appendChild(el('p', { class: 'nota', text: 'Este pet está sem porte no cadastro. Corrija na aba Pets.' })); return; }
+    if (!servs.length) { lista.appendChild(el('p', { class: 'nota', text: 'Nenhum serviço ativo para o porte ' + p.porte + '. Confira a aba Serviços.' })); return; }
+    servs.forEach(function (s) {
+      lista.appendChild(el('button', { type: 'button', class: 'opcao', 'data-codigo': s.codigo, onclick: function () { escolherServ(s); } }, [
+        el('span', {}, [semAspas(s.servico), el('small', { text: s.tipo === 'Pacote' ? 'Pacote · ' + s.porte : s.porte })]),
+        el('b', { text: reais(s.preco) })
+      ]));
+    });
+  }
+
+  // ---------- tempo estimado ----------
+  var FATORES = [
+    { k: 'pelo', titulo: 'Pelo', ops: [['Curto', 'Curto'], ['Médio', 'Médio'], ['Longo', 'Longo']] },
+    { k: 'estado', titulo: 'Estado do pelo', ops: [['Normal', 'Normal'], ['Embolado', 'Embolado'], ['Muito embolado', 'Muito embolado']] },
+    { k: 'comportamento', titulo: 'Comportamento', ops: [['Calmo', 'Calmo'], ['Agitado', 'Agitado'], ['Agressivo', 'Agressivo']] },
+    { k: 'idoso', titulo: 'Idoso', ops: [[false, 'Não'], [true, 'Sim']] }
+  ];
+  function copiaFatores(f) {
+    f = f || {};
+    return { pelo: f.pelo || 'Curto', estado: f.estado || 'Embolado', comportamento: f.comportamento || 'Calmo', idoso: !!f.idoso, desembolo: !!f.desembolo };
+  }
+  function horasTxt(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min';
+  }
+  function legendaEstado(p) {
+    if (p.estadoLoja) return 'Conferido pela loja: ' + p.estadoLoja;
+    if (p.estadoCliente) return 'Cliente marcou: ' + p.estadoCliente;
+    return 'Cliente não informou (conta como embolado)';
+  }
+
+  function desenharPetInfo(p) {
+    var box = $('petInfo'); limpar(box);
+    var linhas = [['Pelo no cadastro', p.pelo], ['Saúde', p.saude], ['Comportamento', p.comportamento], ['Obs.', p.obs]];
+    var algum = false;
+    linhas.forEach(function (l) {
+      if (!l[1]) return;
+      algum = true;
+      box.appendChild(el('div', {}, [el('b', { text: l[0] + ': ' }), semAspas(l[1])]));
+    });
+    if (!algum) box.appendChild(el('div', { text: 'Sem informações de pelo, saúde ou comportamento no cadastro.' }));
+  }
+
+  function desenharFatores() {
+    var n = S.novo, box = $('fatores'); limpar(box);
+    FATORES.forEach(function (g) {
+      var tit = el('p', { class: 'fator-tit', id: 'fator-' + g.k }, [g.titulo]);
+      if (g.k === 'estado') tit.appendChild(el('small', { text: ' · ' + legendaEstado(n.pet) }));
+      var grupo = el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'fator-' + g.k });
+      g.ops.forEach(function (op) {
+        var sel = n.fatores[g.k] === op[0];
+        grupo.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: op[1],
+          onclick: function () { mudarFator(g.k, op[0]); } }));
+      });
+      box.appendChild(el('div', { class: 'fator' }, [tit, grupo]));
+    });
+  }
+
+  function mudarFator(k, v) {
+    var f = S.novo.fatores;
+    if (f[k] === v) return;
+    f[k] = v;
+    if (!(f.pelo === 'Longo' && f.estado === 'Muito embolado')) f.desembolo = false;
+    desenharFatores();
+    atualizarTempo();
+  }
+
+  function escolherServ(s) {
+    S.novo.serv = s; S.novo.hora = '';
+    if (!S.novo.fatores) S.novo.fatores = copiaFatores(S.novo.pet.fatores);
+    Array.prototype.forEach.call($('listaServ').querySelectorAll('.opcao'), function (b) { b.classList.toggle('sel', b.getAttribute('data-codigo') === s.codigo); });
+    $('passoFim').hidden = true;
+    aviso('avisoNovo', '');
+    desenharPetInfo(S.novo.pet);
+    desenharFatores();
+    $('passoTempo').hidden = false;
+    atualizarTempo(true);
+  }
+
+  /** Pede a duração e os horários para os fatores atuais. Resposta de pedido antigo é ignorada. */
+  var seqTempo = 0;
+  function atualizarTempo(rolar) {
+    var n = S.novo, s = n.serv, meu = ++seqTempo;
+    n.tempo = null;
+    $('passoHora').hidden = false;
+    $('duracaoTxt').textContent = '';
+    limpar($('avisosTempo'));
+    $('calculoTxt').textContent = 'Calculando o tempo...';
+    var box = $('listaHoras'); limpar(box);
+    box.appendChild(el('p', { class: 'nota', text: 'Buscando horários livres...' }));
+    chamar('agenda.horarios', { data: S.data, idPet: n.pet.id, codigo: s.codigo, fatores: copiaFatores(n.fatores) }, function (r) {
+      if (meu !== seqTempo || n !== S.novo || n.serv !== s) return;
+      n.tempo = r;
+      if (r.fatores) { n.fatores = copiaFatores(r.fatores); desenharFatores(); }
+      desenharTempo(r);
+      limpar(box);
+      $('duracaoTxt').textContent = '(' + r.duracao + ' min)';
+      if (n.hora && r.horarios.indexOf(n.hora) < 0) { n.hora = ''; $('passoFim').hidden = true; }
+      textoSalvar();
+      if (!r.horarios.length) { box.appendChild(el('p', { class: 'nota', text: 'Nenhum horário livre neste dia para este serviço.' })); return; }
+      var fins = r.fins || {};
+      r.horarios.forEach(function (h) {
+        box.appendChild(el('button', { type: 'button', class: h === n.hora ? 'sel' : null, 'data-hora': h, onclick: function () { escolherHora(h); } },
+          [h, fins[h] ? el('small', { text: 'até ' + fins[h] }) : null]));
+      });
+      if (rolar) $('passoTempo').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, function (err, tratado) {
+      if (meu !== seqTempo || tratado) return;
+      limpar(box);
+      $('calculoTxt').textContent = '';
+      aviso('avisoNovo', msgErro(err));
+    });
+  }
+
+  /** Com desembolo o botão mostra o intervalo real (ex.: 08:00–15:20). */
+  function textoSalvar() {
+    var n = S.novo, fins = (n && n.tempo && n.tempo.fins) || {};
+    $('salvar').textContent = n && n.hora && fins[n.hora] ? 'Salvar (' + n.hora + '–' + fins[n.hora] + ')' : 'Salvar agendamento';
+  }
+
+  function desenharTempo(r) {
+    var n = S.novo, box = $('avisosTempo'); limpar(box);
+    (r.avisos || []).forEach(function (t) { box.appendChild(el('div', { class: 'alerta', role: 'status', text: t })); });
+    if (r.desembolo && r.desembolo.pode) {
+      var cx = el('input', { type: 'checkbox' });
+      cx.checked = !!n.fatores.desembolo;
+      cx.addEventListener('change', function () { n.fatores.desembolo = cx.checked; atualizarTempo(); });
+      box.appendChild(el('label', { class: 'incluir' }, [cx,
+        el('span', { text: 'Incluir desembolo (+' + horasTxt(r.desembolo.minutos) + ', ' + reais(r.desembolo.valor) + ')' })]));
+    }
+    var c = $('calculoTxt'); limpar(c);
+    var extra = n.fatores.desembolo ? ' · com desembolo, pode passar do almoço' : '';
+    c.appendChild(el('b', { text: 'Total: ' + r.duracao + ' min' + extra }));
+    c.appendChild(document.createTextNode(r.calculo || ''));
+  }
+
+  function escolherHora(h) {
+    S.novo.hora = h;
+    Array.prototype.forEach.call($('listaHoras').querySelectorAll('button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-hora') === h); });
+    textoSalvar();
+    $('passoFim').hidden = false;
+    aviso('avisoNovo', '');
+    $('salvar').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  $('salvar').addEventListener('click', function () {
+    var n = S.novo;
+    if (!n || !n.pet || !n.serv || !n.hora) { aviso('avisoNovo', 'Escolha o pet, o serviço e o horário.'); return; }
+    if (!n.tempo) { aviso('avisoNovo', 'Espere terminar o cálculo do tempo.'); return; }
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    aviso('avisoNovo', '');
+    chamar('agenda.salvar', {
+      data: S.data, hora: n.hora, idPet: n.pet.id, codigo: n.serv.codigo, fatores: copiaFatores(n.fatores),
+      responsavel: $('responsavel').value.trim(), obs: $('obs').value.trim()
+    }, function (r) {
+      btn.disabled = false; btn.textContent = 'Salvar agendamento';
+      var a = r.agendamento;
+      var des = Number(a.desembolo) || 0;
+      $('okTexto').textContent = semAspas(a.pet) + ' · ' + semAspas(a.servico) + (des > 0 ? ' + desembolo' : '') + ' · ' +
+        DIAS[dataDe(a.data).getDay()] + ' ' + ddmm(a.data) + ' ' + a.hora + (a.fim ? '–' + a.fim : '') + ' · ' +
+        (des > 0 ? reais(a.preco) + ' + desembolo ' + reais(des) + ' = ' + reais(Number(a.preco) + des) : reais(a.preco)) +
+        (a.calculo ? ' · Tempo: ' + a.calculo : '');
+      aviso('okAviso', r.aviso || '');
+      var w = $('okWhats');
+      w.hidden = !digitos(a.whats);
+      w.href = linkWhats(a.whats, r.mensagem || mensagemDe(a));
+      mostrar('telaOk');
+      carregar(S.data);
+    }, function (err, tratado) {
+      btn.disabled = false; btn.textContent = 'Salvar agendamento';
+      if (tratado) return;
+      if (/não está mais livre/.test(msgErro(err)) && n.serv) escolherServ(n.serv); // recarrega os horários
+      aviso('avisoNovo', msgErro(err));
+    });
+  });
+  $('okVoltar').addEventListener('click', function () { mostrar('telaAgenda'); });
+
+  // ---------- início ----------
+  definirLoja(CFG.loja);
+  if (PIN) { mostrar('telaAgenda'); carregar(S.data); }
+  else telaPin(DEMO ? 'Modo de teste (sem planilha). Senha: 1234' : '');
+
+  // ---------- servidor de mentira (teste local) ----------
+  function servidorDemo() {
+    var cfg = {
+      capacidade: 2, passo: 10, tosaExtra: 40,
+      horarios: ['08:00-11:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', '08:00-11:00, 14:00-16:00', 'fechado'],
+      duracoes: { Mini: 30, Pequeno: 30, 'Médio': 40, Grande: 60, Gigante: 60 },
+      acrescimos: { peloMedio: 10, peloLongo: 20, embolado: 15, agitado: 10, agressivo: 30, idoso: 10 },
+      desembolo: { minutos: 180, valorHora: 40, valor: 120 }
+    };
+    cfg.janelas = cfg.horarios.map(function (t) {
+      if (/fechad/i.test(t)) return [];
+      return t.split(',').map(function (p) { var m = /(\d+):(\d+)\s*-\s*(\d+):(\d+)/.exec(p); return { ini: m[1] * 60 + +m[2], fim: m[3] * 60 + +m[4] }; });
+    });
+    // Cobre: sem estado informado (Thor), longo + cliente marcou Normal -> Embolado -> oferecer tosa (Mel),
+    // agressivo e idoso (Bob), longo + muito embolado -> desembolo (Pandora, Bela), conferido pela loja (Luna).
+    var pets = [
+      { id: 'P0001', nome: 'Thor', porte: 'Médio', raca: 'SRD (vira-lata)', tutor: 'Maria da Silva', apelido: 'Mari', whats: '5574999991111',
+        pelo: '', estadoCliente: '', estadoLoja: '', saude: '', comportamento: '', obs: '' },
+      { id: 'P0002', nome: 'Mel', porte: 'Mini', raca: 'Shih Tzu', tutor: 'João Pereira', apelido: '', whats: '5574988882222',
+        pelo: 'Longo', estadoCliente: 'Normal', estadoLoja: '', saude: '', comportamento: 'Medo de secador', obs: '' },
+      { id: 'P0003', nome: 'Bob', porte: 'Grande', raca: 'Labrador', tutor: 'Ana <b>Souza</b>', apelido: 'Aninha', whats: '5574977773333',
+        pelo: 'Curto', estadoCliente: 'Normal', estadoLoja: 'Normal', saude: 'Idoso ou com dificuldade de andar',
+        comportamento: 'Morde ou fica bravo, Medo de secador', obs: '' },
+      { id: 'P0004', nome: 'Pandora', porte: 'Grande', raca: 'Chow Chow', tutor: 'Carlos Lima', apelido: '', whats: '5574966664444',
+        pelo: 'Longo', estadoCliente: 'Embolado', estadoLoja: '', saude: '', comportamento: 'Agitado ou ansioso', obs: '' },
+      { id: 'P0005', nome: 'Luna', porte: 'Pequeno', raca: 'Poodle', tutor: 'Maria da Silva', apelido: 'Mari', whats: '5574999991111',
+        pelo: 'Médio', estadoCliente: 'Embolado', estadoLoja: 'Normal', saude: 'Alergia', comportamento: 'Agitado ou ansioso', obs: 'alergia a perfume' },
+      { id: 'P0006', nome: 'Bela', porte: 'Grande', raca: 'Golden Retriever', tutor: 'Paulo Rocha', apelido: '', whats: '5574955556666',
+        pelo: 'Longo', estadoCliente: 'Muito embolado', estadoLoja: '', saude: '', comportamento: '', obs: '' }
+    ];
+    var servicos = [];
+    [['Pequeno', 40], ['Médio', 50], ['Grande', 70], ['Gigante', 90], ['Chow Chow', 120]].forEach(function (pp, i) {
+      [['Banho', 0], ['Banho + tosa higiênica', 10], ['Banho + tosa na máquina', 30], ['Banho + tosa na tesoura', 45]].forEach(function (ss, j) {
+        servicos.push({ codigo: String(900 + i * 10 + j), servico: ss[0], porte: pp[0], preco: pp[1] + ss[1], tipo: 'Base' });
+      });
+      servicos.push({ codigo: String(990 + i), servico: 'Pacote semanal premium', porte: pp[0], preco: pp[1] * 3.5, tipo: 'Pacote' });
+    });
+    var hoje = isoDe(new Date());
+    var amanha = isoDe(new Date(Date.now() + 86400000));
+    var ags = [];
+    var seq = 0;
+    function min(h) { var p = h.split(':'); return +p[0] * 60 + +p[1]; }
+    function hm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+
+    // --- mesmas regras do Agenda.gs (estadoEfetivo_, fatoresIniciais_, fatoresDe_, calcularTempo_, fimReal_) ---
+    var PELOS = ['Curto', 'Médio', 'Longo'], ESTADOS = ['Normal', 'Embolado', 'Muito embolado'], COMPS = ['Calmo', 'Agitado', 'Agressivo'];
+    var PORTES = ['Mini', 'Pequeno', 'Médio', 'Grande', 'Gigante'];
+    function opcao(v, lista) { var k = chave(v); for (var i = 0; i < lista.length; i++) if (k && chave(lista[i]) === k) return lista[i]; return ''; }
+    function estadoEf(cli, loja) {
+      var l = opcao(loja, ESTADOS); if (l) return l;
+      var c = opcao(cli, ESTADOS);
+      return c === 'Normal' ? 'Embolado' : c ? 'Muito embolado' : 'Embolado';
+    }
+    function iniciais(p) {
+      var comp = p.comportamento || '', saude = p.saude || '';
+      return {
+        pelo: opcao(p.pelo, PELOS) || 'Curto', estado: estadoEf(p.estadoCliente, p.estadoLoja),
+        comportamento: comp.indexOf('Morde ou fica bravo') >= 0 ? 'Agressivo' : comp.indexOf('Agitado ou ansioso') >= 0 ? 'Agitado' : 'Calmo',
+        idoso: saude.indexOf('Idoso ou com dificuldade de andar') >= 0
+      };
+    }
+    function fatoresDe(f, p) {
+      var i = iniciais(p); f = f && typeof f === 'object' ? f : {};
+      return { pelo: opcao(f.pelo, PELOS) || i.pelo, estado: opcao(f.estado, ESTADOS) || i.estado,
+        comportamento: opcao(f.comportamento, COMPS) || i.comportamento, idoso: typeof f.idoso === 'boolean' ? f.idoso : i.idoso,
+        desembolo: f.desembolo === true };
+    }
+    function calc(pet, serv, f) {
+      var ac = cfg.acrescimos, des = cfg.desembolo;
+      var porte = opcao(pet.porte, PORTES) || 'Pequeno', base = cfg.duracoes[porte] || cfg.duracoes.Pequeno || 30;
+      var tosa = serv.tipo !== 'Pacote' && /tosa/i.test(serv.servico);
+      var pode = f.pelo === 'Longo' && f.estado === 'Muito embolado', incl = pode && f.desembolo === true;
+      var itens = [['Banho ' + porte, base]];
+      function soma(r, m) { if (m > 0) itens.push([r, m]); }
+      if (tosa) soma('tosa', cfg.tosaExtra);
+      if (f.pelo === 'Médio') soma('pelo médio', ac.peloMedio);
+      if (f.pelo === 'Longo') soma('pelo longo', ac.peloLongo);
+      if (f.estado === 'Embolado') soma('embolado', ac.embolado);
+      if (f.estado === 'Muito embolado') { if (incl) soma('desembolo', des.minutos); else soma('muito embolado', ac.embolado); }
+      if (f.comportamento === 'Agitado') soma('agitado', ac.agitado);
+      if (f.comportamento === 'Agressivo') soma('agressivo', ac.agressivo);
+      if (f.idoso) soma('idoso', ac.idoso);
+      var total = itens.reduce(function (t, i) { return t + i[1]; }, 0);
+      var duracao = Math.max(cfg.passo, Math.ceil(total / cfg.passo) * cfg.passo);
+      var avisos = [];
+      if (f.pelo === 'Longo' && f.estado === 'Embolado' && !tosa) avisos.push('Pelo longo e embolado: oferecer tosa.');
+      if (pode) avisos.push('Desembolo: cerca de ' + horasTxt(des.minutos) + ', ' + reais(des.valorHora) + '/hora = ' + reais(des.valor));
+      return {
+        duracao: duracao, avisos: avisos,
+        calculo: itens.map(function (i) { return i[0] + ' ' + i[1]; }).join(' + ') + ' = ' + total + ' min' + (duracao !== total ? ' (na agenda: ' + duracao + ' min)' : ''),
+        desembolo: { pode: pode, incluido: incl, minutos: des.minutos, valor: des.valor },
+        fatores: { pelo: f.pelo, estado: f.estado, comportamento: f.comportamento, idoso: !!f.idoso, desembolo: incl }
+      };
+    }
+    function fimReal(jan, ini, trab, atr) {
+      var k = -1;
+      for (var i = 0; i < jan.length; i++) if (jan[i].ini <= ini && ini < jan[i].fim) { k = i; break; }
+      if (k < 0) return null;
+      if (!atr) return ini + trab <= jan[k].fim ? ini + trab : null;
+      var resta = trab, t = ini;
+      for (i = k; i < jan.length; i++) {
+        var comeco = Math.max(t, jan[i].ini), livre = jan[i].fim - comeco;
+        if (resta <= livre) return comeco + resta;
+        resta -= livre; t = jan[i].fim;
+      }
+      return null;
+    }
+    function janelasDia(data) { return cfg.janelas[dataDe(data).getDay()]; }
+
+    function novo(data, hora, pet, serv, etapa, resp, obs, fatores) {
+      var t = calc(pet, serv, fatoresDe(fatores, pet));
+      var ini = min(hora), fim = t.desembolo.incluido ? fimReal(janelasDia(data), ini, t.duracao, true) : null;
+      if (fim == null) fim = ini + t.duracao;
+      var a = { id: 'A' + ('000' + (++seq)).slice(-4), data: data, hora: hora, fim: hm(fim), idPet: pet.id, pet: pet.nome, tutor: pet.tutor,
+        whats: pet.whats, porte: pet.porte, servico: serv.servico, codigo: serv.codigo, preco: serv.preco, responsavel: resp || '',
+        etapa: etapa || 'Lembrar', obs: obs || '', duracao: t.duracao, calculo: t.calculo, desembolo: t.desembolo.incluido ? t.desembolo.valor : 0 };
+      ags.push(a); return a;
+    }
+    function serv(cod) { return servicos.filter(function (s) { return s.codigo === cod; })[0]; }
+    novo(hoje, '08:00', pets[0], serv('912'), 'Agendado', 'Ana');
+    novo(hoje, '08:30', pets[2], serv('920'), 'Em atendimento', '', 'Tem medo de secador');
+    novo(hoje, '14:00', pets[1], serv('901'), 'Cancelado');
+    novo(amanha, '09:00', pets[4], serv('903'));
+    novo(amanha, '08:00', pets[5], serv('920'), 'Lembrar', 'Ana', '', { desembolo: true });
+    novo(amanha, '14:00', pets[1], serv('900'), 'Lembrar', '', 'Agendado pelo cliente. Avaliar: Pelo longo e embolado: oferecer tosa.');
+    function servDoPet(pet) {
+      var porte = chave(pet.porte) === 'mini' ? 'pequeno' : chave(pet.porte), chow = /chow/i.test(pet.raca);
+      return servicos.filter(function (s) { var p = chave(s.porte); return p.indexOf('chow') >= 0 ? chow : p === porte; });
+    }
+    function livres(data, d, atr) {
+      if (data < hoje) return [];
+      var agora = new Date(), lim = data === hoje ? agora.getHours() * 60 + agora.getMinutes() : -1;
+      var oc = ags.filter(function (a) { return a.data === data && a.etapa !== 'Cancelado'; }).map(function (a) { return { ini: min(a.hora), fim: min(a.fim) }; });
+      var jan = janelasDia(data), out = [];
+      jan.forEach(function (j) {
+        for (var s = j.ini; s < j.fim; s += cfg.passo) {
+          if (s < lim) continue;
+          var f = fimReal(jan, s, d, atr);
+          if (f == null) continue;
+          var pts = [s]; oc.forEach(function (b) { if (b.ini > s && b.ini < f) pts.push(b.ini); });
+          var ok = pts.every(function (p) { return oc.filter(function (b) { return b.ini <= p && p < b.fim; }).length < cfg.capacidade; });
+          if (ok && out.indexOf(hm(s)) < 0) out.push(hm(s));
+        }
+      });
+      return out.sort();
+    }
+    function resp(o) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(o))); }, 350); }); }
+    return {
+      chamar: function (c) {
+        window.__ultimaChamada = c;
+        if (c.pin !== '1234') return resp({ ok: false, pinInvalido: true, erro: 'Senha errada. (teste: 1234)' });
+        var pet = pets.filter(function (p) { return p.id === c.idPet; })[0];
+        var sv = pet && servDoPet(pet).filter(function (s) { return s.codigo === c.codigo; })[0];
+        var t = sv ? calc(pet, sv, fatoresDe(c.fatores, pet)) : null;
+        switch (c.acao) {
+          case 'agenda.entrar': return resp({ ok: true, loja: CFG.loja });
+          case 'agenda.dados': return resp({ ok: true, loja: CFG.loja, hoje: hoje, config: cfg,
+            pets: pets.map(function (p) { var x = JSON.parse(JSON.stringify(p)); x.fatores = iniciais(p); return x; }),
+            servicos: servicos, agendamentos: ags.filter(function (a) { return a.data === c.data; }) });
+          case 'agenda.horarios':
+            if (!sv) return resp({ ok: false, erro: 'Serviço inválido para o porte deste pet.' });
+            var hs = livres(c.data, t.duracao, t.desembolo.incluido), fins = {};
+            if (t.desembolo.incluido) hs.forEach(function (h) { fins[h] = hm(fimReal(janelasDia(c.data), min(h), t.duracao, true)); });
+            return resp({ ok: true, duracao: t.duracao, calculo: t.calculo, avisos: t.avisos, fatores: t.fatores,
+              desembolo: { pode: t.desembolo.pode, minutos: t.desembolo.minutos, valor: t.desembolo.valor }, horarios: hs, fins: fins });
+          case 'agenda.salvar':
+            if (!sv) return resp({ ok: false, erro: 'Serviço inválido para o porte deste pet.' });
+            if (c.fatores && c.fatores.desembolo === true && !t.desembolo.incluido) return resp({ ok: false, erro: 'Desembolo só pode ser incluído com pelo longo e muito embolado.' });
+            if (livres(c.data, t.duracao, t.desembolo.incluido).indexOf(c.hora) < 0) return resp({ ok: false, erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
+            var a = novo(c.data, c.hora, pet, sv, 'Lembrar', c.responsavel, c.obs, c.fatores);
+            pet.estadoLoja = t.fatores.estado; // como a coluna Q da aba Pets
+            return resp({ ok: true, agendamento: a, mensagem: mensagemDe(a) });
+          case 'agenda.cancelar':
+            ags.forEach(function (x) { if (x.id === c.id) x.etapa = 'Cancelado'; });
+            return resp({ ok: true });
+        }
+        return resp({ ok: false, erro: 'Ação desconhecida.' });
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

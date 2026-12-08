@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banho e tosa - Andrade Pet (TESTE)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Cadastre seu pet e agende o banho e tosa da Andrade Pet pelo celular.">
+<meta name="theme-color" content="#2e5449">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Andrade Pet">
+<meta property="og:title" content="Banho e tosa | Andrade Pet">
+<meta property="og:description" content="Agende o banho e tosa do seu pet pelo celular. Novo por aqui? O cadastro leva menos de 2 minutos.">
+<meta property="og:url" content="https://iandrade165-byte.github.io/cadastro/teste/">
+<meta property="og:image" content="https://iandrade165-byte.github.io/cadastro/teste/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Andrade Pet: banho e tosa">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Banho e tosa | Andrade Pet">
+<meta name="twitter:description" content="Agende o banho e tosa do seu pet pelo celular. Novo por aqui? O cadastro leva menos de 2 minutos.">
+<meta name="twitter:image" content="https://iandrade165-byte.github.io/cadastro/teste/previa.png">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<!-- Colar aqui o link /exec do Apps Script da planilha de TESTE (no "api"). Com "api" vazio a página usa o servidor de mentira (demo). -->
+<script type="application/json" id="cfg">{"loja":"Andrade Pet","whatsLoja":"5574999350749","api":"https://script.google.com/macros/s/AKfycbyrnMSUq3xL9OkZgougQxqf6Aeaa_CbHGy_wU2O6U03TGkjDiBYW3NbdLF9EnWDUUgQ3g/exec"}</script>
+<style>
+  :root {
+    --verde: #2e5449; --verde-escuro: #223f37; --verde-claro: #e6efeb; --verde-medio: #c9dcd4;
+    --texto: #1c2624; --suave: #56625e; --borda: #c5d0cc; --erro: #b3261e; --erro-claro: #fdecea;
+    --fundo: #f2f5f4; --branco: #fff; --zap: #1b7a43;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+  /* cabeçalho */
+  header { background: var(--verde); color: #fff; padding: 18px 16px 52px; }
+  .topo { max-width: 520px; margin: 0 auto; display: flex; align-items: center; }
+  .logo { width: 48px; height: 48px; border-radius: 14px; background: #fff; flex: none;
+    display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+  .logo svg { width: 30px; height: 30px; fill: var(--verde); }
+  header h1 { margin: 0; font-size: 22px; line-height: 1.15; letter-spacing: .2px; }
+  header p { margin: 2px 0 0; font-size: 15px; color: #d7e6df; }
+
+  main { max-width: 520px; margin: -38px auto 32px; padding: 0 12px; }
+
+  /* indicador de etapas */
+  .passos { display: flex; background: var(--branco); border-radius: 14px; padding: 6px;
+    box-shadow: 0 2px 8px rgba(20,40,34,.12); margin-bottom: 12px; }
+  .passo { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 6px;
+    border-radius: 10px; color: var(--suave); font-weight: 600; font-size: 15px; }
+  .passo + .passo { margin-left: 6px; }
+  .passo b { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--borda); color: var(--suave);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px; margin-right: 8px; flex: none; }
+  .passo.atual { background: var(--verde-claro); color: var(--verde); }
+  .passo.atual b { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .passo.feito { color: var(--verde); }
+  .passo.feito b { background: var(--verde-medio); border-color: var(--verde-medio); color: var(--verde); }
+
+  .rascunho { font-size: 14px; color: var(--suave); text-align: center; margin: 0 0 12px; }
+  .rascunho button { font-size: 14px; padding: 2px 4px; }
+
+  .card { background: var(--branco); border-radius: 16px; padding: 20px 16px;
+    box-shadow: 0 1px 4px rgba(20,40,34,.08); margin-bottom: 14px; }
+  h2 { font-size: 20px; margin: 0 0 2px; line-height: 1.25; }
+  .sub { color: var(--suave); font-size: 15px; margin: 0 0 8px; }
+
+  /* campos */
+  .campo { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .campo + .campo, .linha + .campo, .campo + .linha, .linha + .linha, .grupo, .ja + .campo { margin-top: 16px; }
+  label, legend { display: block; font-size: 15px; font-weight: 600; margin: 0 0 6px; padding: 0; color: var(--texto); }
+  label small, legend small { font-weight: 400; color: var(--suave); font-size: 14px; }
+  input[type=text], input[type=tel], input[type=date] {
+    display: block; width: 100%; height: 50px; padding: 0 14px; font: inherit; font-size: 16px;
+    border: 1.5px solid var(--borda); border-radius: 10px; background: #fff; color: var(--texto);
+    -webkit-appearance: none; appearance: none; }
+  input[type=date] { min-width: 0; text-align: left; line-height: 48px; }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+  input::placeholder { color: #8a9692; }
+  input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(46,84,73,.22); }
+  .linha { display: flex; align-items: flex-start; }
+  .linha > .campo { flex: 1; min-width: 0; margin-top: 0; }
+  .linha > .campo + .campo { margin-left: 10px; }
+  .linha > .campo.curto { flex: 0 0 38%; }
+  .erro-campo { color: var(--erro); font-size: 14px; margin-top: 4px; display: none; }
+  .invalido input[type=text], .invalido input[type=tel], .invalido input[type=date], .invalido .opcoes span { border-color: var(--erro); }
+  .invalido .erro-campo { display: block; }
+
+  /* botões de opção (radio) */
+  .opcoes { display: flex; flex-wrap: wrap; margin: -4px; }
+  .opcoes label { margin: 4px; font-weight: 600; flex: 1 1 0; min-width: 0; }
+  .opcoes.porte label { flex: 1 1 28%; }
+  .opcoes input, .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .opcoes span { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 52px;
+    text-align: center; padding: 8px 6px; border: 1.5px solid var(--borda); border-radius: 10px; cursor: pointer;
+    background: #fff; line-height: 1.2; }
+  .opcoes span small { display: block; color: var(--suave); font-size: 13px; font-weight: 400; margin-top: 2px; }
+  .opcoes input:checked + span { background: var(--verde-claro); border-color: var(--verde); color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+  .opcoes input:checked + span small { color: var(--verde); }
+  .opcoes input:focus + span, .chips input:focus + span { box-shadow: 0 0 0 3px rgba(46,84,73,.3); }
+
+  /* listas de marcar (chips) */
+  .grupo { margin-left: 0; margin-right: 0; padding: 0; border: 0; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; margin: -4px; }
+  .chips label { margin: 4px; font-weight: 500; font-size: 15px; }
+  .chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--borda);
+    border-radius: 22px; cursor: pointer; background: #fff; line-height: 1.25; }
+  .chips span:before { content: "+"; font-weight: 700; color: var(--suave); margin-right: 8px; width: 12px; text-align: center; }
+  .chips input:checked + span { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .chips input:checked + span:before { content: "\2713"; color: #fff; }
+  .chips span.com-ajuda { flex-wrap: wrap; }
+  .chips span.com-ajuda small { flex-basis: 100%; padding-left: 20px; font-size: 13px; color: var(--suave); margin-top: 2px; }
+  .chips input:checked + span.com-ajuda small { color: #e6efeb; }
+  .ajuda { font-size: 14px; color: var(--suave); margin: 8px 0 0; }
+  .obs { margin-top: 10px; }
+  .obs label { font-size: 14px; }
+
+  /* aviso de cadastro existente */
+  .ja { margin-top: 16px; background: var(--verde-claro); border: 1.5px solid var(--verde-medio); border-radius: 12px; padding: 14px; }
+  .ja p { margin: 0 0 12px; font-size: 15px; }
+  .ja p b { color: var(--verde); }
+  .ja button.largo { font-size: 16px; padding: 8px 12px; }
+  .ja button.link { display: block; margin: 8px auto 0; }
+
+  .aceite { display: flex; align-items: flex-start; font-weight: 400; margin-top: 20px; font-size: 15px;
+    background: var(--fundo); border-radius: 10px; padding: 12px; cursor: pointer; }
+  .aceite input { width: 22px; height: 22px; margin: 1px 10px 0 0; flex: none; accent-color: var(--verde); }
+
+  /* botões */
+  .btns { display: flex; margin: 20px -16px -20px; padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.96); border-top: 1px solid #e3e9e6; border-radius: 0 0 16px 16px;
+    position: -webkit-sticky; position: sticky; bottom: 0; z-index: 5; }
+  .btns button + button { margin-left: 10px; }
+  button, .botao { font: inherit; font-size: 17px; font-weight: 700; border-radius: 12px; padding: 0 16px; min-height: 52px; cursor: pointer;
+    border: 1.5px solid var(--verde); background: var(--verde); color: #fff; flex: 1; }
+  .btns button.sec { flex: 0 0 34%; }
+  button.sec { background: #fff; color: var(--verde); }
+  button.link { background: none; border: none; color: var(--verde); padding: 8px 4px; min-height: 0; flex: none;
+    text-decoration: underline; font-weight: 600; font-size: 15px; }
+  button.largo { width: 100%; }
+  button:disabled { opacity: .65; cursor: wait; }
+  .mais { display: block; width: 100%; margin-top: 16px; background: #fff; color: var(--verde);
+    border: 1.5px dashed var(--verde); font-size: 16px; min-height: 48px; }
+
+  /* pets */
+  .pet { border-top: 1px solid var(--borda); padding-top: 18px; margin-top: 18px; }
+  .pet:first-child { border-top: 0; margin-top: 8px; padding-top: 0; }
+  .pet-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pet-topo h3 { font-size: 17px; margin: 0; color: var(--verde); }
+  .pet-topo .link { color: var(--erro); }
+  .nota { background: var(--verde-claro); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 10px 0 4px; }
+
+  .aviso { background: var(--erro-claro); color: var(--erro); padding: 12px; border-radius: 10px; font-size: 15px; margin-top: 14px; }
+
+  /* tela final */
+  .ok { text-align: center; padding: 30px 18px 24px; }
+  .ok .icone { width: 64px; height: 64px; border-radius: 50%; background: var(--verde-claro); color: var(--verde);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 34px; font-weight: 700; }
+  .ok h2 { font-size: 22px; }
+  .ok .sub { margin-bottom: 4px; }
+  .botao { display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 20px;
+    background: var(--zap); border-color: var(--zap); padding: 12px 16px; line-height: 1.25; }
+  .botao svg { width: 24px; height: 24px; fill: #fff; margin-right: 10px; flex: none; }
+
+  .rodape { text-align: center; color: var(--suave); font-size: 14px; }
+  .rodape a { color: var(--verde); font-weight: 600; display: inline-block; padding: 12px 4px; }
+
+  /* agendamento pelo cliente */
+  .links { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 0 -4px 4px; }
+  button.link.alvo { min-height: 44px; }
+  .ag-sec { margin: 0; padding: 0; border: 0; min-width: 0; margin-top: 18px; }
+  .ag-sec legend { font-size: 16px; }
+  .ag-unico { display: flex; align-items: center; min-height: 52px; padding: 10px 14px; border-radius: 10px;
+    background: var(--verde-claro); font-weight: 700; color: var(--verde); }
+  .ag-unico small { font-weight: 400; color: var(--suave); margin-left: 8px; }
+  .lista { display: flex; flex-direction: column; }
+  .lista label { margin: 0; font-weight: 600; }
+  .lista label + label { margin-top: 8px; }
+  .lista label, .dias label, .horas label { position: relative; }
+  .lista input, .dias input, .horas input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .lista label > span { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 14px;
+    border: 1.5px solid var(--borda); border-radius: 10px; background: #fff; cursor: pointer; line-height: 1.25; }
+  .lista span small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .lista label > span .preco { flex: none; margin-left: 12px; color: var(--verde); font-weight: 700; }
+  .lista input:checked + span { background: var(--verde-claro); border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+  .dias { display: flex; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .dias label { flex: 0 0 auto; margin: 0; }
+  .dias label + label { margin-left: 8px; }
+  .dias span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: 68px;
+    padding: 6px 4px; border: 1.5px solid var(--borda); border-radius: 10px; background: #fff; cursor: pointer; line-height: 1.2; font-weight: 600; }
+  .dias span b { font-size: 19px; }
+  .dias span small { font-size: 12px; font-weight: 500; color: var(--suave); }
+  .dias input:checked + span { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .dias input:checked + span small { color: #fff; }
+  .dias input:disabled + span { background: #eef1f0; color: #98a39f; border-style: dashed; cursor: not-allowed; }
+  .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-gap: 8px; gap: 8px; }
+  .horas label { margin: 0; }
+  .horas span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid var(--borda);
+    border-radius: 10px; background: #fff; color: var(--verde); font-weight: 700; cursor: pointer; }
+  .horas input:checked + span { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .lista input:focus-visible + span, .dias input:focus-visible + span, .horas input:focus-visible + span { box-shadow: 0 0 0 3px rgba(46,84,73,.3); }
+  .vazio { grid-column: 1 / -1; color: var(--suave); font-size: 15px; margin: 0; padding: 6px 0; }
+  .ok .resumo { font-size: 17px; font-weight: 700; color: var(--verde); margin: 10px 0 6px; }
+  .ok button.largo { margin-top: 12px; }
+  [hidden] { display: none !important; }
+  .faixa-teste { background: #ffd84d; color: #4a3b00; text-align: center; font: 700 12px/22px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; letter-spacing: .08em; }
+  @media (max-width: 340px) {
+    .linha { display: block; }
+    .linha > .campo + .campo { margin-left: 0; margin-top: 16px; }
+    .passo { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="faixa-teste" role="note">AMBIENTE DE TESTE</div>
+<header>
+  <div class="topo">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="13" cy="30" rx="6" ry="8" transform="rotate(-20 13 30)"/><ellipse cx="24" cy="15" rx="6.5" ry="8.5" transform="rotate(-8 24 15)"/><ellipse cx="40" cy="15" rx="6.5" ry="8.5" transform="rotate(8 40 15)"/><ellipse cx="51" cy="30" rx="6" ry="8" transform="rotate(20 51 30)"/><path d="M32 30c-8 0-17 12-17 20 0 6 5 9 10 8 3-.6 4.5-2 7-2s4 1.4 7 2c5 1 10-2 10-8 0-8-9-20-17-20z"/></svg></div>
+    <div>
+      <h1 id="tituloLoja">Andrade Pet</h1>
+      <p>Banho e tosa: cadastro e agendamento</p>
+    </div>
+  </div>
+</header>
+<main>
+  <!-- INÍCIO: só o WhatsApp -->
+  <form id="inicio" class="card" novalidate>
+    <h2>Agende o banho e tosa</h2>
+    <p class="sub">Digite seu WhatsApp para começar.</p>
+    <div class="campo"><label for="whats0">Seu WhatsApp <small>(com DDD)</small></label>
+      <input type="tel" id="whats0" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="16">
+      <div class="erro-campo">Informe o número com DDD.</div></div>
+    <div class="aviso" id="avisoInicio" role="alert" hidden></div>
+    <div class="btns"><button type="submit" id="continuar">Continuar</button></div>
+  </form>
+
+  <div class="passos" id="passos" hidden>
+    <div class="passo atual" id="s1"><b>1</b>Seus dados</div>
+    <div class="passo" id="s2"><b>2</b>Seu pet</div>
+  </div>
+  <p class="rascunho" id="rascunho" hidden>Continuamos de onde você parou. <button type="button" class="link" id="zerar">Começar do zero</button></p>
+
+  <!-- ETAPA 1: TUTOR -->
+  <form id="etapa1" class="card" novalidate hidden>
+    <h2>Seus dados</h2>
+    <p class="sub">Leva menos de 2 minutos.</p>
+    <p class="nota" id="notaNovo" hidden>Ainda não temos seu cadastro. Faça agora para poder agendar.</p>
+
+    <div class="campo" data-req><label for="whatsapp">WhatsApp</label>
+      <input type="tel" id="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="16">
+      <div class="erro-campo">Informe o número com DDD.</div></div>
+
+    <div class="campo" data-req><label for="cpf">CPF</label>
+      <input type="tel" id="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+      <div class="erro-campo" id="cpfErro">Informe seu CPF.</div></div>
+
+    <div class="ja" id="ja" role="status" hidden>
+      <p>Que bom te ver de novo, <b id="jaNome"></b>! Você já tem cadastro com a gente.<span id="jaPets"></span></p>
+      <button type="button" class="largo" id="soPet">Só quero cadastrar um pet novo</button>
+      <button type="button" class="link" id="atualizar">Quero atualizar meus dados</button>
+    </div>
+
+    <div class="campo" data-req><label for="nome">Nome completo</label>
+      <input type="text" id="nome" autocomplete="name" maxlength="120">
+      <div class="erro-campo">Informe seu nome.</div></div>
+
+    <div class="campo"><label for="apelido">Como prefere ser chamado(a)? <small>(opcional)</small></label>
+      <input type="text" id="apelido" autocomplete="nickname" maxlength="40"></div>
+
+    <div class="campo"><label for="nascimento">Data de nascimento <small>(opcional)</small></label>
+      <input type="date" id="nascimento" autocomplete="bday">
+      <div class="erro-campo">Data inválida.</div></div>
+
+    <div class="linha">
+      <div class="campo curto" data-req><label for="cep">CEP</label>
+        <input type="text" id="cep" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9">
+        <div class="erro-campo" id="cepErro">CEP com 8 números.</div></div>
+      <div class="campo" data-req><label for="municipio">Município</label>
+        <input type="text" id="municipio" autocomplete="address-level2" maxlength="60">
+        <div class="erro-campo">Informe o município.</div></div>
+    </div>
+
+    <div class="campo" data-req><label for="endereco">Endereço <small>(rua, avenida)</small></label>
+      <input type="text" id="endereco" autocomplete="address-line1" maxlength="120">
+      <div class="erro-campo">Informe o endereço.</div></div>
+
+    <div class="linha">
+      <div class="campo curto" data-req><label for="numero">Nº</label>
+        <input type="text" id="numero" maxlength="10" placeholder="ou S/N">
+        <div class="erro-campo">Informe o nº.</div></div>
+      <div class="campo" data-req><label for="bairro">Bairro</label>
+        <input type="text" id="bairro" autocomplete="address-level3" maxlength="60">
+        <div class="erro-campo">Informe o bairro.</div></div>
+    </div>
+
+    <div class="campo"><label for="referencia">Ponto de referência <small>(opcional)</small></label>
+      <input type="text" id="referencia" maxlength="120" placeholder="Ex.: perto da praça"></div>
+
+    <div class="btns"><button type="submit">Continuar</button></div>
+  </form>
+
+  <!-- ETAPA 2: PETS -->
+  <form id="etapa2" class="card" novalidate hidden>
+    <h2 id="titulo2">Seu pet</h2>
+    <p class="sub">Tem mais de um? Use "Adicionar outro pet" no fim.</p>
+    <p class="nota" id="notaSoPets" hidden></p>
+    <div id="listaPets"></div>
+    <button type="button" class="mais" id="maisPet">+ Adicionar outro pet</button>
+
+    <label class="aceite" id="aceiteBox"><input type="checkbox" id="aceite">
+      <span>Autorizo a <b class="nomeLoja">loja</b> a guardar estes dados para agendamentos e para falar comigo pelo WhatsApp.</span></label>
+
+    <div class="aviso" id="aviso" role="alert" hidden></div>
+    <div class="btns">
+      <button type="button" class="sec" id="voltar">Voltar</button>
+      <button type="submit" id="enviar">Concluir cadastro</button>
+    </div>
+  </form>
+
+  <!-- FIM -->
+  <div id="fim" class="card ok" hidden>
+    <div class="icone" aria-hidden="true">&#10003;</div>
+    <h2 id="fimTitulo">Cadastro feito!</h2>
+    <p class="sub" id="fimTexto"></p>
+    <div class="aviso" id="avisoFim" role="alert" hidden></div>
+    <button type="button" class="largo" id="irAgendar">Agendar banho e tosa</button>
+  </div>
+
+  <!-- AGENDAMENTO PELO CLIENTE -->
+  <section id="agendar" class="card" hidden>
+    <h2 id="agTitulo">Agendar banho e tosa</h2>
+    <p class="sub" id="agSub">Escolha o pet, o serviço, o dia e o horário.</p>
+    <div class="links">
+      <button type="button" class="link alvo" id="atualizarCad">Atualizar meu cadastro ou adicionar pet</button>
+      <button type="button" class="link alvo" id="trocarNumero">Trocar número</button>
+    </div>
+
+    <div id="agSemPet" hidden>
+      <p class="nota">Ainda não tem nenhum pet no seu cadastro.</p>
+      <button type="button" class="largo" id="cadastrarPet">Cadastrar meu pet</button>
+    </div>
+
+    <fieldset class="ag-sec" id="agPetBox"><legend>Pet</legend><div class="lista" id="agPets"></div></fieldset>
+    <fieldset class="ag-sec" id="agServBox" hidden><legend>Serviço</legend><div class="lista" id="agServs"></div></fieldset>
+    <fieldset class="ag-sec" id="agDiaBox" hidden><legend>Dia</legend><div class="dias" id="agDias"></div></fieldset>
+    <fieldset class="ag-sec" id="agHoraBox" hidden><legend>Horário</legend><div class="horas" id="agHoras" aria-live="polite"></div></fieldset>
+
+    <div class="aviso" id="avisoAg" role="alert" hidden></div>
+    <div class="btns"><button type="button" id="confirmar">Confirmar agendamento</button></div>
+  </section>
+
+  <!-- AGENDADO -->
+  <div id="agendado" class="card ok" hidden>
+    <div class="icone" aria-hidden="true">&#10003;</div>
+    <h2>Agendamento feito!</h2>
+    <p class="resumo" id="agResumo"></p>
+    <p class="sub">A loja vai confirmar pelo WhatsApp.</p>
+    <a class="botao" id="agZap" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>Falar com a loja no WhatsApp</span></a>
+    <button type="button" class="sec largo" id="outroPet">Agendar outro pet</button>
+  </div>
+
+  <p class="rodape" id="rodape" hidden>Dúvidas? <a id="linkLoja" href="#">Fale com a loja no WhatsApp</a></p>
+</main>
+
+<template id="tplPet">
+  <div class="pet">
+    <div class="pet-topo"><h3 class="pet-titulo">Pet</h3>
+      <button type="button" class="link rm">Remover</button></div>
+    <div class="campo" data-req><label data-para="nome">Nome do pet</label>
+      <input type="text" name="nome" maxlength="40">
+      <div class="erro-campo">Informe o nome do pet.</div></div>
+    <fieldset class="campo" data-req data-radio="especie"><legend>Espécie</legend>
+      <div class="opcoes">
+        <label><input type="radio" value="Cão"><span>Cão</span></label>
+        <label><input type="radio" value="Gato"><span>Gato</span></label>
+      </div>
+      <div class="erro-campo">Escolha cão ou gato.</div></fieldset>
+    <fieldset class="campo" data-req data-radio="sexo"><legend>Sexo</legend>
+      <div class="opcoes">
+        <label><input type="radio" value="Macho"><span>Macho</span></label>
+        <label><input type="radio" value="Fêmea"><span>Fêmea</span></label>
+      </div>
+      <div class="erro-campo">Escolha o sexo.</div></fieldset>
+    <div class="campo" data-req><label data-para="raca">Raça</label>
+      <input type="text" name="raca" list="racasCao" maxlength="40" placeholder="Ex.: Shih Tzu, SRD (vira-lata)">
+      <div class="erro-campo">Informe a raça (ou SRD).</div></div>
+    <fieldset class="campo" data-req data-radio="porte"><legend>Porte</legend>
+      <div class="opcoes porte">
+        <label><input type="radio" value="Mini"><span>Mini<small>até 3 kg</small></span></label>
+        <label><input type="radio" value="Pequeno"><span>Pequeno<small>3 a 10 kg</small></span></label>
+        <label><input type="radio" value="Médio"><span>Médio<small>10 a 25 kg</small></span></label>
+        <label><input type="radio" value="Grande"><span>Grande<small>25 a 45 kg</small></span></label>
+        <label><input type="radio" value="Gigante"><span>Gigante<small>acima de 45 kg</small></span></label>
+      </div>
+      <div class="erro-campo">Escolha o porte.</div></fieldset>
+    <fieldset class="campo" data-req data-radio="pelo"><legend>Pelo</legend>
+      <div class="opcoes">
+        <label><input type="radio" value="Curto"><span>Curto</span></label>
+        <label><input type="radio" value="Médio"><span>Médio</span></label>
+        <label><input type="radio" value="Longo"><span>Longo</span></label>
+      </div>
+      <div class="erro-campo">Escolha o tipo de pelo.</div></fieldset>
+    <fieldset class="campo" data-req data-radio="estadoPelo"><legend>Estado do pelo</legend>
+      <div class="opcoes">
+        <label><input type="radio" value="Normal"><span>Normal</span></label>
+        <label><input type="radio" value="Embolado"><span>Embolado</span></label>
+        <label><input type="radio" value="Muito embolado"><span>Muito embolado</span></label>
+      </div>
+      <p class="ajuda">Embolado: pelo com nós. Muito embolado: nós grudados na pele.</p>
+      <div class="erro-campo">Escolha o estado do pelo.</div></fieldset>
+    <fieldset class="grupo" data-check="saude"><legend>Saúde <small>(opcional, marque se tiver)</small></legend>
+      <div class="chips">
+        <label><input type="checkbox" value="Alergia"><span>Alergia</span></label>
+        <label><input type="checkbox" value="Problema de pele"><span>Problema de pele</span></label>
+        <label><input type="checkbox" value="Doença (coração, convulsão ou outra)"><span>Doença (coração, convulsão ou outra)</span></label>
+        <label><input type="checkbox" value="Idoso ou com dificuldade de andar"><span class="com-ajuda">Idoso ou com dificuldade de andar<small>idoso: 8 anos ou mais (7 se porte Grande ou Gigante)</small></span></label>
+        <label><input type="checkbox" value="Pulgas ou carrapatos"><span>Pulgas ou carrapatos</span></label>
+      </div>
+      <div class="obs" hidden><label data-para="obs">Qual? <small>(opcional)</small></label>
+        <input type="text" name="obs" maxlength="120" placeholder="Ex.: alergia a perfume"></div>
+    </fieldset>
+    <fieldset class="grupo" data-check="comportamento"><legend>Comportamento <small>(opcional, marque se tiver)</small></legend>
+      <div class="chips">
+        <label><input type="checkbox" value="Morde ou fica bravo"><span>Morde ou fica bravo</span></label>
+        <label><input type="checkbox" value="Medo de secador"><span>Medo de secador</span></label>
+        <label><input type="checkbox" value="Agitado ou ansioso"><span>Agitado ou ansioso</span></label>
+        <label><input type="checkbox" value="Não gosta que mexam nas patas"><span>Não gosta que mexam nas patas</span></label>
+        <label><input type="checkbox" value="Medo de outros animais"><span>Medo de outros animais</span></label>
+      </div>
+    </fieldset>
+  </div>
+</template>
+
+<datalist id="racasCao">
+  <option value="SRD (vira-lata)"><option value="Shih Tzu"><option value="Poodle"><option value="Lhasa Apso">
+  <option value="Yorkshire"><option value="Maltês"><option value="Pinscher"><option value="Spitz Alemão (Lulu)">
+  <option value="Chihuahua"><option value="Dachshund (Salsicha)"><option value="Bulldog Francês"><option value="Pug">
+  <option value="Beagle"><option value="Schnauzer"><option value="Cocker Spaniel"><option value="Border Collie">
+  <option value="Labrador"><option value="Golden Retriever"><option value="Pastor Alemão"><option value="Husky Siberiano">
+  <option value="Chow Chow"><option value="Pit Bull"><option value="Rottweiler">
+</datalist>
+<datalist id="racasGato">
+  <option value="SRD (sem raça definida)"><option value="Persa"><option value="Siamês"><option value="Maine Coon">
+  <option value="Angorá"><option value="Himalaio"><option value="Ragdoll"><option value="British Shorthair">
+  <option value="Exótico"><option value="Sphynx">
+</datalist>
+
+<script>
+(function () {
+  var CFG = { loja: 'Andrade Pet', whats: '', whatsLoja: '' };
+  try { var c = JSON.parse(document.getElementById('cfg').textContent); for (var k in c) CFG[k] = c[k]; } catch (e) {}
+  if (!CFG.whats) { var mw = /[?&]w=(\d+)/.exec(location.search); if (mw) CFG.whats = mw[1].slice(0, 13); }
+
+  // Dentro do Google usa google.script.run. Fora (site/index.html) manda para o Apps Script por fetch.
+  // Sem nenhum dos dois (teste local) usa um servidor de mentira.
+  function postar(acao) {
+    return function (d, ok, falha) {
+      fetch(CFG.api, { method: 'POST', body: JSON.stringify({ acao: acao, dados: d }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok) ok(j); else falha(new Error((j && j.erro) || 'Não foi possível enviar.')); })
+        .catch(function () { falha(new Error('Sem conexão com a loja. Confira a internet.')); });
+    };
+  }
+  // Nomes das funções no Apps Script (google.script.run) -> ação do doPost (fetch).
+  var servidor = (window.google && google.script && google.script.run) ? null : CFG.api ? {
+    salvarCadastro: postar('salvarCadastro'),
+    verificarCadastro: postar('verificarCadastro'),
+    clienteBuscar: postar('cliente.buscar'),
+    clienteHorarios: postar('cliente.horarios'),
+    clienteAgendar: postar('cliente.agendar')
+  } : servidorDemo();
+
+  // ----- servidor de mentira (teste local, sem "api") -----
+  // Clientes de teste: (74) 99999-0000 = Maria (Thor e Luna, CPF 529.982.247-25) e (74) 98888-7777 = João (só a Mel).
+  function servidorDemo() {
+    var MENTIRA_CPF = '52998224725';
+    var db = {
+      clientes: {
+        '74999990000': { nome: 'Maria', cpf: MENTIRA_CPF, pets: [{ id: 'P0001', nome: 'Thor', porte: 'Médio', raca: 'SRD' }, { id: 'P0005', nome: 'Luna', porte: 'Pequeno', raca: 'Poodle' }] },
+        '74988887777': { nome: 'João', cpf: '', pets: [{ id: 'P0002', nome: 'Mel', porte: 'Mini', raca: 'Shih Tzu' }] }
+      },
+      ags: [], seqPet: 10
+    };
+    window.__demo = db;
+    var precos = { Pequeno: 40, 'Médio': 50, Grande: 70, Gigante: 90, 'Chow Chow': 120 };
+    var janelas = [[], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660]]];
+    function w(v) { var d = digitos(v); return d.length > 11 && d.indexOf('55') === 0 ? d.slice(2) : d; }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function hm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+    function servicos(p) {
+      var porte = p.porte === 'Mini' ? 'Pequeno' : /chow/i.test(p.raca || '') ? 'Chow Chow' : p.porte, base = precos[porte] || 40, n = 0;
+      return [['Banho', 0], ['Banho + tosa higiênica', 10], ['Banho + tosa na máquina', 30], ['Banho + tosa na tesoura', 45]].map(function (s) {
+        return { codigo: String(900 + Object.keys(precos).indexOf(porte) * 10 + n++), servico: s[0], preco: base + s[1], pacote: false };
+      }).concat([{ codigo: String(990 + Object.keys(precos).indexOf(porte)), servico: 'Pacote mensal (4 banhos)', preco: base * 3.5, pacote: true }]);
+    }
+    function dias() {
+      var out = [], hoje = new Date(), agora = hoje.getHours() * 60 + hoje.getMinutes() + 60;
+      for (var i = 0; i < 14; i++) {
+        var d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i), jan = janelas[d.getDay()];
+        out.push({ data: iso(d), aberto: jan.length > 0 && (i > 0 || jan.some(function (j) { return j[1] > agora; })) });
+      }
+      return out;
+    }
+    function livres(data, dur) {
+      var p = data.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), agora = new Date(), out = [];
+      var lim = data === iso(agora) ? agora.getHours() * 60 + agora.getMinutes() + 60 : -1;
+      var oc = db.ags.filter(function (a) { return a.data === data; });
+      janelas[d.getDay()].forEach(function (j) {
+        for (var s = j[0]; s + dur <= j[1]; s += 30) {
+          if (s < lim) continue;
+          if (!oc.some(function (a) { return s < a.fim && a.ini < s + dur; })) out.push(hm(s));
+        }
+      });
+      return out;
+    }
+    function achar(q) {
+      var c = db.clientes[w(q.whatsapp)];
+      var pet = c && c.pets.filter(function (p) { return p.id === q.idPet; })[0];
+      var s = pet && servicos(pet).filter(function (x) { return x.codigo === q.codigo; })[0];
+      if (!c) return { erro: 'Não encontramos seu cadastro. Faça o cadastro para poder agendar.' };
+      if (!pet) return { erro: 'Este pet não está no seu cadastro. Atualize a página e tente de novo.' };
+      if (!s) return { erro: 'Este serviço não está disponível para o ' + pet.nome + '. Atualize a página e escolha outro.' };
+      return { c: c, pet: pet, s: s, dur: /tosa/i.test(s.servico) ? 90 : 60 };
+    }
+    function depois(fn, ms) { return function (d, ok, falha) { setTimeout(function () { fn(d, ok, falha); }, ms || 350); }; }
+    return {
+      verificarCadastro: depois(function (q, ok) {
+        (window.__verificacoes = window.__verificacoes || []).push(q);
+        var c = db.clientes[w(q.whatsapp)];
+        if (!c && q.cpf) for (var k in db.clientes) if (db.clientes[k].cpf === q.cpf) c = db.clientes[k];
+        ok(c ? { ok: true, existe: true, nome: c.nome, pets: c.pets.length } : { ok: true, existe: false });
+      }, 300),
+      salvarCadastro: depois(function (d, ok, falha) {
+        window.__ultimoEnvio = d;
+        var chave = w(d.cliente.whatsapp), c = db.clientes[chave];
+        if (d.modo === 'soPets' && !c) return falha(new Error('Não encontramos seu cadastro. Preencha seus dados.'));
+        if (!c) c = db.clientes[chave] = { nome: '', cpf: d.cliente.cpf || '', pets: [] };
+        if (d.modo !== 'soPets') c.nome = d.cliente.apelido || d.cliente.nome.split(' ')[0];
+        d.pets.forEach(function (p) {
+          var ja = c.pets.filter(function (x) { return x.nome.toLowerCase() === p.nome.toLowerCase(); })[0];
+          if (ja) { ja.porte = p.porte; ja.raca = p.raca; } else c.pets.push({ id: 'P' + (++db.seqPet), nome: p.nome, porte: p.porte, raca: p.raca });
+        });
+        ok({ ok: true, nome: c.nome, pets: d.pets.map(function (p) { return p.nome; }) });
+      }, 500),
+      clienteBuscar: depois(function (q, ok) {
+        var c = db.clientes[w(q.whatsapp)];
+        if (!c) return ok({ ok: true, achou: false });
+        ok({ ok: true, achou: true, nome: c.nome, dias: dias(),
+          pets: c.pets.map(function (p) { return { id: p.id, nome: p.nome, porte: p.porte, servicos: servicos(p) }; }) });
+      }),
+      clienteHorarios: depois(function (q, ok, falha) {
+        var x = achar(q);
+        if (x.erro) return falha(new Error(x.erro));
+        ok({ ok: true, horarios: livres(q.data, x.dur) });
+      }),
+      clienteAgendar: depois(function (q, ok, falha) {
+        var x = achar(q);
+        if (x.erro) return falha(new Error(x.erro));
+        var hoje = iso(new Date());
+        var futuros = db.ags.filter(function (a) { return a.idPet === x.pet.id && a.data >= hoje; }).length;
+        if (futuros >= 3) return falha(new Error(x.pet.nome + ' já tem ' + futuros + ' agendamentos marcados. Para marcar outro, fale com a loja pelo WhatsApp.'));
+        if (livres(q.data, x.dur).indexOf(q.hora) < 0) return falha(new Error('O horário ' + q.hora + ' não está mais livre. Escolha outro.'));
+        var p = q.hora.split(':'), ini = +p[0] * 60 + +p[1];
+        db.ags.push({ idPet: x.pet.id, data: q.data, ini: ini, fim: ini + x.dur });
+        window.__ultimoAgendamento = q;
+        ok({ ok: true, agendamento: { pet: x.pet.nome, data: q.data, hora: q.hora, servico: x.s.servico, preco: x.s.preco } });
+      }, 500)
+    };
+  }
+
+  function chamar(nome, dados, ok, falha) {
+    if (servidor) return servidor[nome](dados, ok, falha);
+    google.script.run.withSuccessHandler(ok).withFailureHandler(falha)[nome](dados);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var digitos = function (v) { return String(v || '').replace(/\D/g, ''); };
+  var cada = function (lista, fn) { Array.prototype.forEach.call(lista, fn); };
+
+  document.title = 'Banho e tosa - ' + CFG.loja;
+  $('tituloLoja').textContent = CFG.loja;
+  cada(document.querySelectorAll('.nomeLoja'), function (el) { el.textContent = CFG.loja; });
+  if (CFG.whatsLoja) {
+    $('linkLoja').href = 'https://wa.me/' + CFG.whatsLoja;
+    $('rodape').hidden = false;
+  }
+
+  var etapaAtual = 1, modo = 'completo', enviado = false, restaurando = false;
+
+  // ----- máscaras -----
+  function mascaraFone(v) {
+    var d = digitos(v);
+    if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    d = d.slice(0, 11);
+    if (d.length <= 2) return d;
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+  function mascaraCpf(v) {
+    var d = digitos(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
+    return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+  }
+  function cpfValido(v) {
+    var d = digitos(v), i, s, r;
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    for (s = 0, i = 0; i < 9; i++) s += +d.charAt(i) * (10 - i);
+    r = (s * 10) % 11; if (r === 10) r = 0;
+    if (r !== +d.charAt(9)) return false;
+    for (s = 0, i = 0; i < 10; i++) s += +d.charAt(i) * (11 - i);
+    r = (s * 10) % 11; if (r === 10) r = 0;
+    return r === +d.charAt(10);
+  }
+  function whatsCompleto() { var n = digitos($('whatsapp').value).length; return n === 10 || n === 11; }
+
+  $('whatsapp').addEventListener('input', function () {
+    this.value = mascaraFone(this.value);
+    if (whatsCompleto()) verificar(); else if (achadoPor === 'whatsapp') esconderJa();
+  });
+  $('cpf').addEventListener('input', function () {
+    this.value = mascaraCpf(this.value);
+    var campo = this.closest('.campo'), d = digitos(this.value);
+    if (d.length === 11 && !cpfValido(d)) {
+      $('cpfErro').textContent = 'CPF inválido. Confira os números.';
+      campo.classList.add('invalido');
+    } else campo.classList.remove('invalido');
+    if (cpfValido(d)) verificar(); else if (achadoPor === 'cpf') esconderJa();
+  });
+
+  $('cep').addEventListener('input', function () {
+    var d = digitos(this.value).slice(0, 8);
+    this.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+    if (d.length === 8) buscarCep(d);
+  });
+
+  var ultimoCep = '';
+  function buscarCep(d) {
+    if (d === ultimoCep) return;
+    ultimoCep = d;
+    fetch('https://viacep.com.br/ws/' + d + '/json/')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var campo = $('cep').closest('.campo');
+        if (j.erro) { $('cepErro').textContent = 'CEP não encontrado. Confira ou preencha o endereço.'; campo.classList.add('invalido'); return; }
+        campo.classList.remove('invalido');
+        $('cepErro').textContent = 'CEP com 8 números.';
+        if (j.logradouro) $('endereco').value = j.logradouro;
+        if (j.bairro) $('bairro').value = j.bairro;
+        if (j.localidade) $('municipio').value = j.localidade + (j.uf ? ' - ' + j.uf : '');
+        (j.logradouro ? $('numero') : $('endereco')).focus();
+        ['endereco', 'bairro', 'municipio'].forEach(function (id) { $(id).closest('.campo').classList.remove('invalido'); });
+        salvarRascunho();
+      })
+      .catch(function () { /* sem internet para o CEP: o cliente digita */ });
+  }
+
+  // ----- aviso de cadastro existente -----
+  // Só mostra o primeiro nome e a quantidade de pets. Nunca preenche dados do cliente vindos do servidor.
+  var ultimaConsulta = '', seqConsulta = 0, achadoPor = '', nomeExistente = '', dispensado = false;
+  function verificar() {
+    var q = {}, cpf = digitos($('cpf').value);
+    if (cpfValido(cpf)) q.cpf = cpf;
+    if (whatsCompleto()) q.whatsapp = digitos($('whatsapp').value);
+    if (!q.cpf && !q.whatsapp) return;
+    var chave = (q.cpf || '') + '|' + (q.whatsapp || '');
+    if (chave === ultimaConsulta) return;
+    ultimaConsulta = chave;
+    var meu = ++seqConsulta;
+    chamar('verificarCadastro', q, function (res) {
+      if (meu !== seqConsulta) return;
+      if (res && res.existe) {
+        achadoPor = q.cpf ? 'cpf' : 'whatsapp';
+        nomeExistente = res.nome || '';
+        if (!dispensado) mostrarJa(res);
+      } else esconderJa();
+    }, function () { /* falha de rede: segue o cadastro normal */ });
+  }
+  function mostrarJa(res, nomesPets) {
+    $('jaNome').textContent = res.nome || 'cliente';
+    var n = +res.pets || 0, lista = nomesPets && nomesPets.length ? ': ' + juntar(nomesPets) + '.' : '.';
+    $('jaPets').textContent = n === 1 ? ' Temos 1 pet seu cadastrado' + lista : n > 1 ? ' Temos ' + n + ' pets seus cadastrados' + lista : '';
+    $('ja').hidden = false;
+  }
+  function esconderJa() { $('ja').hidden = true; achadoPor = ''; }
+  $('atualizar').addEventListener('click', function () {
+    dispensado = true; modo = 'completo'; $('ja').hidden = true; $('nome').focus(); salvarRascunho();
+  });
+  $('soPet').addEventListener('click', function () {
+    if (!cpfValido($('cpf').value) && !whatsCompleto()) { validar($('etapa1')); return; }
+    modo = 'soPets';
+    mostrar(2);
+    var p = $('listaPets').querySelector('input[name=nome]'); if (p) p.focus();
+  });
+
+  // ----- validação -----
+  function valorCampo(campo) {
+    var radio = campo.getAttribute('data-radio');
+    if (radio) { var m = campo.querySelector('input:checked'); return m ? m.value : ''; }
+    return campo.querySelector('input').value.trim();
+  }
+  function validar(form, semFoco) {
+    var primeiro = null;
+    cada(form.querySelectorAll('.campo'), function (campo) {
+      var v = valorCampo(campo), ok = true, input = campo.querySelector('input'), id = input && input.id;
+      if (campo.hasAttribute('data-req') && !v) ok = false;
+      if (id === 'whatsapp' && v) ok = [10, 11].indexOf(digitos(v).length) >= 0;
+      if (id === 'cpf') $('cpfErro').textContent = v ? 'CPF inválido. Confira os números.' : 'Informe seu CPF.';
+      if (id === 'cpf' && v) ok = cpfValido(v);
+      if (id === 'cep' && v) ok = digitos(v).length === 8;
+      if (id === 'nascimento' && v) { var dt = new Date(v + 'T12:00'); ok = !isNaN(dt) && dt < new Date() && dt.getFullYear() > 1900; }
+      if (!semFoco) campo.classList.toggle('invalido', !ok);
+      if (!ok && !primeiro) primeiro = campo;
+    });
+    if (primeiro && !semFoco) {
+      var alvo = primeiro.querySelector('input'); if (alvo) alvo.focus();
+      primeiro.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return !primeiro;
+  }
+  document.addEventListener('input', function (e) {
+    var c = e.target.closest && e.target.closest('.campo');
+    if (c && e.target.id !== 'cpf') c.classList.remove('invalido');
+    salvarRascunho();
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target.closest && e.target.closest('.campo');
+    if (c && e.target.id !== 'cpf') c.classList.remove('invalido');
+    var pet = e.target.closest && e.target.closest('.pet');
+    if (pet) atualizarPet(pet);
+    salvarRascunho();
+  });
+
+  // ----- pets -----
+  var contador = 0;
+  function adicionarPet() {
+    contador++;
+    var n = $('tplPet').content.firstElementChild.cloneNode(true);
+    cada(n.querySelectorAll('[data-radio]'), function (grupo) {
+      var nome = grupo.getAttribute('data-radio') + '_' + contador;
+      cada(grupo.querySelectorAll('input[type=radio]'), function (r) { r.name = nome; });
+    });
+    cada(n.querySelectorAll('label[data-para]'), function (l) {
+      var campo = l.getAttribute('data-para'), id = 'pet' + contador + '_' + campo;
+      l.htmlFor = id;
+      n.querySelector('input[name=' + campo + ']').id = id;
+    });
+    n.querySelector('.rm').addEventListener('click', function () { n.parentNode.removeChild(n); numerar(); salvarRascunho(); });
+    $('listaPets').appendChild(n);
+    numerar();
+    return n;
+  }
+  function numerar() {
+    var pets = $('listaPets').querySelectorAll('.pet');
+    cada(pets, function (p, i) {
+      p.querySelector('.pet-titulo').textContent = pets.length > 1 ? 'Pet ' + (i + 1) : 'Dados do pet';
+      p.querySelector('.rm').hidden = pets.length === 1;
+    });
+  }
+  function marcado(p, g) { var m = p.querySelector('[data-radio=' + g + '] input:checked'); return m ? m.value : ''; }
+  function marcados(p, g) {
+    var r = []; cada(p.querySelectorAll('[data-check=' + g + '] input:checked'), function (i) { r.push(i.value); }); return r;
+  }
+  function pedeQual(p) {
+    var s = marcados(p, 'saude');
+    return s.indexOf('Alergia') >= 0 || s.indexOf('Doença (coração, convulsão ou outra)') >= 0;
+  }
+  // Ajusta a lista de raças pela espécie e mostra o "Qual?" quando marcou Alergia ou Doença.
+  function atualizarPet(p) {
+    var raca = p.querySelector('input[name=raca]'), gato = marcado(p, 'especie') === 'Gato';
+    raca.setAttribute('list', gato ? 'racasGato' : 'racasCao');
+    raca.placeholder = gato ? 'Ex.: Persa, SRD (sem raça definida)' : 'Ex.: Shih Tzu, SRD (vira-lata)';
+    p.querySelector('.obs').hidden = !pedeQual(p);
+  }
+  function lerPets() {
+    return Array.prototype.map.call($('listaPets').querySelectorAll('.pet'), function (p) {
+      return {
+        nome: p.querySelector('input[name=nome]').value.trim(), especie: marcado(p, 'especie'), sexo: marcado(p, 'sexo'),
+        raca: p.querySelector('input[name=raca]').value.trim(), porte: marcado(p, 'porte'), pelo: marcado(p, 'pelo'),
+        estadoPelo: marcado(p, 'estadoPelo'),
+        saude: marcados(p, 'saude'), comportamento: marcados(p, 'comportamento'),
+        obs: p.querySelector('input[name=obs]').value.trim().slice(0, 120)
+      };
+    });
+  }
+  function preencherPet(n, d) {
+    n.querySelector('input[name=nome]').value = d.nome || '';
+    n.querySelector('input[name=raca]').value = d.raca || '';
+    n.querySelector('input[name=obs]').value = d.obs || '';
+    ['especie', 'sexo', 'porte', 'pelo', 'estadoPelo'].forEach(function (g) {
+      cada(n.querySelectorAll('[data-radio=' + g + '] input'), function (r) { r.checked = r.value === d[g]; });
+    });
+    ['saude', 'comportamento'].forEach(function (g) {
+      var lista = d[g] || [];
+      cada(n.querySelectorAll('[data-check=' + g + '] input'), function (c) { c.checked = lista.indexOf(c.value) >= 0; });
+    });
+    atualizarPet(n);
+  }
+  $('maisPet').addEventListener('click', function () {
+    var n = adicionarPet(); n.querySelector('input[name=nome]').focus(); salvarRascunho();
+  });
+
+  // ----- rascunho (fica só neste celular) -----
+  var CHAVE = 'andradepet_cadastro_rascunho';
+  var CAMPOS = ['whatsapp', 'cpf', 'nome', 'apelido', 'nascimento', 'cep', 'municipio', 'endereco', 'numero', 'bairro', 'referencia'];
+  function salvarRascunho() {
+    if (enviado || restaurando || (etapaAtual !== 1 && etapaAtual !== 2)) return;
+    try {
+      var d = { t: new Date().getTime(), etapa: etapaAtual === 2 ? 2 : 1, modo: modo, campos: {}, pets: lerPets() };
+      CAMPOS.forEach(function (id) { d.campos[id] = $(id).value; });
+      localStorage.setItem(CHAVE, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function lerRascunho() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+      if (!d || !d.t || new Date().getTime() - d.t > 30 * 864e5) return null;
+      // só o WhatsApp (que pode ter vindo do link) não conta como rascunho
+      var tem = d.etapa === 2;
+      CAMPOS.forEach(function (id) { if (id !== 'whatsapp' && d.campos && d.campos[id]) tem = true; });
+      (d.pets || []).forEach(function (p) {
+        for (var k in p) if (p[k] && (typeof p[k] === 'string' || p[k].length)) tem = true;
+      });
+      return tem ? d : null;
+    } catch (e) { return null; }
+  }
+  function apagarRascunho() { try { localStorage.removeItem(CHAVE); } catch (e) {} }
+  $('zerar').addEventListener('click', function () { enviado = true; apagarRascunho(); location.reload(); });
+
+  // ----- navegação -----
+  // 0 = início (WhatsApp), 1 = seus dados, 2 = seu pet, 3 = cadastro feito, 4 = agendar, 5 = agendado
+  function mostrar(etapa) {
+    etapaAtual = etapa;
+    $('inicio').hidden = etapa !== 0;
+    $('etapa1').hidden = etapa !== 1;
+    $('etapa2').hidden = etapa !== 2;
+    $('fim').hidden = etapa !== 3;
+    $('agendar').hidden = etapa !== 4;
+    $('agendado').hidden = etapa !== 5;
+    $('passos').hidden = etapa < 1 || etapa > 3;
+    if (etapa !== 1 && etapa !== 2) $('rascunho').hidden = true;
+    $('s1').className = 'passo ' + (etapa === 1 ? 'atual' : 'feito');
+    $('s2').className = 'passo ' + (etapa === 2 ? 'atual' : etapa > 2 ? 'feito' : '');
+    $('s1').querySelector('b').innerHTML = etapa > 1 ? '&#10003;' : '1';
+    $('s2').querySelector('b').innerHTML = etapa > 2 ? '&#10003;' : '2';
+    var so = modo === 'soPets';
+    $('titulo2').textContent = so ? 'Seu pet novo' : 'Seu pet';
+    $('notaSoPets').hidden = !so;
+    $('notaSoPets').textContent = 'Vamos só adicionar o pet ao ' + (nomeExistente ? 'cadastro de ' + nomeExistente : 'seu cadastro') + '. Seus outros dados continuam como estão.';
+    window.scrollTo(0, 0);
+    salvarRascunho();
+  }
+  $('etapa1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (validar(this)) { modo = 'completo'; mostrar(2); $('listaPets').querySelector('input[name=nome]').focus(); }
+  });
+  $('voltar').addEventListener('click', function () { $('aviso').hidden = true; mostrar(1); });
+
+  function juntar(lista) { return lista.join(', ').replace(/, ([^,]*)$/, ' e $1'); }
+
+  $('etapa2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('aviso').hidden = true;
+    var cpf = digitos($('cpf').value), whats = digitos($('whatsapp').value);
+    if (modo === 'completo' && !validar($('etapa1'), true)) { mostrar(1); validar($('etapa1')); return; }
+    if (modo === 'soPets' && !cpfValido(cpf) && !whatsCompleto()) { modo = 'completo'; mostrar(1); validar($('etapa1')); return; }
+    if (!validar(this)) return;
+    if (!$('aceite').checked) { mostrarAviso('Para concluir, marque a autorização de uso dos dados.'); $('aceite').focus(); return; }
+
+    var pets = lerPets().map(function (p) { if (!pedeQualDados(p)) p.obs = ''; return p; });
+    var cliente = modo === 'soPets' ? {
+      cpf: cpfValido(cpf) ? cpf : '', whatsapp: whatsCompleto() ? whats : '', aceite: true
+    } : {
+      nome: $('nome').value.trim(), apelido: $('apelido').value.trim(), nascimento: $('nascimento').value, cpf: cpf,
+      whatsapp: $('whatsapp').value, cep: $('cep').value, endereco: $('endereco').value.trim(),
+      numero: $('numero').value.trim(), bairro: $('bairro').value.trim(), municipio: $('municipio').value.trim(),
+      referencia: $('referencia').value.trim(), aceite: true
+    };
+    var dados = { modo: modo, cliente: cliente, pets: pets };
+
+    var btn = $('enviar');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    chamar('salvarCadastro', dados, function (res) {
+      enviado = true; apagarRascunho();
+      var lista = res.pets && res.pets.length ? res.pets : pets.map(function (p) { return p.nome; });
+      var nomes = juntar(lista);
+      $('fimTitulo').textContent = 'Cadastro feito!';
+      $('fimTexto').textContent = (res.nome ? 'Pronto, ' + res.nome + '! ' : '') +
+        (modo === 'soPets' ? 'Cadastramos ' + nomes + ' com sucesso.' : 'Recebemos o seu cadastro e o de ' + nomes + '.');
+      WHATS = whats;
+      $('avisoFim').hidden = true;
+      $('rascunho').hidden = true;
+      mostrar(3);
+    }, function (err) {
+      btn.disabled = false; btn.textContent = 'Concluir cadastro';
+      var msg = err && err.message ? err.message.replace(/^Error:\s*/, '') : 'Não foi possível enviar.';
+      if (modo === 'soPets' && /não encontramos/i.test(msg)) {
+        modo = 'completo'; dispensado = true; $('ja').hidden = true; mostrar(2);
+        mostrarAviso(msg + ' Toque em Voltar.');
+        return;
+      }
+      mostrarAviso(msg + ' Tente de novo.');
+    });
+  });
+  function pedeQualDados(p) {
+    return p.saude.indexOf('Alergia') >= 0 || p.saude.indexOf('Doença (coração, convulsão ou outra)') >= 0;
+  }
+  function mostrarAviso(t) { $('aviso').textContent = t; $('aviso').hidden = false; }
+
+  // ===================== TELA INICIAL (só o WhatsApp) =====================
+  var WHATS = '';  // dígitos do WhatsApp do cliente (10 ou 11, sem o 55)
+  var CLI = null;  // resposta de clienteBuscar: {nome, pets:[{id, nome, porte, servicos}], dias:[{data, aberto}]}
+  function msgErro(err) { return String(err && err.message ? err.message : err || 'Não foi possível falar com a loja.').replace(/^Error:\s*/, ''); }
+  function aviso(id, texto) { $(id).textContent = texto || ''; $(id).hidden = !texto; }
+
+  $('whats0').addEventListener('input', function () { this.value = mascaraFone(this.value); aviso('avisoInicio', ''); });
+  $('inicio').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = digitos(mascaraFone($('whats0').value));
+    if (d.length !== 10 && d.length !== 11) { $('whats0').closest('.campo').classList.add('invalido'); $('whats0').focus(); return; }
+    var btn = $('continuar');
+    btn.disabled = true; btn.textContent = 'Procurando...';
+    aviso('avisoInicio', '');
+    buscarCliente(d, function (res) {
+      btn.disabled = false; btn.textContent = 'Continuar';
+      if (res.achou) abrirAgendamento(res, true); else abrirCadastroNovo(d);
+    }, function (err) {
+      btn.disabled = false; btn.textContent = 'Continuar';
+      aviso('avisoInicio', msgErro(err));
+    });
+  });
+
+  function buscarCliente(d, ok, falha) {
+    chamar('clienteBuscar', { whatsapp: d }, function (res) { WHATS = d; ok(res); }, falha);
+  }
+
+  /** Não tem cadastro: abre o cadastro completo com o WhatsApp já preenchido. */
+  function abrirCadastroNovo(d) {
+    $('whatsapp').value = mascaraFone(d);
+    ultimaConsulta = '|' + d; // já sabemos que não existe: não consulta de novo
+    esconderJa(); dispensado = false; nomeExistente = ''; modo = 'completo';
+    $('notaNovo').hidden = false;
+    mostrar(rascunhoInicial && rascunhoInicial.etapa === 2 ? 2 : 1);
+    if (rascunhoInicial) $('rascunho').hidden = false;
+  }
+
+  /** "Atualizar meu cadastro ou adicionar pet": abre o cadastro com o WhatsApp e as opções de cliente já cadastrado.
+   *  Por privacidade não preenche endereço, CPF etc. (a página só sabe o número). */
+  function abrirAtualizar() {
+    $('whatsapp').value = mascaraFone(WHATS);
+    ultimaConsulta = '|' + WHATS;
+    achadoPor = 'whatsapp'; dispensado = false; modo = 'completo';
+    nomeExistente = (CLI && CLI.nome) || '';
+    $('notaNovo').hidden = true;
+    var pets = (CLI && CLI.pets) || [];
+    mostrarJa({ nome: nomeExistente, pets: pets.length }, pets.map(function (p) { return p.nome; }));
+    mostrar(1);
+  }
+  $('atualizarCad').addEventListener('click', abrirAtualizar);
+  $('cadastrarPet').addEventListener('click', function () {
+    abrirAtualizar();
+    modo = 'soPets'; mostrar(2);
+  });
+  $('trocarNumero').addEventListener('click', function () {
+    CLI = null; WHATS = '';
+    $('whats0').value = '';
+    mostrar(0);
+    $('whats0').focus();
+  });
+
+  // Depois do cadastro: botão "Agendar banho e tosa"
+  $('irAgendar').addEventListener('click', function () {
+    var btn = this, d = WHATS || digitos(mascaraFone($('whatsapp').value));
+    btn.disabled = true; btn.textContent = 'Abrindo a agenda...';
+    aviso('avisoFim', '');
+    buscarCliente(d, function (res) {
+      btn.disabled = false; btn.textContent = 'Agendar banho e tosa';
+      if (res.achou) abrirAgendamento(res, false);
+      else aviso('avisoFim', 'Não achamos o cadastro deste WhatsApp. Fale com a loja pelo WhatsApp para agendar.');
+    }, function (err) {
+      btn.disabled = false; btn.textContent = 'Agendar banho e tosa';
+      aviso('avisoFim', msgErro(err));
+    });
+  });
+
+  // ===================== AGENDAMENTO =====================
+  var DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var DIAS_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  var AG = { pet: null, serv: null, data: '', hora: '' }, seqHoras = 0;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dataDe(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function ddmm(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  function reais(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+  function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
+  /** Cria elemento; texto sempre por textContent (nada do servidor vira HTML). */
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k === 'class') e.className = v;
+      else if (k === 'checked' || k === 'disabled') e[k] = !!v;
+      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+    (filhos || []).forEach(function (f) { if (f != null && f !== false) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function opcao(nome, valor, marcado, conteudo, onchange, desabilitado) {
+    return el('label', {}, [
+      el('input', { type: 'radio', name: nome, value: valor, checked: marcado, disabled: desabilitado, onchange: onchange }),
+      el('span', {}, conteudo)
+    ]);
+  }
+
+  function abrirAgendamento(res, doInicio) {
+    CLI = res;
+    $('agTitulo').textContent = doInicio ? 'Olá, ' + (res.nome || 'tudo bem') + '!' : 'Agendar banho e tosa';
+    $('agSub').textContent = doInicio ? 'Seu cadastro já está feito. Escolha o pet, o serviço, o dia e o horário.' : 'Escolha o pet, o serviço, o dia e o horário.';
+    novoAgendamento();
+    mostrar(4);
+  }
+
+  function novoAgendamento() {
+    AG = { pet: null, serv: null, data: '', hora: '' };
+    seqHoras++;
+    aviso('avisoAg', '');
+    $('agServBox').hidden = true; $('agDiaBox').hidden = true; $('agHoraBox').hidden = true;
+    var pets = (CLI && CLI.pets) || [], box = $('agPets');
+    limpar(box);
+    $('agSemPet').hidden = pets.length > 0;
+    $('agPetBox').hidden = !pets.length;
+    $('confirmar').parentNode.hidden = !pets.length;
+    if (pets.length === 1) {
+      box.appendChild(el('div', { class: 'ag-unico' }, [pets[0].nome, el('small', { text: pets[0].porte || '' })]));
+      escolherPet(pets[0]);
+    } else {
+      pets.forEach(function (p) {
+        box.appendChild(opcao('agPet', p.id, false, [el('span', {}, [p.nome, el('small', { text: p.porte || '' })])], function () { escolherPet(p); }));
+      });
+    }
+    atualizarBotao();
+  }
+
+  function escolherPet(p) {
+    AG.pet = p; AG.serv = null; AG.hora = '';
+    seqHoras++;
+    aviso('avisoAg', '');
+    var box = $('agServs'); limpar(box);
+    $('agServBox').hidden = false; $('agHoraBox').hidden = true; $('agDiaBox').hidden = true;
+    var servs = p.servicos || [];
+    if (!servs.length) {
+      box.appendChild(el('p', { class: 'nota', text: 'Para agendar ' + p.nome + ', fale com a loja pelo WhatsApp.' }));
+    }
+    servs.forEach(function (s) {
+      box.appendChild(opcao('agServ', s.codigo, false, [
+        el('span', {}, [s.servico, s.pacote ? el('small', { text: 'Pacote' }) : null]),
+        el('span', { class: 'preco', text: reais(s.preco) })
+      ], function () { escolherServ(s); }));
+    });
+    atualizarBotao();
+  }
+
+  function escolherServ(s) {
+    AG.serv = s; AG.hora = '';
+    aviso('avisoAg', '');
+    if ($('agDiaBox').hidden) { desenharDias(); $('agDiaBox').hidden = false; }
+    if (AG.data) carregarHoras(); else $('agDiaBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    atualizarBotao();
+  }
+
+  function desenharDias() {
+    var box = $('agDias'); limpar(box);
+    ((CLI && CLI.dias) || []).forEach(function (d, i) {
+      var dt = dataDe(d.data);
+      box.appendChild(opcao('agDia', d.data, d.data === AG.data && d.aberto, [
+        el('small', { text: i === 0 ? 'hoje' : i === 1 ? 'amanhã' : DIAS_CURTO[dt.getDay()] }),
+        el('b', { text: pad2(dt.getDate()) }),
+        el('small', { text: d.aberto ? ddmm(d.data) : 'fechado' })
+      ], function () { AG.data = d.data; AG.hora = ''; carregarHoras(); atualizarBotao(); }, !d.aberto));
+    });
+    if (AG.data && !((CLI.dias || []).some(function (d) { return d.data === AG.data && d.aberto; }))) AG.data = '';
+  }
+
+  /** Pede os horários livres. Resposta de pedido antigo é ignorada. manterAviso: não apaga o aviso atual. */
+  function carregarHoras(manterAviso) {
+    var meu = ++seqHoras, box = $('agHoras');
+    if (!manterAviso) aviso('avisoAg', '');
+    $('agHoraBox').hidden = false;
+    limpar(box);
+    box.appendChild(el('p', { class: 'vazio', text: 'Buscando horários livres...' }));
+    chamar('clienteHorarios', { whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: AG.data }, function (r) {
+      if (meu !== seqHoras) return;
+      limpar(box);
+      var hs = r.horarios || [];
+      if (AG.hora && hs.indexOf(AG.hora) < 0) AG.hora = '';
+      if (!hs.length) box.appendChild(el('p', { class: 'vazio', text: 'Nenhum horário livre neste dia. Escolha outro dia.' }));
+      hs.forEach(function (h) {
+        box.appendChild(opcao('agHora', h, h === AG.hora, [h], function () {
+          AG.hora = h; aviso('avisoAg', ''); atualizarBotao();
+          $('confirmar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }));
+      });
+      atualizarBotao();
+      $('agHoraBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, function (err) {
+      if (meu !== seqHoras) return;
+      limpar(box);
+      aviso('avisoAg', msgErro(err));
+    });
+  }
+
+  function atualizarBotao() {
+    $('confirmar').textContent = AG.hora ? 'Confirmar agendamento (' + AG.hora + ')' : 'Confirmar agendamento';
+  }
+
+  $('confirmar').addEventListener('click', function () {
+    if (!AG.pet) return aviso('avisoAg', 'Escolha o pet.');
+    if (!AG.serv) return aviso('avisoAg', 'Escolha o serviço.');
+    if (!AG.data) return aviso('avisoAg', 'Escolha o dia.');
+    if (!AG.hora) return aviso('avisoAg', 'Escolha o horário.');
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Agendando...';
+    aviso('avisoAg', '');
+    chamar('clienteAgendar', { whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: AG.data, hora: AG.hora }, function (r) {
+      btn.disabled = false; atualizarBotao();
+      mostrarAgendado(r.agendamento);
+    }, function (err) {
+      btn.disabled = false;
+      var msg = msgErro(err);
+      aviso('avisoAg', msg);
+      if (/não está mais livre/i.test(msg)) { AG.hora = ''; carregarHoras(true); }
+      atualizarBotao();
+    });
+  });
+
+  function mostrarAgendado(a) {
+    var dia = DIAS_SEMANA[dataDe(a.data).getDay()] + ' ' + ddmm(a.data);
+    var resumo = a.pet + ' · ' + dia + ' às ' + a.hora + ' · ' + a.servico + ' · ' + reais(a.preco);
+    $('agResumo').textContent = resumo;
+    var zap = $('agZap');
+    zap.hidden = !CFG.whatsLoja;
+    if (CFG.whatsLoja) {
+      zap.href = 'https://wa.me/' + CFG.whatsLoja + '?text=' + encodeURIComponent(
+        'Olá! Acabei de agendar pela página: ' + a.pet + ', ' + dia + ' às ' + a.hora + ', ' + a.servico + ' (' + reais(a.preco) + '). Aguardo a confirmação.');
+    }
+    mostrar(5);
+  }
+  $('outroPet').addEventListener('click', function () { novoAgendamento(); mostrar(4); });
+
+  // ===================== início =====================
+  // O rascunho do cadastro (se houver) é restaurado nos campos, mas a página sempre começa pelo WhatsApp.
+  var rascunhoInicial = lerRascunho();
+  restaurando = true;
+  if (rascunhoInicial) {
+    var r = rascunhoInicial;
+    CAMPOS.forEach(function (id) { if (r.campos && r.campos[id] != null) $(id).value = r.campos[id]; });
+    (r.pets && r.pets.length ? r.pets : [{}]).forEach(function (p) { preencherPet(adicionarPet(), p); });
+    ultimoCep = digitos($('cep').value);
+  } else {
+    adicionarPet();
+  }
+  restaurando = false;
+  var w0 = CFG.whats || (rascunhoInicial && rascunhoInicial.campos && rascunhoInicial.campos.whatsapp) || '';
+  if (w0) $('whats0').value = mascaraFone(w0);
+  mostrar(0);
+})();
+</script>
+</body>
+</html>
