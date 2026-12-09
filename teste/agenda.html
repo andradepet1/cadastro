@@ -266,7 +266,7 @@
   .cx-acoes > * { flex: 1 1 150px; }
   .cx-pago { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--verde-claro); color: var(--verde-txt); border-radius: 10px; padding: 6px 6px 6px 12px; font-weight: 700; }
   .cx-pago button { flex: none; }
-  .cx-rodape { margin-top: 16px; }
+  .cx-rodape { margin-top: 0; }
   .cx-rodape table { width: 100%; border-collapse: collapse; font-size: 15px; }
   .cx-rodape th, .cx-rodape td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
   .cx-rodape th:first-child, .cx-rodape td:first-child { text-align: left; }
@@ -452,7 +452,9 @@
   .subabas .n { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--azul-claro); color: var(--azul); font: 700 12px/20px system-ui, sans-serif; }
   .subabas button.sel .n { background: #fff; }
   .subabas .l-curto { display: none; }
+  .subabas button { min-width: 0; }
   @media (max-width: 600px) { .subabas .l-longo { display: none; } .subabas .l-curto { display: inline; } .subabas button { font-size: 13px; padding: 8px 2px; } }
+  @media (max-width: 400px) { .subabas { gap: 2px; padding: 4px; } .subabas button { font-size: 12.5px; padding: 8px 1px; } .subabas .n { min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 18px; } }
   .cli-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .cli-barra .tit { flex: 1 1 220px; min-width: 0; }
   .cli-barra .tit h2 { margin: 0; }
@@ -557,6 +559,113 @@
   .tabela tr.muda td { background: #FFFBEA; }
   .tabela input.min { width: 74px; min-height: 40px; text-align: right; padding: 6px 8px; display: inline-block; }
   .tabela button { min-height: 40px; padding: 6px 12px; }
+
+  /* ===== v4 ===== */
+  /* Atendimento: botões do card do mesmo tamanho (2 por linha no celular, linha única no computador) */
+  .k-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .k-acoes > a, .k-acoes > button, .k-acoes > button.link { flex: none; width: 100%; min-width: 0; min-height: 42px; padding: 6px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
+  .k-acoes > button.link { background: #fff; border: 2px solid var(--borda); color: var(--azul); text-decoration: none; }
+  .k-acoes > button.link:hover { background: var(--azul-claro); border-color: var(--azul-claro); }
+  .k-acoes .zap::before, .k-acoes .foto::before { width: 15px; height: 15px; }
+  @media (min-width: 768px) {
+    /* uma linha só, todos do mesmo tamanho; numa coluna estreita (6 botões) quebra em linhas iguais em vez de espremer */
+    .k-acoes { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 4px; }
+    .k-acoes > a, .k-acoes > button, .k-acoes > button.link { font-size: 12.5px; padding: 5px 3px; gap: 3px; }
+  }
+  .k-mais { margin-top: 6px; }
+  .k-mais > * { width: 100%; min-height: 38px; font-size: 13px; padding: 5px 8px; }
+  /* prêmios */
+  .selo.premio { background: #FFF1C2; color: #6b4a00; border: 1px solid var(--ambar); }
+  button.selo.premio { min-height: 0; font: 700 11px/18px system-ui, sans-serif; padding: 1px 8px; border-radius: 99px; cursor: pointer; }
+  button.selo.premio:hover { background: #FFE69A; color: #4d3500; border-color: var(--ambar); }
+  .selo.avisado { background: #FFF1C2; color: #7a5200; }
+  .cx-l.premio span:first-child { color: #7a5200; }
+  .cx-l .mini-link { min-height: 0; padding: 0 4px; font-size: 13px; }
+  .pr-item { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .pr-item > span { flex: 1 1 180px; font-size: 14px; }
+  .pr-item small { display: block; color: var(--suave); }
+  .pr-item > button { flex: 0 0 auto; }
+  /* toast com botão */
+  .toast.acao { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .toast.acao .btn { min-height: 42px; }
+  .toast .t-fechar { background: none; border: none; color: #fff; min-height: 0; padding: 0; font-size: 13px; text-decoration: underline; font-weight: 600; }
+  /* Clientes > Todos */
+  .todos-filtro { display: flex; gap: 8px; flex: 1 1 100%; }
+  .todos-filtro input { flex: 1 1 auto; min-width: 0; }
+  .todos-filtro select { flex: 0 0 130px; width: 130px; }
+  .cl-lista { background: #fff; border-radius: 14px; box-shadow: var(--sombra); overflow: hidden; }
+  .cl-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; min-height: 0; padding: 8px 12px; background: #fff; color: var(--texto);
+    border: none; border-bottom: 1px solid var(--linha); border-radius: 0; font-weight: 500; font-size: 14px; text-align: left; justify-content: flex-start; }
+  .cl-linha:hover { background: #FAFAFF; color: var(--texto); border-color: var(--linha); }
+  .cl-linha:last-child { border-bottom: none; }
+  .cl-nome { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cl-nome b { font-weight: 700; }
+  .cl-nome span { color: var(--suave); }
+  .cl-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 1 auto; }
+  .chip { font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 7px; border-radius: 99px; background: #F3F0E6; color: #4a4a5e; white-space: nowrap; }
+  .chip.gasto { background: var(--azul-claro); color: var(--azul-escuro); font-weight: 700; }
+  .chip.ruim { background: var(--erro-claro); color: var(--erro); }
+  .chip.clube { background: radial-gradient(ellipse at 50% 30%, var(--amarelo-claro), var(--ambar)); color: var(--azul-escuro); font-weight: 700; }
+  .chip.bomclube { background: #FFF1C2; color: #7a5200; }
+  .chip.sumido { background: #F0E8FF; color: #5b2d91; }
+  .chip.indicou { background: var(--verde-claro); color: var(--verde-txt); }
+  .sc { display: inline-block; font-size: 11px; font-weight: 800; line-height: 18px; padding: 0 8px; border-radius: 99px; white-space: nowrap; flex: none; min-width: 52px; text-align: center; }
+  .sc.ouro { background: linear-gradient(135deg, #FFE27A, #FCB01D); color: #5a3d00; }
+  .sc.prata { background: #E6E8F0; color: #44465a; }
+  .sc.bronze { background: #F1D9C2; color: #7a4a1e; }
+  .sc.atencao { background: var(--erro-claro); color: var(--erro); }
+  .faixa-premios { width: 100%; justify-content: space-between; background: #FFF1C2; color: #6b4a00; border: 2px solid var(--ambar); margin-bottom: 10px; font-size: 14px; }
+  .faixa-premios:hover { background: #FFE69A; color: #4d3500; border-color: var(--ambar); }
+  .cl-mais { margin-top: 10px; }
+  /* ficha v4 */
+  .zap-opcoes { display: flex; flex-direction: column; gap: 6px; background: var(--verde-claro); border-radius: 12px; padding: 8px; margin: 8px 0 4px; }
+  .zap-opcoes .btn { width: 100%; justify-content: flex-start; min-height: 40px; font-size: 14px; }
+  .zap-opcoes small { color: var(--verde-txt); font-weight: 600; font-size: 12px; padding: 0 4px; }
+  .ficha-cab .f-bts { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .ficha-cab .f-bts > * { min-height: 40px; font-size: 14px; }
+  .origem-box { background: var(--creme); border-radius: 12px; padding: 4px 12px 12px; }
+  .origem-box .linha2 { flex-wrap: wrap; }
+  .origem-box .linha2 > * { flex: 1 1 160px; }
+  .origem-box .indicacao-info { font-size: 13px; color: var(--suave); margin-top: 8px; word-break: break-all; }
+  /* Remarcar */
+  .rm-dia { border: 1px solid var(--borda); border-radius: 12px; padding: 8px 10px; margin-top: 8px; }
+  .rm-dia b { display: block; font-size: 14px; margin-bottom: 6px; color: var(--azul-escuro); }
+  .rm-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .rm-horas button { min-height: 38px; padding: 4px; background: #fff; color: var(--azul); font-size: 14px; }
+  .rm-horas button:hover { background: var(--azul-claro); color: var(--azul-escuro); }
+  .rm-horas button.sel { background: var(--azul); color: #fff; }
+  .rm-escolha { display: flex; flex-direction: column; gap: 8px; }
+  .rm-escolha > * { width: 100%; }
+  /* espera no + Novo */
+  .espera-novo { margin-top: 14px; border-top: 1px dashed var(--borda); padding-top: 10px; }
+  .espera-novo .bl-form { margin-top: 8px; }
+  /* Números v4 */
+  button.kpi { display: block; width: 100%; text-align: left; border: 2px solid transparent; color: var(--texto); font-weight: 400; min-height: 0; cursor: pointer; }
+  button.kpi:hover { background: #fff; border-color: var(--azul-claro); color: var(--texto); }
+  button.kpi::after { content: "ver lista ›"; display: block; font-size: 11px; color: var(--azul); font-weight: 700; margin-top: 2px; }
+  .mc-lista { list-style: none; padding: 0; margin: 6px 0 0; }
+  .mc-lista li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--linha); font-size: 14px; min-width: 0; }
+  .mc-lista li:last-child { border-bottom: none; }
+  .mc-pos { flex: none; width: 18px; font-weight: 800; color: var(--suave); text-align: right; font-variant-numeric: tabular-nums; }
+  .mc-nome { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mc-nome .chip { margin-left: 4px; }
+  .mc-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+  a.ico, button.ico { flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; font-size: 16px; line-height: 1; }
+  a.ico.zap::before { width: 16px; height: 16px; }
+  a.ico.coracao { background: #fff; color: var(--verde-h); border: 2px solid var(--verde); }
+  a.ico.coracao:hover { background: var(--verde-claro); }
+  .mc-rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: var(--suave); }
+  .mc-rodape button.link { min-height: 32px; padding: 2px 4px; }
+  .card-clic { cursor: pointer; }
+  .card-clic:hover { box-shadow: 0 0 0 2px var(--azul-claro), var(--sombra); }
+  .ic-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .ic-nums > div { background: var(--creme); border-radius: 10px; padding: 6px 8px; min-width: 0; }
+  .ic-nums small { display: block; font-size: 11px; color: var(--suave); }
+  .ic-nums b { font-family: var(--titulo); font-size: 16px; color: var(--azul-escuro); white-space: nowrap; }
+  @media (max-width: 420px) { .ic-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .modal-caixa.detalhe { max-width: 980px; }
+  .tabela td a.btn.zap { min-height: 32px; padding: 2px 8px; font-size: 13px; }
+  .tabela td.quebra { white-space: normal; min-width: 140px; text-align: left; }
 </style>
 </head>
 <body>
@@ -659,13 +768,14 @@
         <input type="date" data-data aria-label="Escolher o dia">
       </div>
       <div class="aviso" id="avisoCx" role="alert" hidden></div>
-      <div class="cx-grade" id="caixaLista"></div>
       <div class="card cx-rodape" id="caixaRodape" hidden></div>
+      <div class="cx-grade" id="caixaLista"></div>
     </section>
 
     <!-- ABA CLIENTES -->
     <section id="aba-clientes" role="tabpanel" aria-labelledby="tab-clientes" hidden>
       <div class="subabas" role="tablist" aria-label="Clientes">
+        <button type="button" role="tab" data-sub="todos"><span>Todos</span> <span class="n" data-n hidden></span></button>
         <button type="button" role="tab" data-sub="retorno"><span>Retorno</span> <span class="n" data-n hidden></span></button>
         <button type="button" role="tab" data-sub="espera"><span class="l-longo">Lista de espera</span><span class="l-curto">Espera</span> <span class="n" data-n hidden></span></button>
         <button type="button" role="tab" data-sub="aval"><span>Avaliações</span> <span class="n" data-n hidden></span></button>
@@ -741,6 +851,7 @@
       <h3><span id="tituloHora">Horário</span> <small id="duracaoTxt" style="font-weight:400;color:var(--suave)"></small></h3>
       <p class="nota" id="notaHoraPref" hidden></p>
       <div class="horas" id="listaHoras"></div>
+      <div class="espera-novo" id="esperaNovo" hidden></div>
     </div>
 
     <div id="passoDatas" hidden>
@@ -803,10 +914,11 @@
   var ETAPA_TIT = { 'Aguardando': 'Aguardando chegar', 'Na fila': 'Na fila', 'Em atendimento': 'Em atendimento', 'Finalizado': 'Finalizado' };
   var FORMAS_PADRAO = ['Dinheiro', 'Cartão de débito', 'Cartão de crédito', 'Pix'];
   var INDIC_PADRAO = [
-    { achado: 'Pulgas', oferta: 'Antipulgas' }, { achado: 'Carrapatos', oferta: 'Carrapaticida / antipulgas' },
+    { achado: 'Pulgas/carrapatos', oferta: 'Antipulgas e carrapaticida' },
     { achado: 'Alergia', oferta: 'Medicamento ou shampoo para alergia' }, { achado: 'Feridas', oferta: 'Spray ou pomada cicatrizante' },
     { achado: 'Otite', oferta: 'Medicamento / limpador para otite' }, { achado: 'Irritação no olho', oferta: 'Colírio / limpador para os olhos' }
   ];
+  var ORIGENS_PADRAO = ['Instagram', 'Facebook', 'Indicação', 'Google', 'Passou na frente', 'Outro'];
   var MQ_LARGO = window.matchMedia('(min-width: 1024px)');
   function largo() { return MQ_LARGO.matches; }
 
@@ -865,9 +977,18 @@
   }
   function msgErro(err) { return String(err && err.message ? err.message : err || 'Erro.').replace(/^Error:\s*/, ''); }
   var toastT;
-  function toast(txt, erro) {
-    var t = $('toast'); t.textContent = txt; t.className = 'toast' + (erro ? ' erro' : ''); t.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, erro ? 7000 : 3500);
+  /** `acao` (v4) = botão dentro do aviso (ex.: WhatsApp do prêmio); fica mais tempo na tela. */
+  function toast(txt, erro, acao) {
+    var t = $('toast'); limpar(t);
+    t.className = 'toast' + (erro ? ' erro' : '') + (acao ? ' acao' : '');
+    t.appendChild(document.createTextNode(txt));
+    if (acao) {
+      acao.addEventListener('click', function () { setTimeout(function () { t.hidden = true; }, 300); });
+      t.appendChild(acao);
+      t.appendChild(el('button', { type: 'button', class: 't-fechar', text: 'Fechar', onclick: function () { t.hidden = true; } }));
+    }
+    t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, acao ? 25000 : erro ? 7000 : 3500);
   }
 
   // ---------- janela (modal) ----------
@@ -942,7 +1063,9 @@
     fech: {},          // v3: dia -> fechamentos (juntado de todas as respostas de agenda.dados)
     espCont: {},       // v3: dia -> pessoas na lista de espera
     conflitos: [],     // v3: agendamentos em dia/horário fechado
-    sub: 'retorno',    // v3: sub-aba de Clientes
+    sub: 'todos',      // v3: sub-aba de Clientes (v4: Todos é a primeira)
+    premios: null,     // v4: resposta de agenda.premios
+    todosBusca: '', todosSelo: '', todosMax: 150,
     cli: {},           // v3: respostas de agenda.retorno / agenda.espera / agenda.avaliacoes
     cliPedido: {},
     fichas: {},        // v3: idPet -> resposta de agenda.ficha (memória)
@@ -950,7 +1073,7 @@
     per: 'semana'      // v3: período dos Números
   };
   try { var abaSalva = sessionStorage.getItem('abaPainel'); if (/^(agenda|atend|caixa|clientes|numeros)$/.test(abaSalva)) S.aba = abaSalva; } catch (e) {}
-  try { var subSalva = sessionStorage.getItem('subClientes'); if (/^(retorno|espera|aval)$/.test(subSalva)) S.sub = subSalva; } catch (e) {}
+  try { var subSalva = sessionStorage.getItem('subClientes'); if (/^(todos|retorno|espera|aval)$/.test(subSalva)) S.sub = subSalva; } catch (e) {}
 
   function mostrar(tela) {
     ['telaPin', 'telaPainel', 'telaNovo', 'telaOk'].forEach(function (t) { $(t).hidden = t !== tela; });
@@ -1006,6 +1129,7 @@
         if (!S.cli[s]) { var c = cacheLer('cli:' + s); if (c && c.r) S.cli[s] = c.r; }
         setTimeout(function () { carregarClientes(s, true); }, i * 500);
       });
+      setTimeout(carregarPremios, 2500);
       contarClientes();
     }, 2500);
   }
@@ -1237,8 +1361,26 @@
     if (a.total !== '' && a.total != null && isFinite(Number(a.total))) return Number(a.total);
     return num(a.preco) + num(a.valorExtras) + num(a.desembolo);
   }
+  /** v4: soma das indicações "Vendeu" do atendimento. */
+  function vendidasDe(a) { var s = a.indicacoesSituacao || {}, v = 0; for (var k in s) if (s[k] && s[k].situacao === 'Vendeu') v += num(s[k].valor); return v; }
+  /** v4: total a cobrar = serviço + extras + desembolo + produtos indicados vendidos (totalCobrar do servidor; senão calcula). */
+  function cobrarDe(a) {
+    if (a.totalCobrar !== '' && a.totalCobrar != null && isFinite(Number(a.totalCobrar))) return Number(a.totalCobrar);
+    return totalDe(a) + vendidasDe(a);
+  }
+  /** v4: sexo do pet (do agendamento ou do cadastro carregado). */
+  function sexoDe(x) { if (x && x.sexo) return x.sexo; var p = x && x.idPet ? petPorId(x.idPet) : null; return (p && p.sexo) || ''; }
   function listaExtras(a) { return semAspas(a.extras).split(/\s*;\s*/).filter(function (x) { return x; }); }
-  function listaIndic(a) { var v = a.indicacoes; return (Array.isArray(v) ? v : String(v || '').split(/\s*;\s*/)).filter(function (x) { return x; }); }
+  /** Achados do banho. v4: "Pulgas" e "Carrapatos" antigos contam como "Pulgas/carrapatos". */
+  function listaIndic(a) {
+    var v = a.indicacoes, out = [];
+    (Array.isArray(v) ? v : String(v || '').split(/\s*;\s*/)).forEach(function (x) {
+      if (!x) return;
+      if (/^(pulgas|carrapatos)$/.test(chave(x).trim())) x = 'Pulgas/carrapatos';
+      if (out.indexOf(x) < 0) out.push(x);
+    });
+    return out;
+  }
   function temPulgas(a) { return chave(a.pulgas) === 'sim'; }
   function lembradoHoje(a) { return !!a.lembradoEm && String(a.lembradoEm).indexOf(ddmm(S.hoje)) === 0; }
   /** Agendamento feito pelo próprio cliente na página pública (Agenda.gs grava a observação assim). */
@@ -1277,6 +1419,11 @@
     if (peloCliente(a)) l.push(el('span', { class: 'selo cliente', text: 'pelo cliente' }));
     if (opt.lembrado && lembradoHoje(a)) l.push(el('span', { class: 'selo lembrado', text: 'Lembrado ' + horaDe(a.lembradoEm) }));
     if (opt.pago && a.pagoEm) l.push(el('span', { class: 'selo pago', text: 'Pago' }));
+    // v4: prêmio de indicação para usar
+    if ((a.premios || []).length && ativo(a) && !a.pagoEm) {
+      l.push(opt.semBotao ? el('span', { class: 'selo premio', text: '🎁 prêmio' })
+        : el('button', { type: 'button', class: 'selo premio', title: 'Ver e usar o prêmio', onclick: function (e) { e.stopPropagation(); abrirPremiosAg(a); } }, ['🎁 tem prêmio para usar']));
+    }
     return l.length ? el('div', { class: opt.classe || 'selos' }, l) : null;
   }
 
@@ -1286,16 +1433,62 @@
   var MSGS = (function () { try { return JSON.parse(localStorage.getItem(MSGS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
   function guardarMsgs(m) { MSGS = m || {}; try { localStorage.setItem(MSGS_KEY, JSON.stringify(MSGS)); } catch (e) {} }
   function semAcento(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-  /** Preenche o modelo `nome` da planilha com `v` ou devolve null (usa o texto padrão). */
-  function modelo(nome, v) {
-    var t = MSGS[nome];
-    if (!t || !String(t).trim()) return null;
-    v.loja = CFG.loja;
+  /** v4: "JOÃO DA SILVA" -> "João da Silva". Só em mensagens; a tela mostra os nomes como estão gravados (caixa alta). */
+  function nomeProprio(t) {
+    var MIN = ['da', 'de', 'do', 'das', 'dos', 'e'];
+    return String(t || '').replace(/^'/, '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR').split(' ')
+      .map(function (p, i) {
+        if (i > 0 && MIN.indexOf(p) >= 0) return p;
+        return p.replace(/(^|[-'])(\S)/g, function (m, a, b) { return a + b.toLocaleUpperCase('pt-BR'); });
+      }).join(' ');
+  }
+  /** v4: troca "do(a)", "o(a)", "pronto(a)", "seu(sua)"... pelo sexo do pet (Macho / Fêmea). Sexo vazio: fica como está. */
+  function generoTxt(t, sexo) {
+    var s = String(sexo || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    var fem = s.indexOf('femea') === 0, masc = s.indexOf('macho') === 0;
+    if (!fem && !masc) return String(t);
+    return String(t).replace(/([A-Za-zÀ-ÖØ-öø-ÿ]+)\(([A-Za-zÀ-ÖØ-öø-ÿ]+)\)/g, function (m, w, x) {
+      if (masc) return w;
+      if (x.toLowerCase() !== 'a') return x;
+      var u = w.slice(-1);
+      if (/[oOeE]/.test(u)) return w.slice(0, -1) + (u === u.toUpperCase() ? 'A' : 'a');
+      return w + 'a';
+    });
+  }
+  // v4: textos padrão das mensagens novas (iguais ao MENSAGENS_PADRAO do servidor)
+  var MSG_PADRAO = {
+    'Renovar pacote': 'Esse foi o último banho do pacote do(a) {pet}. Quer renovar e garantir o mesmo dia e horário? É só responder aqui.',
+    'Ficha livre': 'Oi {tutor}, tudo bem? Aqui é da {loja} 🐾',
+    'Indicação': 'Oi! Levo o(a) {pet} para banho e tosa na {loja} e recomendo 🐾 Cadastrando pelo meu link, seu pet ganha higienização bucal grátis no primeiro banho: {link}',
+    'Convite para indicar': 'Oi {tutor}! Gostou do cuidado com o(a) {pet}? Indique a {loja} para 3 amigos: quem fizer o primeiro banho pelo seu link ganha higienização bucal grátis, e você ganha uma hidratação grátis. Seu link: {link}',
+    'Prêmio liberado': 'Oi {tutor}! Sua indicação deu certo: {indicado} fez o primeiro banho aqui. Você ganhou uma hidratação grátis para o(a) {pet} (vale até {validade}). Manda seu link para mais amigos: {link}',
+    'Agradecer': 'Oi {tutor}! Passando para agradecer a confiança em cuidar do(a) {pet} com a gente. Você é muito especial para a {loja} 🐾',
+    'Oferecer Clube': 'Oi {tutor}! O(a) {pet} veio {visitas} vezes nos últimos 60 dias. No Clube Andrade Pet os banhos saem mais em conta e o horário fica garantido. Quer saber como funciona? {link}',
+    'Cliente sumido': 'Oi {tutor}! Sentimos falta do(a) {pet} por aqui 🐾 Já faz {dias} dias do último banho. Quer agendar? É só escolher o horário: {link}',
+    'Remarcar aceito': 'Olá, {tutor}! Tudo certo: o {servico} do(a) {pet} foi remarcado para {dia} às {hora}. Qualquer coisa é só chamar por aqui.',
+    'Remarcar recusado': 'Olá, {tutor}! Tudo bem, cancelamos o horário do(a) {pet} de {dia}. Quando quiser, é só agendar por aqui: {link}'
+  };
+  function preencher(t, v) {
     return String(t).replace(/\{([^{}]+)\}/g, function (m, k) {
       k = semAcento(k.trim());
       return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k] == null ? '' : v[k]) : m;
     }).replace(/[ \t]+/g, ' ').replace(/ ([.,!?;:)])/g, '$1').replace(/\( /g, '(').replace(/ *\n */g, '\n').trim();
   }
+  /** Loja + nomes em "Nome Próprio" ({tutor}, {pet}, {indicado}). */
+  function prepV(v) {
+    v.loja = CFG.loja;
+    ['tutor', 'pet', 'indicado'].forEach(function (k) { if (v[k] != null && v[k] !== '') v[k] = nomeProprio(v[k]); });
+    return v;
+  }
+  /** Preenche o modelo `nome` da planilha com `v` ou devolve null (usa o texto padrão). v4: aplica o gênero de `v.sexo`. */
+  function modelo(nome, v) {
+    var t = MSGS[nome];
+    if (!t || !String(t).trim()) return null;
+    prepV(v);
+    return generoTxt(preencher(t, v), v.sexo);
+  }
+  /** v4: mensagem da planilha ou o texto padrão do contrato. */
+  function mensagem(nome, v) { return modelo(nome, v) || generoTxt(preencher(MSG_PADRAO[nome] || '', prepV(v)), v.sexo); }
   function txtServ(a) { return /tosa/i.test(a.servico) ? 'banho e tosa' : 'banho'; }
   function quandoTxt(a) {
     if (a.data === S.hoje) return 'hoje';
@@ -1303,13 +1496,14 @@
     return DIAS_LONGO[dataDe(a.data).getDay()] + ' ' + ddmm(a.data);
   }
   function valorTxt(a) {
-    var t = totalDe(a);
+    var t = cobrarDe(a);
     if (a.plano && !t) return 'Já incluído no plano.';
     return 'Total: ' + reais(t) + (a.pagamento ? ' (' + a.pagamento + ')' : '') + '.';
   }
   /** Confirmação do agendamento (depois de salvar e no botão WhatsApp dos detalhes). */
   function mensagemDe(a) {
     var d = dataDe(a.data), des = num(a.desembolo), ex = listaExtras(a), vEx = num(a.valorExtras);
+    var sx = sexoDe(a), T = nomeProprio(nomeCurto(a)), P = nomeProprio(semAspas(a.pet));
     var partes = [];
     if (ex.length || des > 0) {
       partes.push(txtServ(a) + ' ' + reais(a.preco));
@@ -1321,45 +1515,57 @@
     var txtValor = a.plano
       ? (num(a.preco) > 0 ? ' Valor do plano: ' + reais(a.preco) + ', pagamento antecipado.' : ' Já incluído no plano.') + (des > 0 ? ' Desembolo à parte: ' + reais(des) + '.' : '')
       : ' Valor: ' + valor + '.';
-    var m = modelo('Confirmação', { tutor: nomeCurto(a), pet: semAspas(a.pet),
+    var m = modelo('Confirmação', { tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sx,
       servico: semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : ''),
       dia: DIAS_LONGO[d.getDay()] + ' ' + ddmm(a.data), hora: a.hora, total: reais(totalDe(a)), pagamento: a.pagamento || '',
       valor: (txtValor + (a.pagamento ? ' Pagamento na loja: ' + a.pagamento + '.' : '') + (des > 0 && a.fim ? ' Previsão para buscar: ' + a.fim + '.' : '')).trim() });
     if (m) return m;
-    return 'Olá, ' + nomeCurto(a) + '! Confirmando o ' + semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : '') +
-      ' do(a) ' + semAspas(a.pet) + ' na ' + CFG.loja + ': ' + DIAS_LONGO[d.getDay()] + ' ' + ddmm(a.data) + ' às ' + a.hora + '.' + txtValor +
+    return generoTxt('Olá, ' + T + '! Confirmando o ' + semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : '') +
+      ' do(a) ' + P + ' na ' + CFG.loja + ': ' + DIAS_LONGO[d.getDay()] + ' ' + ddmm(a.data) + ' às ' + a.hora + '.' + txtValor +
       (a.pagamento ? ' Pagamento na loja: ' + a.pagamento + '.' : '') +
-      (des > 0 && a.fim ? ' Previsão para buscar: ' + a.fim + '.' : '') + ' Qualquer coisa é só chamar por aqui.';
+      (des > 0 && a.fim ? ' Previsão para buscar: ' + a.fim + '.' : '') + ' Qualquer coisa é só chamar por aqui.', sx);
   }
   function msgLembrete(a) {
-    var t = totalDe(a);
-    var m = modelo('Lembrete', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), dia: quandoTxt(a), hora: a.hora,
+    var t = totalDe(a), sx = sexoDe(a);
+    var m = modelo('Lembrete', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), dia: quandoTxt(a), hora: a.hora, sexo: sx,
       total: reais(t), pagamento: a.pagamento || '',
       valor: a.plano && !t ? 'Já incluído no plano.' : t ? 'Valor: ' + reais(t) + (a.pagamento ? ' (' + a.pagamento + ')' : '') + '.' : '' });
     if (m) return m;
-    return 'Olá, ' + nomeCurto(a) + '! Passando para lembrar do ' + txtServ(a) + ' do(a) ' + semAspas(a.pet) + ' ' + quandoTxt(a) + ' às ' + a.hora +
+    return generoTxt('Olá, ' + nomeProprio(nomeCurto(a)) + '! Passando para lembrar do ' + txtServ(a) + ' do(a) ' + nomeProprio(semAspas(a.pet)) + ' ' + quandoTxt(a) + ' às ' + a.hora +
       ' na ' + CFG.loja + '.' + (a.plano && !t ? ' Já incluído no plano.' : t ? ' Valor: ' + reais(t) + (a.pagamento ? ' (' + a.pagamento + ')' : '') + '.' : '') +
-      ' Se precisar remarcar, é só responder aqui.';
+      ' Se precisar remarcar, é só responder aqui.', sx);
   }
   function msgInicio(a) {
-    var m = modelo('Começou', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a) });
+    var sx = sexoDe(a);
+    var m = modelo('Começou', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), sexo: sx });
     if (m) return m;
-    return 'Olá, ' + nomeCurto(a) + '! O ' + txtServ(a) + ' do(a) ' + semAspas(a.pet) + ' começou agora aqui na ' + CFG.loja + '. Avisamos assim que estiver pronto(a).';
+    return generoTxt('Olá, ' + nomeProprio(nomeCurto(a)) + '! O ' + txtServ(a) + ' do(a) ' + nomeProprio(semAspas(a.pet)) + ' começou agora aqui na ' + CFG.loja + '. Avisamos assim que estiver pronto(a).', sx);
+  }
+  /** v4: "Consumo do pacote: n/total." e, no último banho, o convite para renovar (só na mensagem Pronto). */
+  function planoTxt(a) {
+    if (!a.plano) return '';
+    var p = String(a.banhoPlano || '').split('/'), n = +p[0], tot = +p[1];
+    if (!n || !tot) return '';
+    var t = 'Consumo do pacote: ' + n + '/' + tot + '.';
+    if (n >= tot) t += ' ' + mensagem('Renovar pacote', { tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sexoDe(a) });
+    return t;
   }
   /** Mensagem de pronto. Sem `comFotos` (não deu para compartilhar arquivos), leva o link da foto depois. */
   function msgPronto(a, comFotos) {
-    var ind = listaIndic(a).map(function (x) { return String(x).toLowerCase(); });
-    var t = 'Olá, ' + nomeCurto(a) + '! O(a) ' + semAspas(a.pet) + ' está pronto(a), pode vir buscar. ' + valorTxt(a);
+    var ind = listaIndic(a).map(function (x) { return String(x).toLowerCase(); }), sx = sexoDe(a), pl = planoTxt(a);
+    var t = 'Olá, ' + nomeProprio(nomeCurto(a)) + '! O(a) ' + nomeProprio(semAspas(a.pet)) + ' está pronto(a), pode vir buscar. ' + valorTxt(a);
     if (ind.length) t += ' Durante o banho notamos sinais de ' + juntarE(ind) + '. Separamos opções para você ver na retirada.';
     var f = linkFoto(a, 'depois');
     var m = modelo('Pronto', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), valor: valorTxt(a),
-      total: reais(totalDe(a)), pagamento: a.pagamento || '',
+      total: reais(cobrarDe(a)), pagamento: a.pagamento || '', sexo: sx, plano: pl,
       achados: ind.length ? 'Durante o banho notamos sinais de ' + juntarE(ind) + '. Separamos opções para você ver na retirada.' : '',
       foto: !comFotos && f ? 'Veja como ficou: ' + f : '' });
-    if (m) return m;
+    // texto da planilha sem {plano}: o consumo vai no fim
+    if (m) return pl && !/\{\s*plano\s*\}/i.test(MSGS.Pronto || '') ? m + ' ' + pl : m;
     if (!comFotos && f) t += ' Veja como ficou: ' + f;
-    return t + ' Obrigado!';
+    return generoTxt(t + (pl ? ' ' + pl : '') + ' Obrigado!', sx);
   }
+
   function botaoZap(texto, whats, msg, aoClicar) {
     return el('a', { class: 'btn zap', href: linkWhats(whats, msg), target: '_blank', rel: 'noopener', onclick: aoClicar || null }, [texto]);
   }
@@ -1408,18 +1614,145 @@
       var iso = isoDeTxt(c.data) || c.data, ag = agPorId(c.id);
       det.appendChild(el('div', { class: 'conf-item' }, [
         el('span', {}, [el('b', { text: (iso.length === 10 ? dataCurta(iso) : c.data) + ' ' + (c.hora || '') }), ' · ',
-          petLink(c.idPet || (ag && ag.idPet), c.pet), ' (' + semAspas(c.tutor) + ') · ' + motivoTxt(c)]),
-        digitos(c.whats) ? botaoZap('Remarcar', c.whats, msgRemarcar(c, iso)) : null
+          petLink(c.idPet || (ag && ag.idPet), c.pet), ' (' + semAspas(c.tutor) + ') · ' + motivoTxt(c) + ((c.plano || (ag && ag.plano)) ? ' · plano' : ''),
+          c.avisadoEm ? el('span', { class: 'selo avisado', style: 'margin-left:6px', text: 'avisado ' + fmtDataHora(c.avisadoEm) }) : null]),
+        el('button', { type: 'button', class: 'sec', style: 'flex:0 0 auto', text: 'Remarcar', onclick: function () { abrirRemarcar(c); } })
       ]));
     });
     box.appendChild(det);
   }
   function msgRemarcar(c, iso) {
-    var quando = iso.length === 10 ? DIAS_LONGO[dataDe(iso).getDay()] + ' ' + ddmm(iso) : c.data;
-    var m = modelo('Remarcar', { tutor: primeiroNome(c.apelido || c.tutor), pet: semAspas(c.pet), dia: quando, hora: c.hora || '', motivo: motivoTxt(c) });
+    var quando = iso.length === 10 ? DIAS_LONGO[dataDe(iso).getDay()] + ' ' + ddmm(iso) : c.data, sx = sexoDe(c);
+    var m = modelo('Remarcar', { tutor: primeiroNome(c.apelido || c.tutor), pet: semAspas(c.pet), dia: quando, hora: c.hora || '', motivo: motivoTxt(c), sexo: sx });
     if (m) return m;
-    return 'Olá, ' + primeiroNome(c.apelido || c.tutor) + '! O banho do(a) ' + semAspas(c.pet) + ' estava marcado para ' + quando + (c.hora ? ' às ' + c.hora : '') +
-      ', mas a ' + CFG.loja + ' vai estar fechada nesse horário (' + motivoTxt(c) + '). Podemos remarcar? Me diga o melhor dia e horário para você.';
+    return generoTxt('Olá, ' + nomeProprio(primeiroNome(c.apelido || c.tutor)) + '! O banho do(a) ' + nomeProprio(semAspas(c.pet)) + ' estava marcado para ' + quando + (c.hora ? ' às ' + c.hora : '') +
+      ', mas a ' + CFG.loja + ' vai estar fechada nesse horário (' + motivoTxt(c) + '). Podemos remarcar? Me diga o melhor dia e horário para você.', sx);
+  }
+
+  // ---------- v4: Remarcar (feriado / bloqueio) ----------
+  /** Abre a janela do WhatsApp já no clique (o navegador bloqueia janela aberta depois da resposta do servidor). */
+  function abrirJanela() { try { return window.open('about:blank', '_blank'); } catch (e) { return null; } }
+  function irJanela(w, whats, txt) {
+    if (!w || w.closed) return false;
+    try { w.opener = null; w.location.href = linkWhats(whats, txt); return true; } catch (e) { return false; }
+  }
+  function abrirRemarcar(c) {
+    var iso = isoDeTxt(c.data) || c.data, ag = agPorId(c.id) || {};
+    var info = { tutor: primeiroNome(c.apelido || c.tutor || ag.tutor), pet: semAspas(c.pet || ag.pet), sexo: sexoDe(c) || sexoDe(ag),
+      servico: c.servico || ag.servico || 'banho', plano: c.plano || ag.plano, whats: c.whats || ag.whats };
+    var temZap = !!digitos(info.whats), corpo = el('div');
+    var quando = iso.length === 10 ? DIAS_LONGO[dataDe(iso).getDay()] + ' ' + ddmm(iso) : c.data;
+    function voltar() { return el('button', { type: 'button', class: 'sec', text: '‹ Voltar', onclick: inicio }); }
+    function sucesso(txt, zap) {
+      S.conflitos = (S.conflitos || []).filter(function (x) { return x.id !== c.id; });
+      cacheLimpar('dados:');
+      limpar(corpo);
+      corpo.appendChild(el('div', { class: 'ok' }, [el('div', { class: 'icone', 'aria-hidden': 'true', text: '✓' }), el('p', { class: 'sub', text: txt })]));
+      corpo.appendChild(el('div', { class: 'rm-escolha' }, [zap, el('button', { type: 'button', class: 'sec', text: 'Fechar', onclick: function () { fecharModal(); } })]));
+    }
+    function inicio() {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'sub', text: semAspas(c.pet) + ' (' + semAspas(c.tutor) + ') · ' + quando + (c.hora ? ' às ' + c.hora : '') + ' · ' + motivoTxt(c) }));
+      if (c.avisadoEm) corpo.appendChild(el('p', { class: 'nota' }, [el('span', { class: 'selo avisado', text: 'avisado ' + fmtDataHora(c.avisadoEm) })]));
+      if (!temZap) corpo.appendChild(el('div', { class: 'aviso info', style: 'margin:0 0 10px', text: 'Sem WhatsApp no cadastro: combine por telefone e use os botões abaixo.' }));
+      corpo.appendChild(el('div', { class: 'rm-escolha' }, [
+        el('button', { type: 'button', text: 'Aceitou: escolher novo dia', onclick: aceitou }),
+        el('button', { type: 'button', class: 'perigo', text: 'Não aceitou: cancelar', onclick: recusou }),
+        temZap ? botaoZap('Ainda não respondeu: perguntar', info.whats, msgRemarcar(c, iso), naoRespondeu) : null
+      ]));
+    }
+    function naoRespondeu() {
+      var antes = c.avisadoEm;
+      c.avisadoEm = agoraTxt();
+      setTimeout(function () { fecharModal(true); desenharConflitos(); }, 200);
+      chamar('agenda.remarcarAvisado', { id: c.id }, function (r) { if (r.avisadoEm) c.avisadoEm = r.avisadoEm; desenharConflitos(); }, function (err, tratado) {
+        c.avisadoEm = antes; desenharConflitos();
+        if (!tratado) toast('Não deu para marcar como avisado: ' + msgErro(err), true);
+      });
+    }
+    function aceitou() {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'vazio', text: 'Buscando os dias livres...' }));
+      chamar('agenda.remarcarOpcoes', { id: c.id, dias: 5 }, function (r) {
+        if (!document.body.contains(corpo)) return;
+        var dias = (r.dias || []).slice(), sug = r.sugestao;
+        if (sug && sug.data && !dias.some(function (d) { return d.data === sug.data; })) {
+          dias.unshift({ data: sug.data, horarios: [sug.hora] });
+          dias.sort(function (x, y) { return x.data.localeCompare(y.data); });
+        }
+        var esc = sug && sug.data ? { data: sug.data, hora: sug.hora } : { data: '', hora: '' };
+        function render(erro) {
+          limpar(corpo);
+          corpo.appendChild(el('p', { class: 'sub', text: 'Dias abertos mais próximos com horário para ' + semAspas(c.pet) + (num(r.duracao) ? ' (' + r.duracao + ' min)' : '') + '.' +
+            (r.plano ? ' Banho de plano: sugerido o próximo dia no mesmo horário (pode passar do fim do plano).' : '') }));
+          if (!dias.length) corpo.appendChild(el('p', { class: 'vazio', text: 'Nenhum dia livre nos próximos 60 dias.' }));
+          dias.forEach(function (d) {
+            var hs = el('div', { class: 'rm-horas', role: 'group', 'aria-label': 'Horários de ' + dataCurta(d.data) });
+            (d.horarios || []).forEach(function (h) {
+              var sel = esc.data === d.data && esc.hora === h;
+              hs.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: h, onclick: function () { esc = { data: d.data, hora: h }; render(); } }));
+            });
+            corpo.appendChild(el('div', { class: 'rm-dia' }, [el('b', { text: tituloDiaTxt(d.data) + (sug && sug.data === d.data ? ' · sugerido' : '') }), hs]));
+          });
+          var av = el('div', { class: 'aviso', hidden: !erro, text: erro || '' });
+          var bt = el('button', { type: 'button', class: temZap ? 'zap' : null, disabled: !esc.hora ? true : null },
+            [esc.hora ? (temZap ? 'Confirmar ' + dataCurta(esc.data) + ' ' + esc.hora + ' e enviar no WhatsApp' : 'Confirmar ' + dataCurta(esc.data) + ' ' + esc.hora) : 'Escolha um horário']);
+          bt.addEventListener('click', function () {
+            if (!esc.hora) return;
+            var w = temZap ? abrirJanela() : null, e2 = esc;
+            bt.disabled = true; bt.textContent = 'Remarcando...';
+            chamar('agenda.remarcar', { id: c.id, data: e2.data, hora: e2.hora }, function (r2) {
+              var txt = mensagem('Remarcar aceito', { tutor: info.tutor, pet: info.pet, sexo: info.sexo, servico: txtServ({ servico: info.servico }),
+                dia: DIAS_LONGO[dataDe(e2.data).getDay()] + ' ' + ddmm(e2.data), hora: e2.hora });
+              var foi = temZap && irJanela(w, info.whats, txt);
+              var a = agPorId(c.id); if (a && r2.agendamento) substituir(a, r2.agendamento);
+              sucesso(semAspas(c.pet) + ' remarcado para ' + tituloDiaTxt(e2.data) + ' às ' + e2.hora + '.' + (temZap && !foi ? ' Toque abaixo para avisar o tutor.' : ''),
+                temZap ? botaoZap(foi ? 'Abrir o WhatsApp de novo' : 'Enviar no WhatsApp', info.whats, txt) : null);
+            }, function (err, tratado) {
+              if (w) try { w.close(); } catch (e) {}
+              if (tratado) return;
+              if (/não está mais livre/i.test(msgErro(err))) { toast(msgErro(err), true); return aceitou(); }
+              render(msgErro(err));
+            });
+          });
+          corpo.appendChild(av);
+          corpo.appendChild(el('div', { class: 'btns' }, [voltar(), bt]));
+        }
+        render();
+      }, function (err, tratado) {
+        if (tratado) return;
+        limpar(corpo);
+        corpo.appendChild(el('div', { class: 'aviso', text: msgErro(err) }));
+        corpo.appendChild(el('div', { class: 'btns' }, [voltar()]));
+      });
+    }
+    function recusou() {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'sub', text: 'Cancelar o agendamento de ' + semAspas(c.pet) + ' (' + quando + (c.hora ? ' às ' + c.hora : '') + ')' +
+        (temZap ? ' e mandar no WhatsApp o link para agendar quando quiser?' : '?') }));
+      var av = el('div', { class: 'aviso', hidden: true });
+      var bt = el('button', { type: 'button', class: temZap ? 'zap' : 'perigo cheio' }, [temZap ? 'Cancelar e enviar no WhatsApp' : 'Sim, cancelar']);
+      bt.addEventListener('click', function () {
+        var w = temZap ? abrirJanela() : null;
+        bt.disabled = true; bt.textContent = 'Cancelando...';
+        chamar('agenda.cancelar', { id: c.id }, function () {
+          var txt = mensagem('Remarcar recusado', { tutor: info.tutor, pet: info.pet, sexo: info.sexo, dia: quando, hora: c.hora || '', link: linkPaginaCliente() });
+          var foi = temZap && irJanela(w, info.whats, txt);
+          var a = agPorId(c.id); if (a) a.etapa = 'Cancelado';
+          sucesso('Agendamento de ' + semAspas(c.pet) + ' cancelado.' + (temZap && !foi ? ' Toque abaixo para avisar o tutor.' : ''),
+            temZap ? botaoZap(foi ? 'Abrir o WhatsApp de novo' : 'Enviar no WhatsApp', info.whats, txt) : null);
+        }, function (err, tratado) {
+          if (w) try { w.close(); } catch (e) {}
+          if (tratado) return;
+          bt.disabled = false; bt.textContent = temZap ? 'Cancelar e enviar no WhatsApp' : 'Sim, cancelar';
+          av.textContent = msgErro(err); av.hidden = false;
+        });
+      });
+      corpo.appendChild(av);
+      corpo.appendChild(el('div', { class: 'btns' }, [voltar(), bt]));
+    }
+    inicio();
+    abrirModal('O cliente aceitou remarcar?', corpo, { aoFechar: function () { desenharConflitos(); carregar(true); } });
   }
   function primeiroNome(t) { return semAspas(String(semAspas(t) || '').split(' ')[0]); }
 
@@ -1728,14 +2061,14 @@
 
   function blocoSemana(it, lo, ppm) {
     var a = it.a, w = 100 / it.n, h = Math.max(20, (it.fim - it.ini) * ppm - 2), et = etapaDe(a);
-    var sel = selos(a, { pago: true, classe: 'b-selos' });
+    var sel = selos(a, { pago: true, classe: 'b-selos', semBotao: true });
     var conf = et === 'Aguardando' && (diaTodo(a.data) || horaBloqueada(a.data, minDe(a.hora)));
     return el('button', { type: 'button', class: 'bloco et-' + classeEtapa(et) + (conf ? ' em-conflito' : ''), 'data-id': a.id,
       style: 'top:' + ((it.ini - lo) * ppm + 1) + 'px;height:' + h + 'px;left:calc(' + (it.pista * w) + '% + 2px);width:calc(' + w + '% - 4px)',
       title: semAspas(a.pet) + ' (' + semAspas(a.tutor) + ') · ' + semAspas(a.servico) + ' · ' + a.hora + (a.fim ? '–' + a.fim : '') + ' · ' + et,
       onclick: function (e) { e.stopPropagation(); abrirDetalhes(a); } }, [
       el('span', { class: 'b-hora', text: a.hora + (a.fim ? '–' + a.fim : '') }),
-      el('b', { text: semAspas(a.pet) }),
+      el('b', { text: ((a.premios || []).length && !a.pagoEm ? '🎁 ' : '') + semAspas(a.pet) }),
       h > 44 ? el('span', { class: 'b-info', text: semAspas(a.tutor) }) : null,
       h > 60 ? el('span', { class: 'b-info', text: semAspas(a.servico) + (listaExtras(a).length ? ' + ' + listaExtras(a).join(', ').toLowerCase() : '') }) : null,
       h > 76 ? sel : null
@@ -1814,6 +2147,9 @@
     if (i > 0) acoes.appendChild(el('button', { type: 'button', class: 'link', text: '‹ Voltar', 'aria-label': 'Voltar ' + semAspas(a.pet) + ' para ' + ETAPAS[i - 1],
       onclick: function () { mudarEtapa(a, ETAPAS[i - 1]); } }));
     acoes.appendChild(el('button', { type: 'button', class: 'link', text: 'Detalhes', onclick: function () { abrirDetalhes(a); } }));
+    // v4: link de indicação no card finalizado
+    var mais = et === 'Finalizado' && digitos(a.whats) ? el('div', { class: 'k-mais' }, [botaoConvite({ whats: a.whats, tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sexoDe(a),
+      link: a.linkIndicacao, idPet: a.idPet, idCliente: a.idCliente, aoLink: function (r) { a.linkIndicacao = r.link; } })]) : null;
     var card = el('article', { class: 'kcard et-' + classeEtapa(et), 'data-id': a.id, draggable: arrasta ? 'true' : null }, [
       el('div', { class: 'k-linha' }, [el('span', { class: 'k-hora', text: a.hora + (a.fim ? '–' + a.fim : '') }),
         a.pagoEm ? el('span', { class: 'selo pago', text: 'Pago' }) : null]),
@@ -1826,7 +2162,8 @@
       obsLojaDe(a) ? el('div', { class: 'k-loja' }, [el('b', { text: 'Loja: ' }), obsLojaDe(a)]) : null,
       et === 'Finalizado' && ind.length ? el('div', { class: 'k-indic', text: 'Notamos: ' + ind.join(', ') }) : null,
       miniFotos(a),
-      acoes
+      acoes,
+      mais
     ]);
     if (arrasta) {
       card.addEventListener('dragstart', function (e) {
@@ -1863,7 +2200,10 @@
       S.pendentes--;
       if (r.agendamento && r.agendamento.id === a.id) substituir(a, r.agendamento);
       desenhar();
-      if (nova === 'Finalizado') toast(semAspas(a.pet) + ' finalizado. Avise o tutor pelo botão verde.');
+      if (nova === 'Finalizado') {
+        if (r.premioLiberado) avisoPremioLiberado(r.premioLiberado);
+        else toast(semAspas(a.pet) + ' finalizado. Avise o tutor pelo botão verde.');
+      }
     }, function (err, tratado) {
       S.pendentes--;
       substituir(a, copia);
@@ -1873,7 +2213,7 @@
   }
 
   function perguntarIndicacoes(a, ok) {
-    var pre = listaIndic(a).length ? listaIndic(a) : temPulgas(a) ? ['Pulgas', 'Carrapatos'] : [];
+    var pre = listaIndic(a).length ? listaIndic(a) : temPulgas(a) ? ['Pulgas/carrapatos'] : [];
     var preK = pre.map(chave), caixas = [];
     var grade = el('div', { class: 'indic-grade' });
     indicacoesCfg().forEach(function (x) {
@@ -1883,7 +2223,7 @@
       grade.appendChild(el('label', { class: 'incluir' }, [cx, el('span', {}, [x.achado, el('small', { text: 'Oferta: ' + x.oferta })])]));
     });
     var corpo = el('div', {}, [
-      el('p', { class: 'sub', text: 'Marque o que você notou no banho do(a) ' + semAspas(a.pet) + '. Vira sugestão de venda no caixa e uma linha cuidadosa na mensagem para o tutor.' }),
+      el('p', { class: 'sub', text: generoTxt('Marque o que você notou no banho do(a) ', sexoDe(a)) + semAspas(a.pet) + '. Vira sugestão de venda no caixa e uma linha cuidadosa na mensagem para o tutor.' }),
       temPulgas(a) ? el('div', { class: 'aviso info', text: 'O tutor avisou que tem pulgas ou carrapatos: já vieram marcados.' }) : null,
       grade,
       el('div', { class: 'btns' }, [
@@ -1990,12 +2330,20 @@
   function cardCaixa(a) {
     var pago = !!a.pagoEm, et = etapaDe(a), ex = listaExtras(a), ind = listaIndic(a), ofertas = ofertasDe(ind), des = num(a.desembolo);
     function linha(rot, val, cls) { return el('div', { class: 'cx-l' + (cls ? ' ' + cls : '') }, [el('span', { text: rot }), el('span', { text: val })]); }
+    var vend = vendidasDe(a);
+    var usados = (a.premiosUsados || []).map(function (p) {
+      return el('div', { class: 'cx-l premio' }, [el('span', {}, ['🎁 ' + semAspas(p.premio) + ' (prêmio) ',
+        pago ? null : el('button', { type: 'button', class: 'link mini-link', text: 'desfazer', 'aria-label': 'Desfazer o prêmio ' + semAspas(p.premio), onclick: function () { usarPremio(a, p.id, false); } })]),
+        el('span', { text: reais(0) })]);
+    });
     var linhas = el('div', { class: 'cx-linhas' }, [
       linha(semAspas(a.servico), a.plano && !num(a.preco) ? 'incluído no plano' : reais(a.preco)),
       ex.length ? linha('+ ' + ex.join(', '), reais(a.valorExtras)) : null,
-      des > 0 ? linha('+ Desembolo', reais(des)) : null,
-      linha('Total', reais(totalDe(a)), 'tot')
-    ]);
+      des > 0 ? linha('+ Desembolo', reais(des)) : null
+    ].concat(usados).concat([
+      vend > 0 ? linha('Produtos indicados', reais(vend)) : null,
+      linha('Total', reais(cobrarDe(a)), 'tot')
+    ]));
     var sel = el('select', { id: 'forma-' + a.id, disabled: pago ? true : null });
     sel.appendChild(el('option', { value: '', text: 'Escolha a forma' }));
     var fs = formas().slice();
@@ -2040,7 +2388,7 @@
       S.pendentes--;
       if (r.agendamento && r.agendamento.id === a.id) substituir(a, r.agendamento);
       desenhar();
-      if (dados.pago === true) toast('Pago: ' + semAspas(a.pet) + ' · ' + reais(totalDe(a)) + (a.pagamento ? ' · ' + a.pagamento : ''));
+      if (dados.pago === true) toast('Pago: ' + semAspas(a.pet) + ' · ' + reais(cobrarDe(a)) + (a.pagamento ? ' · ' + a.pagamento : ''));
     }, function (err, tratado) {
       S.pendentes--;
       substituir(a, copia);
@@ -2061,7 +2409,7 @@
       var v = caixas.filter(function (c) { return c.checked; }).reduce(function (t, c) { return t + num(c.getAttribute('data-preco')); }, 0);
       limpar(tot); tot.appendChild(el('span', { text: 'Extras' })); tot.appendChild(el('span', { text: reais(v) }));
     }
-    corpo.appendChild(el('p', { class: 'sub', text: 'Marque os extras feitos no(a) ' + semAspas(a.pet) + '. Substitui a lista atual de extras.' }));
+    corpo.appendChild(el('p', { class: 'sub', text: generoTxt('Marque os extras feitos no(a) ', sexoDe(a)) + semAspas(a.pet) + '. Substitui a lista atual de extras.' }));
     lista.forEach(function (s) {
       var cx = el('input', { type: 'checkbox', value: s.codigo, 'data-preco': s.preco });
       cx.checked = atuais.indexOf(chave(s.servico)) >= 0;
@@ -2095,7 +2443,7 @@
     if (!ags.length) return;
     var por = {}, ordem = formas().slice(), total = 0, recebido = 0;
     ags.forEach(function (a) {
-      var f = a.pagamento || 'Sem forma escolhida', v = totalDe(a);
+      var f = a.pagamento || 'Sem forma escolhida', v = cobrarDe(a);
       if (!por[f]) { por[f] = { total: 0, recebido: 0, n: 0 }; if (ordem.indexOf(f) < 0) ordem.push(f); }
       por[f].total += v; por[f].n++; total += v;
       if (a.pagoEm) { por[f].recebido += v; recebido += v; }
@@ -2113,7 +2461,7 @@
       el('div', {}, [el('small', { text: 'Total do dia' }), el('b', { text: reais(total) })]),
       el('div', { class: 'rec' }, [el('small', { text: 'Recebido' }), el('b', { text: reais(recebido) })]),
       el('div', {}, [el('small', { text: 'A receber' }), el('b', { text: reais(total - recebido) })]),
-      nVend ? el('div', { class: 'rec' }, [el('small', { text: 'Indicações vendidas (' + nVend + ')' }), el('b', { text: reais(vend) })]) : null
+      nVend ? el('div', {}, [el('small', { text: 'Produtos indicados (' + nVend + ', já no total)' }), el('b', { text: reais(vend) })]) : null
     ]));
     box.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Forma de pagamento' }), el('th', { text: 'Total' }), el('th', { text: 'Recebido' })])]), tb]));
   }
@@ -2172,7 +2520,7 @@
 
   function escolherPet(p) {
     var n = S.novo;
-    n.pet = p; n.serv = null; n.hora = ''; n.fatores = null; n.tempo = null; n.modo = 'avulso'; n.extras = []; n.pulgas = null; n.pagamento = '';
+    n.pet = p; n.serv = null; n.hora = ''; n.fatores = null; n.tempo = null; n.modo = 'avulso'; n.extras = []; n.pulgas = null; n.pagamento = ''; n.espAberto = false;
     $('passoPet').hidden = true;
     var box = $('petEscolhido'); limpar(box); box.hidden = false;
     box.appendChild(el('span', {}, [el('b', { text: semAspas(p.nome) }), el('small', { text: semAspas(p.tutor) + ' · ' + (p.porte || 'sem porte') + (p.raca ? ' · ' + p.raca : '') })]));
@@ -2363,6 +2711,7 @@
     var n = S.novo, s = n.serv, meu = ++seqTempo;
     n.tempo = null;
     $('passoHora').hidden = false;
+    desenharEsperaNovo();
     $('duracaoTxt').textContent = '';
     limpar($('avisosTempo'));
     $('calculoTxt').textContent = 'Calculando o tempo...';
@@ -2382,7 +2731,7 @@
         else { nota.textContent = 'O horário ' + n.horaPref + ' não está livre para este serviço (duração ' + r.duracao + ' min). Escolha outro.'; nota.hidden = false; }
       }
       textoSalvar(); totalNovo();
-      if (!r.horarios.length) { box.appendChild(el('p', { class: 'nota', text: 'Nenhum horário livre neste dia para este serviço.' })); return; }
+      if (!r.horarios.length) { box.appendChild(el('p', { class: 'nota', text: 'Nenhum horário livre neste dia para este serviço. Use "Colocar na lista de espera" abaixo.' })); return; }
       var fins = r.fins || {};
       r.horarios.forEach(function (h) {
         box.appendChild(el('button', { type: 'button', class: h === n.hora ? 'sel' : null, 'data-hora': h, onclick: function () { escolherHora(h); } },
@@ -2443,6 +2792,7 @@
     var n = S.novo, s = n.serv, meu = ++seqTempo;
     n.tempo = null; n.plano = null;
     $('passoHora').hidden = false;
+    desenharEsperaNovo();
     $('tituloHora').textContent = '1º banho: horário';
     $('duracaoTxt').textContent = '';
     $('notaHoraPref').hidden = true;
@@ -2487,6 +2837,53 @@
   }
 
   function dataCurta(iso) { return DIAS_CURTO[dataDe(iso).getDay()] + ' ' + ddmm(iso); }
+
+  /** v4: "Colocar na lista de espera" (equipe inclui quem ligou / chamou no WhatsApp). Usa pet, serviço e dia do formulário. */
+  function desenharEsperaNovo() {
+    var n = S.novo, box = $('esperaNovo'); limpar(box);
+    box.hidden = !n || !n.pet || !n.serv || !!n.serv.plano;
+    if (box.hidden) return;
+    if (!n.espAberto) {
+      box.appendChild(el('button', { type: 'button', class: 'sec', style: 'width:100%', text: 'Colocar na lista de espera', onclick: function () { n.espAberto = true; desenharEsperaNovo(); } }));
+      return;
+    }
+    n.espPeriodo = n.espPeriodo || 'Qualquer';
+    var seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Período' });
+    ['Manhã', 'Tarde', 'Qualquer'].forEach(function (p) {
+      var sel = n.espPeriodo === p;
+      seg.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: p === 'Qualquer' ? 'Qualquer hora' : p,
+        onclick: function () { n.espPeriodo = p; desenharEsperaNovo(); } }));
+    });
+    var obs = el('input', { type: 'text', id: 'espObs', maxlength: 200, autocomplete: 'off', placeholder: 'Ex.: ligou às 10h; prefere depois das 9h' });
+    obs.value = n.espObs || '';
+    obs.addEventListener('input', function () { n.espObs = obs.value; });
+    var av = el('div', { class: 'aviso', role: 'alert', hidden: true });
+    var bt = el('button', { type: 'button', text: 'Colocar na lista de espera' });
+    bt.addEventListener('click', function () {
+      bt.disabled = true; bt.textContent = 'Salvando...'; av.hidden = true;
+      var pet = n.pet, dia = n.data;
+      chamar('agenda.esperaAdd', { idPet: pet.id, codigo: n.serv.codigo, data: dia, periodo: n.espPeriodo, obs: obs.value.trim().slice(0, 200) }, function (r) {
+        if (!r.atualizado) S.espCont[dia] = esperaNoDia(dia) + 1;
+        cacheLimpar('dados:' + dia);
+        carregarClientes('espera', true);
+        toast(semAspas(pet.nome) + (r.atualizado ? ': pedido da lista de espera atualizado (' : ' entrou na lista de espera (') + dataCurta(dia) + ', ' + (PERIODO_TXT[n.espPeriodo] || n.espPeriodo) + ').');
+        mostrar('telaPainel'); desenhar();
+      }, function (err, tratado) {
+        bt.disabled = false; bt.textContent = 'Colocar na lista de espera';
+        if (tratado) return;
+        av.textContent = msgErro(err); av.hidden = false;
+      });
+    });
+    box.appendChild(el('div', { class: 'bl-form' }, [
+      el('h3', { text: 'Lista de espera · ' + tituloDiaTxt(n.data) }),
+      el('p', { class: 'nota', text: semAspas(n.pet.nome) + ' · ' + semAspas(n.serv.servico) + '. Para quem ligou ou chamou no WhatsApp: quando abrir vaga, aparece em Clientes > Espera.' }),
+      el('p', { class: 'fator-tit', text: 'Período' }), seg,
+      el('label', { for: 'espObs' }, ['Observação ', el('small', { text: '(opcional)' })]), obs,
+      av,
+      el('div', { class: 'btns', style: 'margin-top:10px' }, [el('button', { type: 'button', class: 'sec', text: 'Fechar', onclick: function () { n.espAberto = false; desenharEsperaNovo(); } }), bt])
+    ]));
+    setTimeout(function () { obs.focus(); }, 30);
+  }
 
   function desenharDatasPlano(pl) {
     var n = S.novo, ul = $('listaDatas'); limpar(ul);
@@ -2655,7 +3052,85 @@
     }
     return (iso || '0000-00-00') + ' ' + (h ? pad(+h[1]) + ':' + h[2] : '00:00');
   }
-  function linkPaginaCliente() { return CFG.linkCliente || $('linkCadastro').href; }
+  function linkPaginaCliente() { return cfgS().linkPagina || CFG.linkCliente || $('linkCadastro').href; }
+
+  // ---------- v4: prêmios de indicação e convite ----------
+  /** Botão "Enviar link de indicação". x = {whats, tutor, pet, sexo, link, idPet, idCliente, aoLink}. Sem link: pede ao servidor (agenda.linkIndicacao). */
+  function botaoConvite(x, texto) {
+    function msg(link) { return mensagem('Convite para indicar', { tutor: x.tutor, pet: x.pet, sexo: x.sexo, link: link }); }
+    if (x.link) return botaoZap(texto || 'Enviar link de indicação', x.whats, msg(x.link));
+    return el('button', { type: 'button', class: 'zap', onclick: function () {
+      var w = abrirJanela();
+      chamar('agenda.linkIndicacao', x.idCliente ? { idCliente: x.idCliente } : { idPet: x.idPet }, function (r) {
+        x.link = r.link; if (x.aoLink) x.aoLink(r);
+        if (!irJanela(w, x.whats, msg(r.link))) window.open(linkWhats(x.whats, msg(r.link)), '_blank', 'noopener');
+      }, function (err, tratado) {
+        if (w) try { w.close(); } catch (e) {}
+        if (!tratado) toast('Não deu para gerar o link de indicação: ' + msgErro(err), true);
+      });
+    } }, [texto || 'Enviar link de indicação']);
+  }
+  function msgPremioLiberado(p) {
+    var pet = p.pet || {};
+    return mensagem('Prêmio liberado', { tutor: primeiroNome(p.apelido || p.cliente), pet: semAspas(pet.nome || ''), sexo: pet.sexo, indicado: primeiroNome(p.outroNome),
+      validade: p.validoAte ? ddmm(isoDeTxt(p.validoAte) || p.validoAte) : '', link: p.link || '' });
+  }
+  function marcarPremioAvisado(p) {
+    var antes = p.avisadoEm;
+    p.avisadoEm = agoraTxt();
+    contarClientes();
+    chamar('agenda.premioAvisado', { premio: p.id }, function (r) { if (r.avisadoEm) p.avisadoEm = r.avisadoEm; }, function (err, tratado) {
+      p.avisadoEm = antes; contarClientes();
+      if (!tratado) toast('Não deu para marcar o prêmio como avisado: ' + msgErro(err), true);
+      if (!modalAberto) desenhar();
+    });
+  }
+  /** Ao finalizar o 1º banho de um indicado: avisa quem indicou. */
+  function avisoPremioLiberado(p) {
+    if (S.premios && S.premios.itens) S.premios.itens.unshift(p);
+    contarClientes();
+    toast('🎁 Prêmio liberado: ' + semAspas(p.cliente) + ' ganhou ' + String(p.premio || 'hidratação grátis').toLowerCase() + ' pela indicação de ' + semAspas(p.outroNome) + '.', false,
+      digitos(p.whats) ? botaoZap('Avisar ' + nomeProprio(primeiroNome(p.apelido || p.cliente)) + ' do prêmio', p.whats, msgPremioLiberado(p), function () { marcarPremioAvisado(p); }) : null);
+  }
+  /** Prêmios do cliente no atendimento: usar (valor 0) ou desfazer. */
+  function abrirPremiosAg(a0) {
+    var a = agPorId(a0.id) || a0, corpo = el('div');
+    function render() {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'sub', text: 'Prêmios de indicação de ' + semAspas(a.tutor) + '. Ao usar, o item entra neste atendimento com valor R$ 0,00 e fica registrado como usado.' }));
+      (a.premios || []).forEach(function (p) {
+        var bt = el('button', { type: 'button', text: 'Usar neste atendimento' });
+        bt.addEventListener('click', function () {
+          bt.disabled = true; bt.textContent = 'Aplicando...';
+          usarPremio(a, p.id, true, function (ok) { if (ok) render(); else { bt.disabled = false; bt.textContent = 'Usar neste atendimento'; } });
+        });
+        corpo.appendChild(el('div', { class: 'pr-item' }, [el('span', {}, ['🎁 ', el('b', { text: semAspas(p.premio) }), el('small', { text: 'vale até ' + fmtData(p.validoAte) + ' · ' + p.id })]), bt]));
+      });
+      (a.premiosUsados || []).forEach(function (p) {
+        var bt = el('button', { type: 'button', class: 'link', text: 'Desfazer' });
+        bt.addEventListener('click', function () { bt.disabled = true; usarPremio(a, p.id, false, function (ok) { if (ok) render(); else bt.disabled = false; }); });
+        corpo.appendChild(el('div', { class: 'pr-item' }, [el('span', {}, ['✓ ', el('b', { text: semAspas(p.premio) }), el('small', { text: 'usado neste atendimento (R$ 0,00) · ' + p.id })]), a.pagoEm ? null : bt]));
+      });
+      if (!(a.premios || []).length && !(a.premiosUsados || []).length) corpo.appendChild(el('p', { class: 'vazio', text: 'Nenhum prêmio para usar.' }));
+      corpo.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Fechar', onclick: function () { fecharModal(); } })]));
+    }
+    render();
+    abrirModal('🎁 Prêmios · ' + semAspas(a.pet), corpo, { aoFechar: desenhar });
+  }
+  function usarPremio(a, idPremio, usar, cb) {
+    chamar(usar ? 'agenda.premioUsar' : 'agenda.premioDesfazer', { id: a.id, premio: idPremio }, function (r) {
+      if (r.agendamento && r.agendamento.id === a.id) { var fs = a.fotos; substituir(a, r.agendamento); if (!a.fotos && fs) a.fotos = fs; }
+      setTimeout(carregarPremios, 400);
+      agendarGuardar();
+      toast(usar ? 'Prêmio aplicado no atendimento (R$ 0,00).' : 'Prêmio desfeito: fica para usar depois.');
+      if (cb) cb(true);
+      if (!modalAberto) desenhar();
+    }, function (err, tratado) {
+      if (!tratado) toast('Não deu: ' + msgErro(err), true);
+      if (cb) cb(false);
+    });
+  }
+
 
   // ---------- ficha do pet ----------
   /** Nome do pet que abre a ficha. Sem idPet, só o texto. */
@@ -2691,8 +3166,90 @@
     if (meses < 0) return '';
     return meses < 12 ? meses + (meses === 1 ? ' mês' : ' meses') : Math.floor(meses / 12) + (meses < 24 ? ' ano' : ' anos');
   }
+  function origensCfg() { var o = cfgS().origens; return o && o.length ? o : ORIGENS_PADRAO; }
+  /** v4: sugestões de cliente para "Quem indicou?" (lista de agenda.clientes). */
+  function preencherListaClientes(dl, idProprio) {
+    var r = S.cli.todos;
+    if (!r) { carregarClientes('todos', true); return; }
+    if (dl.childNodes.length) return;
+    (r.clientes || []).forEach(function (c) {
+      if (c.idCliente === idProprio) return;
+      var pets = (c.pets || []).map(function (p) { return semAspas(p.nome); }).join(', ');
+      dl.appendChild(el('option', { value: semAspas(c.tutor) + (pets ? ' · ' + pets : '') + ' (' + c.idCliente + ')' }));
+    });
+  }
+  /** v4: bloco "Como conheceu" da ficha (editável) + código de indicação e prêmios do cliente. */
+  function blocoOrigem(r) {
+    var box = el('div', { class: 'origem-box' }), msg = { t: '', ok: false };
+    function render() {
+      var cli = r.cliente || {};
+      limpar(box);
+      box.appendChild(el('h3', { style: 'margin-top:10px', text: 'Como conheceu a loja' }));
+      var sel = el('select', { id: 'fOrigem' });
+      sel.appendChild(el('option', { value: '', text: 'Não informado' }));
+      origensCfg().forEach(function (o) { sel.appendChild(el('option', { value: o, text: o })); });
+      if (cli.origem && origensCfg().indexOf(cli.origem) < 0) sel.appendChild(el('option', { value: cli.origem, text: cli.origem }));
+      sel.value = cli.origem || '';
+      var dl = el('datalist', { id: 'fListaCli' });
+      var det = el('input', { type: 'text', id: 'fOrigemDet', maxlength: 120, autocomplete: 'off' });
+      det.value = cli.indicadoPor ? semAspas(cli.indicadoPorNome || cli.origemDetalhe || '') + ' (' + cli.indicadoPor + ')' : semAspas(cli.origemDetalhe || '');
+      var rot = el('label', { for: 'fOrigemDet' });
+      var detBox = el('div', {}, [rot, det, dl]);
+      function ajustar() {
+        var o = sel.value;
+        detBox.hidden = o !== 'Indicação' && o !== 'Outro';
+        rot.textContent = o === 'Indicação' ? 'Quem indicou? (digite e escolha o cliente)' : 'Qual?';
+        det.placeholder = o === 'Indicação' ? 'Nome do tutor que indicou' : 'Ex.: rádio, panfleto';
+        if (o === 'Indicação') { det.setAttribute('list', 'fListaCli'); preencherListaClientes(dl, cli.id); } else det.removeAttribute('list');
+      }
+      sel.addEventListener('change', ajustar);
+      det.addEventListener('focus', function () { if (sel.value === 'Indicação') preencherListaClientes(dl, cli.id); });
+      var st = el('span', { class: 'obs-status' + (msg.ok ? ' ok' : ''), 'aria-live': 'polite', text: msg.t });
+      var bt = el('button', { type: 'button', class: 'sec', text: 'Salvar origem' });
+      bt.addEventListener('click', function () {
+        var o = sel.value, txt = det.value.trim(), m = /\(([^()]+)\)\s*$/.exec(txt), d = { idCliente: cli.id, origem: o };
+        if (o === 'Indicação') {
+          var achou = m && ((S.cli.todos && S.cli.todos.clientes) || []).filter(function (c) { return c.idCliente === m[1].trim(); })[0];
+          if (m && (achou || /^C\d+$/i.test(m[1].trim()))) { d.indicadoPor = m[1].trim(); d.detalhe = achou ? semAspas(achou.tutor) : txt.replace(/\s*\([^()]*\)\s*$/, '').split(' · ')[0]; }
+          else d.detalhe = txt;
+          if (d.indicadoPor && d.indicadoPor === cli.id) { st.className = 'obs-status'; st.textContent = 'O cliente não pode indicar a si mesmo.'; return; }
+        } else if (o === 'Outro') d.detalhe = txt;
+        if (d.detalhe) d.detalhe = d.detalhe.slice(0, 80);
+        bt.disabled = true; st.className = 'obs-status'; st.textContent = 'Salvando...';
+        chamar('agenda.clienteOrigem', d, function (res) {
+          if (res.cliente) r.cliente = res.cliente;
+          msg = { t: 'Salvo ✓', ok: true };
+          if (S.cli.todos) carregarClientes('todos', true);
+          render();
+        }, function (err, tratado) {
+          bt.disabled = false;
+          if (tratado) return;
+          st.className = 'obs-status'; st.textContent = 'Não salvou: ' + msgErro(err);
+        });
+      });
+      box.appendChild(el('div', { class: 'linha2' }, [el('div', {}, [el('label', { for: 'fOrigem', text: 'Origem' }), sel]), detBox]));
+      box.appendChild(el('div', { class: 'btns', style: 'margin-top:8px;align-items:center' }, [bt, st]));
+      var info = [];
+      if (cli.indicadoPor) info.push(el('div', {}, ['Indicado por ', el('b', { text: semAspas(cli.indicadoPorNome || cli.indicadoPor) })]));
+      if (cli.codigoIndicacao) info.push(el('div', {}, ['Código de indicação: ', el('b', { text: cli.codigoIndicacao }), cli.linkIndicacao ? ' · ' + cli.linkIndicacao : '']));
+      if (cli.cadastradoEm) info.push(el('div', { text: 'Cliente desde ' + fmtData(cli.cadastradoEm) }));
+      if (info.length) box.appendChild(el('div', { class: 'indicacao-info' }, info));
+      var prs = cli.premios || [];
+      if (prs.length) {
+        box.appendChild(el('p', { class: 'fator-tit', style: 'margin-top:10px', text: 'Prêmios de indicação' }));
+        prs.forEach(function (x) {
+          box.appendChild(el('div', { class: 'pr-item', style: 'background:#fff' }, [el('span', {}, ['🎁 ', el('b', { text: semAspas(x.premio) }),
+            el('small', { text: (x.tipo === 'Indicou' ? 'indicou ' : 'indicado por ') + semAspas(x.outroNome || '') + ' · ' + (x.situacao || '') +
+              (x.situacao === 'Usado' && x.usadoEm ? ' em ' + fmtDataHora(x.usadoEm) : x.validoAte ? ' · vale até ' + fmtData(x.validoAte) : '') })])]));
+        });
+      }
+      ajustar();
+    }
+    render();
+    return box;
+  }
   function desenharFicha(box, r) {
-    var p = r.pet || {}, ats = (r.atendimentos || []).slice();
+    var p = r.pet || {}, ats = (r.atendimentos || []).slice(), cli = r.cliente || {};
     ats.sort(function (x, y) { return (isoDeTxt(y.data) + (y.hora || '')).localeCompare(isoDeTxt(x.data) + (x.hora || '')); });
     var finalizados = ats.filter(function (x) { return etapaDe(x) === 'Finalizado'; }).length;
     (r.alertas || []).forEach(function (t) { box.appendChild(el('div', { class: 'alerta-f', role: 'note', text: t })); });
@@ -2703,8 +3260,27 @@
         el('div', { class: 'ficha-sub' }, ['Tutor: ', el('b', { text: semAspas(p.tutor) + (p.apelido ? ' (' + semAspas(p.apelido) + ')' : '') }),
           p.whats ? ' · ' + fone(p.whats) : '', p.cliente ? ' · ' + semAspas(p.cliente) : ''])
       ]),
-      digitos(p.whats) ? botaoZap('WhatsApp', p.whats, 'Olá, ' + primeiroNome(p.apelido || p.tutor) + '! ') : null
+      digitos(p.whats) ? el('div', { class: 'f-bts' }, [
+        el('button', { type: 'button', class: 'zap', 'aria-expanded': 'false', onclick: function () { opZap.hidden = !opZap.hidden; this.setAttribute('aria-expanded', opZap.hidden ? 'false' : 'true'); } }, ['WhatsApp ▾']),
+        botaoConvite({ whats: p.whats, tutor: primeiroNome(p.apelido || p.tutor), pet: semAspas(p.nome), sexo: p.sexo, link: cli.linkIndicacao, idCliente: cli.id, idPet: p.id,
+          aoLink: function (x) { cli.linkIndicacao = x.link; cli.codigoIndicacao = x.codigo; } })
+      ]) : null
     ]));
+    // v4: três mensagens prontas no WhatsApp da ficha
+    var opZap = null;
+    if (digitos(p.whats)) {
+      var dd = r.diasDesde != null && r.diasDesde !== '' ? num(r.diasDesde) : (isoDeTxt(r.ultimoBanho) ? Math.round((dataDe(S.hoje) - dataDe(isoDeTxt(r.ultimoBanho))) / 864e5) : 0);
+      var pr = r.proximo, prIso = pr ? isoDeTxt(pr.data) || pr.data : '';
+      var agPr = pr ? { id: pr.id, data: prIso, hora: pr.hora, servico: pr.servico, total: pr.total, pagamento: pr.pagamento, plano: pr.plano, banhoPlano: pr.banhoPlano,
+        pet: p.nome, tutor: p.apelido || p.tutor, idPet: p.id, sexo: p.sexo } : null;
+      opZap = el('div', { class: 'zap-opcoes', hidden: true }, [
+        el('small', { text: 'Escolha a mensagem (dá para mudar antes de enviar):' }),
+        !dd ? null : botaoZap('Agendar retorno (' + dd + ' dias)', p.whats, msgRetorno({ apelido: p.apelido, tutor: p.tutor, pet: p.nome, diasDesde: dd, idPet: p.id, sexo: p.sexo })),
+        agPr ? botaoZap('Lembrar o próximo (' + (prIso.length === 10 ? dataCurta(prIso) : prIso) + ' ' + (pr.hora || '') + ')', p.whats, msgLembrete(agPr)) : null,
+        botaoZap('Mensagem livre', p.whats, mensagem('Ficha livre', { tutor: primeiroNome(p.apelido || p.tutor), pet: semAspas(p.nome), sexo: p.sexo }))
+      ]);
+      box.appendChild(opZap);
+    }
     function n(rot, val, sub) { return el('div', {}, [el('small', { text: rot }), el('b', { text: val }), sub ? el('span', { text: sub }) : null]); }
     box.appendChild(el('div', { class: 'ficha-nums' }, [
       n('Total gasto', reais(r.totalGasto)),
@@ -2742,6 +3318,7 @@
     });
     esq.appendChild(ta);
     esq.appendChild(el('div', { class: 'btns', style: 'margin-top:8px;align-items:center' }, [bt, st]));
+    if (r.cliente && r.cliente.id) esq.appendChild(blocoOrigem(r));
     // fotos
     var fotos = r.fotos || [];
     esq.appendChild(el('h3', { text: 'Fotos' + (fotos.length ? ' (' + fotos.length + ')' : '') }));
@@ -2785,7 +3362,7 @@
   }
   function botaoFoto(a, tipo) {
     return el('button', { type: 'button', class: 'sec foto', text: (temFoto(a, tipo) ? 'Outra foto ' : 'Foto ') + tipo,
-      'aria-label': 'Tirar foto ' + tipo + ' do(a) ' + semAspas(a.pet), onclick: function () { escolherFoto(a, tipo); } });
+      'aria-label': 'Tirar foto ' + tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet), onclick: function () { escolherFoto(a, tipo); } });
   }
   function escolherFoto(a, tipo) {
     var inp = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'position:fixed;left:-9999px;top:0' });
@@ -2835,7 +3412,7 @@
         if (resp.foto) { local.url = resp.foto.url || ''; local.miniServ = resp.foto.miniatura || ''; local.idArquivo = resp.foto.idArquivo || ''; }
         delete S.fichas[a.idPet];
         desenhar();
-        toast('Foto ' + tipo + ' do(a) ' + semAspas(a.pet) + ' guardada.');
+        toast('Foto ' + tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet) + ' guardada.');
       }, function (err, tratado) {
         S.pendentes--;
         a.fotos = (a.fotos || []).filter(function (x) { return x !== local; });
@@ -2849,13 +3426,13 @@
     var fs = a.fotos || [];
     if (!fs.length) return null;
     return el('div', { class: 'fotos-mini' }, fs.map(function (f) {
-      return el('button', { type: 'button', class: f.enviando ? 'enviando' : null, title: 'Ver foto ' + f.tipo, 'aria-label': 'Ver foto ' + f.tipo + ' do(a) ' + semAspas(a.pet),
+      return el('button', { type: 'button', class: f.enviando ? 'enviando' : null, title: 'Ver foto ' + f.tipo, 'aria-label': 'Ver foto ' + f.tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet),
         onclick: function (e) { e.stopPropagation(); verFoto(f, a); } }, [el('img', { src: f.miniatura || f.url, alt: '', loading: 'lazy' }), el('span', { text: f.enviando ? 'enviando' : f.tipo })]);
     }));
   }
   function verFoto(f, a) {
     abrirModal('Foto ' + f.tipo + ' · ' + semAspas(a.pet), el('div', {}, [
-      el('img', { src: f.miniatura || f.url, alt: 'Foto ' + f.tipo + ' do(a) ' + semAspas(a.pet), style: 'width:100%;border-radius:12px;display:block;background:#f3f0e6' }),
+      el('img', { src: f.miniatura || f.url, alt: 'Foto ' + f.tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet), style: 'width:100%;border-radius:12px;display:block;background:#f3f0e6' }),
       /^https?:/.test(f.url || '') ? el('p', { class: 'nota', style: 'margin-top:8px' }, [el('a', { href: f.url, target: '_blank', rel: 'noopener', text: 'Abrir a foto em tamanho grande' })]) : null
     ]), { largo: true });
   }
@@ -2943,6 +3520,7 @@
     for (var x in s) if (chave(x) === chave(achado)) delete s[x];
     if (d.situacao !== 'Oferecer') s[achado] = { situacao: d.situacao, valor: d.valor || 0 };
     a.indicacoesSituacao = s;
+    if (a.totalCobrar != null && a.totalCobrar !== '') a.totalCobrar = totalDe(a) + vendidasDe(a); // v4: produtos vendidos entram no total
     S.pendentes++;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     desenhar();
@@ -3065,7 +3643,7 @@
   }
 
   // ---------- Clientes: Retorno, Lista de espera, Avaliações ----------
-  var SUB_ACAO = { retorno: 'agenda.retorno', espera: 'agenda.espera', aval: 'agenda.avaliacoes' };
+  var SUB_ACAO = { todos: 'agenda.clientes', retorno: 'agenda.retorno', espera: 'agenda.espera', aval: 'agenda.avaliacoes' };
   Array.prototype.forEach.call(document.querySelectorAll('[data-sub]'), function (b) {
     b.addEventListener('click', function () { irClientes(b.getAttribute('data-sub')); });
   });
@@ -3077,6 +3655,7 @@
   }
   function abrirClientes() {
     carregarClientes(S.sub);
+    carregarPremios();
     // as outras sub-abas carregam por trás (para as contagens)
     Object.keys(SUB_ACAO).forEach(function (s, i) { if (s !== S.sub) setTimeout(function () { carregarClientes(s, true); }, 500 + i * 400); });
   }
@@ -3108,10 +3687,22 @@
   function pendRetorno() { return ((S.cli.retorno && S.cli.retorno.pets) || []).filter(function (x) { return !x.chamadoEm; }).length; }
   function pendEspera() { return ((S.cli.espera && S.cli.espera.itens) || []).filter(function (x) { return x.situacao === 'Esperando' || !x.situacao; }).length; }
   function pendAval() { return ((S.cli.aval && S.cli.aval.pedir) || []).filter(function (x) { return !x.pedidoEm; }).length; }
+  /** v4: prêmios "Indicou" liberados (não vencidos) que ainda não foram avisados. */
+  function situacaoPremio(p) { var v = isoDeTxt(p.validoAte); return p.situacao === 'Liberado' && v && v < S.hoje ? 'Expirado' : p.situacao; }
+  function premiosParaAvisar() {
+    return ((S.premios && S.premios.itens) || []).filter(function (p) { return p.tipo === 'Indicou' && situacaoPremio(p) === 'Liberado' && !p.avisadoEm; });
+  }
+  function carregarPremios() {
+    chamar('agenda.premios', {}, function (r) {
+      var antes = JSON.stringify(S.premios || null);
+      S.premios = r; contarClientes();
+      if (antes !== JSON.stringify(r) && S.aba === 'clientes' && S.sub === 'todos' && !modalAberto && !digitando() && !$('telaPainel').hidden) desenharClientes();
+    }, function () {});
+  }
   function contarClientes() {
-    var n = { retorno: pendRetorno(), espera: pendEspera(), aval: pendAval() }, tot = 0;
+    var n = { todos: premiosParaAvisar().length, retorno: pendRetorno(), espera: pendEspera(), aval: pendAval() }, tot = 0;
     Array.prototype.forEach.call(document.querySelectorAll('[data-sub]'), function (b) {
-      var s = b.getAttribute('data-sub'), c = b.querySelector('[data-n]'), v = S.cli[s] ? n[s] : 0;
+      var s = b.getAttribute('data-sub'), c = b.querySelector('[data-n]'), v = s === 'todos' ? n.todos : S.cli[s] ? n[s] : 0;
       c.textContent = String(v); c.hidden = !v; tot += v;
     });
     $('nClientes').textContent = String(tot); $('nClientes').hidden = !tot;
@@ -3125,12 +3716,13 @@
     aviso('avisoCli', '');
     var barra = $('cliBarra'), corpo = $('cliCorpo'); limpar(barra); limpar(corpo);
     var r = S.cli[S.sub];
-    var tit = { retorno: 'Retorno', espera: 'Lista de espera', aval: 'Avaliações' }[S.sub];
+    var tit = { todos: 'Todos os clientes', retorno: 'Retorno', espera: 'Lista de espera', aval: 'Avaliações' }[S.sub];
     if (!r) {
       barra.appendChild(el('div', { class: 'tit' }, [el('h2', { text: tit }), el('p', { class: 'sub', text: 'Carregando...' })]));
       return;
     }
-    if (S.sub === 'retorno') desenharRetorno(r, barra, corpo);
+    if (S.sub === 'todos') desenharTodos(r, barra, corpo);
+    else if (S.sub === 'retorno') desenharRetorno(r, barra, corpo);
     else if (S.sub === 'espera') desenharEspera(r, barra, corpo);
     else desenharAval(r, barra, corpo);
   }
@@ -3179,16 +3771,94 @@
     abrirModal(o.titulo, corpo, { aoFechar: desenhar, foco: '.lt-passo a' });
   }
 
+  // --- v4: Todos os clientes ---
+  var SELOS_ORD = ['Ouro', 'Prata', 'Bronze', 'Atenção'];
+  function classeSelo(s) { return { 'Ouro': 'ouro', 'Prata': 'prata', 'Bronze': 'bronze', 'Atenção': 'atencao' }[s] || 'bronze'; }
+  function seloCli(x) { return el('span', { class: 'sc ' + classeSelo(x.selo), title: x.motivoSelo ? semAspas(x.motivoSelo) : null, text: x.selo || 'Bronze' }); }
+  function linhaCliente(c) {
+    var ch = [];
+    function chip(t, cls, tit) { ch.push(el('span', { class: 'chip' + (cls ? ' ' + cls : ''), title: tit || null, text: t })); }
+    chip(reais(c.totalGasto), 'gasto', 'Total gasto (todos os tempos)');
+    var ip = c.indicacoesProdutos || {};
+    if (num(ip.achadas)) chip('produtos ' + num(ip.vendidas) + '/' + num(ip.achadas), null, 'Indicações de produtos compradas / achadas no banho');
+    if (num(c.faltas6m)) chip(num(c.faltas6m) + (num(c.faltas6m) === 1 ? ' falta' : ' faltas'), 'ruim', 'Faltas nos últimos 6 meses');
+    if (num(c.cancelamentos6m)) chip(num(c.cancelamentos6m) + ' cancel.', 'ruim', 'Cancelamentos nos últimos 6 meses');
+    if (num(c.intervaloMedio)) chip('a cada ' + Math.round(num(c.intervaloMedio)) + ' d', null, 'Intervalo médio entre as visitas');
+    if (c.clube) chip('Clube', 'clube', 'Tem plano ativo');
+    else if (c.bomClube) chip('bom p/ Clube', 'bomclube', num(c.visitas60) + ' banhos avulsos nos últimos 60 dias');
+    if (c.sumido) chip('sumido ' + num(c.diasSemVir) + ' d', 'sumido', 'Sem vir há ' + num(c.diasSemVir) + ' dias e sem agendamento');
+    var ind = c.indicou || {};
+    if (num(ind.total)) chip('indicou ' + num(ind.total) + ' (' + num(ind.vieram) + ' vieram)', 'indicou');
+    if (num(c.premios) > 0) chip('🎁' + (num(c.premios) > 1 ? ' ' + num(c.premios) : ''), 'bomclube', 'Tem prêmio de indicação para usar');
+    var p0 = (c.pets || [])[0], pets = (c.pets || []).map(function (p) { return semAspas(p.nome); }).join(', ');
+    return el('button', { type: 'button', class: 'cl-linha', title: (c.motivoSelo ? c.selo + ': ' + semAspas(c.motivoSelo) + '. ' : '') + 'Abrir a ficha',
+      onclick: function () { if (p0) abrirFicha(p0.id, semAspas(p0.nome)); else toast('Cliente sem pet cadastrado.'); } }, [
+      seloCli(c),
+      el('span', { class: 'cl-nome' }, [el('b', { text: semAspas(c.tutor) }), el('span', { text: pets ? ' · ' + pets : '' })]),
+      el('span', { class: 'cl-chips' }, ch)
+    ]);
+  }
+  function desenharFaixaPremios(box) {
+    var l = premiosParaAvisar();
+    if (!l.length) return;
+    box.appendChild(el('button', { type: 'button', class: 'faixa-premios', onclick: function () {
+      umPorUm({ titulo: 'Prêmios para avisar', lista: l, palavra: 'avisado',
+        nome: function (p) { return semAspas(p.cliente) + (p.pet && p.pet.nome ? ' (' + semAspas(p.pet.nome) + ')' : ''); },
+        info: function (p) { return semAspas(p.premio) + ' · indicou ' + semAspas(p.outroNome) + (p.validoAte ? ' · vale até ' + fmtData(p.validoAte) : ''); },
+        whats: function (p) { return p.whats; }, msg: msgPremioLiberado,
+        feito: function (p) { return !!p.avisadoEm; }, feitoTxt: function (p) { return 'Avisado ' + fmtDataHora(p.avisadoEm); },
+        marcar: function (p) { marcarPremioAvisado(p); } });
+    } }, [el('span', { text: '🎁 Prêmios para avisar (' + l.length + ')' }), el('span', { text: '›' })]));
+  }
+  function desenharTodos(r, barra, corpo) {
+    var l = r.clientes || [], cont = {};
+    l.forEach(function (c) { cont[c.selo] = (cont[c.selo] || 0) + 1; });
+    barra.appendChild(el('div', { class: 'tit' }, [el('h2', { text: 'Todos os clientes' }),
+      el('p', { class: 'sub', text: l.length + (l.length === 1 ? ' cliente' : ' clientes') + (l.length ? ' · ' + SELOS_ORD.filter(function (s) { return cont[s]; }).map(function (s) { return cont[s] + ' ' + s; }).join(' · ') : '') })]));
+    var busca = el('input', { type: 'search', placeholder: 'Buscar tutor, pet ou WhatsApp', 'aria-label': 'Buscar cliente', autocomplete: 'off' });
+    busca.value = S.todosBusca;
+    var sel = el('select', { 'aria-label': 'Filtrar' });
+    [['', 'Todos'], ['Ouro', 'Ouro'], ['Prata', 'Prata'], ['Bronze', 'Bronze'], ['Atenção', 'Atenção'], ['sumido', 'Sumidos'], ['bomClube', 'Bom p/ Clube'],
+      ['clube', 'No Clube'], ['premio', 'Com prêmio 🎁'], ['indicou', 'Indicaram']].forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: o[1] })); });
+    sel.value = S.todosSelo;
+    barra.appendChild(el('div', { class: 'todos-filtro' }, [busca, sel]));
+    var faixa = el('div'), lista = el('div');
+    corpo.appendChild(faixa); corpo.appendChild(lista);
+    desenharFaixaPremios(faixa);
+    function filtrar() {
+      S.todosBusca = busca.value; S.todosSelo = sel.value;
+      var q = chave(busca.value.trim()), qd = digitos(q), f = sel.value;
+      var res = l.filter(function (c) {
+        if (f === 'sumido' ? !c.sumido : f === 'bomClube' ? !c.bomClube : f === 'clube' ? !c.clube : f === 'premio' ? !(num(c.premios) > 0)
+          : f === 'indicou' ? !(c.indicou && num(c.indicou.total) > 0) : (f && c.selo !== f)) return false;
+        if (!q) return true;
+        if (qd.length >= 3 && digitos(c.whats).indexOf(qd) >= 0) return true;
+        return chave(c.tutor).indexOf(q) >= 0 || chave(c.apelido).indexOf(q) >= 0 || (c.pets || []).some(function (p) { return chave(p.nome).indexOf(q) >= 0; });
+      });
+      limpar(lista);
+      if (!res.length) { lista.appendChild(el('div', { class: 'card vazio', text: l.length ? 'Nenhum cliente com esse filtro.' : 'Nenhum cliente cadastrado.' })); return; }
+      var box = el('div', { class: 'cl-lista' });
+      res.slice(0, S.todosMax).forEach(function (c) { box.appendChild(linhaCliente(c)); });
+      lista.appendChild(box);
+      if (res.length > S.todosMax) lista.appendChild(el('div', { class: 'btns cl-mais' }, [el('button', { type: 'button', class: 'sec', text: 'Mostrar mais (' + (res.length - S.todosMax) + ')',
+        onclick: function () { S.todosMax += 150; filtrar(); } })]));
+    }
+    busca.addEventListener('input', filtrar);
+    sel.addEventListener('change', filtrar);
+    filtrar();
+  }
+
   // --- Retorno ---
   function apelidoDe(x) { return primeiroNome(x.apelido || x.tutor); }
   function economiaTxt(v) { return Number(v || 0).toFixed(2).replace('.', ','); }
   function msgRetorno(x) {
-    var m = modelo('Retorno', { tutor: apelidoDe(x), pet: semAspas(x.pet), dias: x.diasDesde, link: linkPaginaCliente(),
+    var sx = sexoDe(x);
+    var m = modelo('Retorno', { tutor: apelidoDe(x), pet: semAspas(x.pet), dias: x.diasDesde, link: linkPaginaCliente(), sexo: sx,
       clube: x.sugerirClube && x.clube && num(x.clube.economia) > 0 ? 'No Clube Andrade Pet você economiza R$ ' + economiaTxt(x.clube.economia) + ' por mês.' : '' });
     if (m) return m;
-    var t = 'Oi ' + apelidoDe(x) + '! Já faz ' + x.diasDesde + ' dias do último banho do(a) ' + semAspas(x.pet) + '. Quer agendar? É só escolher o horário aqui: ' + linkPaginaCliente();
+    var t = 'Oi ' + nomeProprio(apelidoDe(x)) + '! Já faz ' + x.diasDesde + ' dias do último banho do(a) ' + nomeProprio(semAspas(x.pet)) + '. Quer agendar? É só escolher o horário aqui: ' + linkPaginaCliente();
     if (x.sugerirClube && x.clube && num(x.clube.economia) > 0) t += ' No Clube Andrade Pet você economiza R$ ' + economiaTxt(x.clube.economia) + ' por mês.';
-    return t;
+    return generoTxt(t, sx);
   }
   function marcarChamado(lista) {
     var agora = agoraTxt(), antes = lista.map(function (x) { return x.chamadoEm; });
@@ -3244,9 +3914,10 @@
   // --- Lista de espera ---
   var PERIODO_TXT = { 'Manhã': 'manhã', 'Tarde': 'tarde', 'Qualquer': 'qualquer horário' };
   function msgEspera(x, hora) {
-    var m = modelo('Lista de espera', { tutor: apelidoDe(x), pet: semAspas(x.pet), dia: quandoTxt({ data: isoDeTxt(x.data) || x.data }), hora: hora });
+    var sx = sexoDe(x);
+    var m = modelo('Lista de espera', { tutor: apelidoDe(x), pet: semAspas(x.pet), dia: quandoTxt({ data: isoDeTxt(x.data) || x.data }), hora: hora, sexo: sx });
     if (m) return m;
-    return 'Oi ' + apelidoDe(x) + '! Abriu um horário ' + quandoTxt({ data: isoDeTxt(x.data) || x.data }) + ' às ' + hora + ' para o(a) ' + semAspas(x.pet) + '. Quer? Responda aqui que a gente confirma.';
+    return generoTxt('Oi ' + nomeProprio(apelidoDe(x)) + '! Abriu um horário ' + quandoTxt({ data: isoDeTxt(x.data) || x.data }) + ' às ' + hora + ' para o(a) ' + nomeProprio(semAspas(x.pet)) + '. Quer? Responda aqui que a gente confirma.', sx);
   }
   function marcarEspera(id, situacao, silencioso) {
     var it = ((S.cli.espera && S.cli.espera.itens) || []).filter(function (x) { return x.id === id; })[0];
@@ -3321,7 +3992,8 @@
         el('div', { class: 'selos' }, [el('span', { class: 'selo periodo', text: PERIODO_TXT[x.periodo] || semAspas(x.periodo || 'qualquer horário') })]),
         el('div', { class: 'cli-dados' }, [
           el('div', {}, [el('b', { text: semAspas(x.servico) })]),
-          el('div', { text: 'Pediu em ' + fmtDataHora(x.criadoEm) + (x.avisadoEm ? ' · avisado ' + fmtDataHora(x.avisadoEm) : '') })
+          el('div', { text: 'Pediu em ' + fmtDataHora(x.criadoEm) + (x.origem === 'equipe' ? ' (pela equipe)' : '') + (x.avisadoEm ? ' · avisado ' + fmtDataHora(x.avisadoEm) : '') }),
+          x.obs ? el('div', { text: 'Obs.: ' + semAspas(x.obs) }) : null
         ]),
         feito ? null : el('p', { class: 'vagas-tit', text: vagas.length ? 'Vagas livres agora (' + vagas.length + '):' : 'Sem vaga livre agora neste período. Quando alguém cancelar, aparece aqui.' }),
         feito || !vagas.length ? null : chips,
@@ -3337,7 +4009,11 @@
     for (var i = 1; i <= 5; i++) s.appendChild(el('span', { class: i <= n ? null : 'off', text: '★' }));
     return s;
   }
-  function msgAval(x) { return modelo('Avaliação', { tutor: apelidoDe(x), pet: semAspas(x.pet), link: x.link }) || 'Oi ' + apelidoDe(x) + '! O que achou do banho do(a) ' + semAspas(x.pet) + '? Leva 10 segundos: ' + x.link; }
+  function msgAval(x) {
+    var sx = sexoDe(x);
+    return modelo('Avaliação', { tutor: apelidoDe(x), pet: semAspas(x.pet), link: x.link, sexo: sx }) ||
+      generoTxt('Oi ' + nomeProprio(apelidoDe(x)) + '! O que achou do banho do(a) ' + nomeProprio(semAspas(x.pet)) + '? Leva 10 segundos: ' + x.link, sx);
+  }
   function marcarPedida(lista) {
     var agora = agoraTxt();
     lista.forEach(function (x) { x.pedidoEm = agora; });
@@ -3437,7 +4113,7 @@
       aviso('avisoDono', msgErro(err));
     });
   });
-  $('donoSair').addEventListener('click', function () { guardarPinDono(''); S.num = null; telaDono(''); });
+  $('donoSair').addEventListener('click', function () { guardarPinDono(''); S.num = null; DET_MEM = {}; telaDono(''); });
   var PERIODOS = [['hoje', 'Hoje'], ['semana', 'Semana'], ['mes', 'Mês'], ['escolher', 'Escolher']];
   function periodoAtual() {
     var h = S.hoje;
@@ -3548,18 +4224,23 @@
     if ($('donoPainel').hidden) return;
     limpar(box);
     var r = S.num, f = r.faturamento || {};
-    function kpi(rot, val, sub, cls) { return el('div', { class: 'kpi' + (cls ? ' ' + cls : '') }, [el('small', { text: rot }), el('b', { text: val, title: val }), sub ? el('span', { text: sub }) : null]); }
+    // v4: cada card abre a lista por trás do número (dono.detalhe)
+    function kpi(rot, val, sub, cls, card) {
+      return el('button', { type: 'button', class: 'kpi' + (cls ? ' ' + cls : ''), title: 'Ver a lista: ' + rot, onclick: function () { abrirDetalhe(card, rot); } },
+        [el('small', { text: rot }), el('b', { text: val }), sub ? el('span', { text: sub }) : null]);
+    }
+    var subRec = r.recebidoServicos != null ? 'serviços ' + reais(r.recebidoServicos) + ' · produtos ' + reais(r.recebidoProdutos) : 'a receber ' + reais(r.aReceber);
     box.appendChild(el('div', { class: 'kpis' }, [
-      kpi('Faturamento', reais(f.total), num(r.atendimentos) + ' atendimentos'),
-      kpi('Recebido', reais(r.recebido), 'a receber ' + reais(r.aReceber), 'verde'),
-      kpi('Valor médio', reais(r.ticketMedio), 'por atendimento'),
-      kpi('Faltas e cancelamentos', num(r.faltas) + ' / ' + num(r.cancelamentos), 'faltas / cancelados', num(r.faltas) + num(r.cancelamentos) ? 'alerta-k' : ''),
-      kpi('Clientes', num(r.clientesNovos) + ' novos', num(r.clientesVoltaram) + ' voltaram'),
-      kpi('Clube', num(r.clubeAtivos) + ' ativos', 'planos em andamento'),
-      kpi('Chegada', num(r.chegadaAtrasoMedioMin) + ' min', 'atraso médio na chegada'),
-      kpi('Fila', num(r.filaEsperaMedioMin) + ' min', 'espera média até começar'),
-      kpi('Avaliações', r.avaliacoes && num(r.avaliacoes.media) ? num(r.avaliacoes.media).toFixed(1).replace('.', ',') + ' ★' : '—', (r.avaliacoes ? num(r.avaliacoes.n) : 0) + ' respostas'),
-      kpi('Indicações vendidas', reais(f.indicacoes), (r.indicacoes || []).reduce(function (t, x) { return t + num(x.vendidas); }, 0) + ' vendas')
+      kpi('Faturamento', reais(f.total), num(r.atendimentos) + ' atendimentos', '', 'faturamento'),
+      kpi('Recebido', reais(r.recebido), subRec, 'verde', 'recebido'),
+      kpi('Valor médio', reais(r.ticketMedio), 'por atendimento', '', 'valorMedio'),
+      kpi('Faltas e cancelamentos', num(r.faltas) + ' / ' + num(r.cancelamentos), 'faltas / cancelados', num(r.faltas) + num(r.cancelamentos) ? 'alerta-k' : '', 'faltas'),
+      kpi('Clientes', num(r.clientesNovos) + ' novos', num(r.clientesVoltaram) + ' voltaram', '', 'clientes'),
+      kpi('Clube', num(r.clubeAtivos) + ' ativos', 'planos em andamento', '', 'clube'),
+      kpi('Chegada', num(r.chegadaAtrasoMedioMin) + ' min', 'atraso médio na chegada', '', 'chegada'),
+      kpi('Fila', num(r.filaEsperaMedioMin) + ' min', 'espera média até começar', '', 'fila'),
+      kpi('Avaliações', r.avaliacoes && num(r.avaliacoes.media) ? num(r.avaliacoes.media).toFixed(1).replace('.', ',') + ' ★' : '—', (r.avaliacoes ? num(r.avaliacoes.n) : 0) + ' respostas', '', 'avaliacoes'),
+      kpi('Indicações vendidas', reais(f.indicacoes), (r.indicacoes || []).reduce(function (t, x) { return t + num(x.vendidas); }, 0) + ' vendas', '', 'indicacoesVendidas')
     ]));
     var grade = el('div', { class: 'num-grade' });
     // barras por dia
@@ -3580,6 +4261,10 @@
     }));
     grade.appendChild(el('section', { class: 'card grafico' }, [el('h2', { text: 'Por forma de pagamento' }),
       partes.length ? el('div', { class: 'rosca-box' }, [svgRosca(partes), leg]) : el('p', { class: 'vazio', text: 'Sem pagamentos no período.' })]));
+    // v4: melhores clientes, indicações de clientes, como conheceram
+    grade.appendChild(cardMelhores(r));
+    grade.appendChild(cardIndicClientes(r));
+    grade.appendChild(cardOrigens(r));
     // de onde veio
     var fontes = [['Serviços', f.servicos], ['Extras', f.extras], ['Desembolo', f.desembolo], ['Clube', f.clube], ['Indicações', f.indicacoes]];
     var maxF = Math.max.apply(null, fontes.map(function (x) { return num(x[1]); }).concat([1]));
@@ -3617,7 +4302,105 @@
         : el('p', { class: 'vazio', text: 'Sem dados no período.' })]));
     box.appendChild(grade);
   }
+  // ---------- v4: Números ----------
+  function periodoTxt() { var p = periodoAtual(); return p.de === p.ate ? fmtData(p.de) : fmtData(p.de) + ' a ' + fmtData(p.ate); }
+  function listaMelhores(l) {
+    var ol = el('ol', { class: 'mc-lista' });
+    l.forEach(function (x, i) {
+      var p0 = (x.pets || [])[0] || {}, v = { tutor: primeiroNome(x.apelido || x.tutor), pet: semAspas(p0.nome || ''), sexo: p0.sexo }, nome, tit, coracao = false;
+      if (x.sumido) { nome = 'Cliente sumido'; v.dias = num(x.diasSemVir); v.link = linkPaginaCliente(); tit = 'WhatsApp: sentimos sua falta'; }
+      else if (x.bomClube && !x.clube) { nome = 'Oferecer Clube'; v.visitas = num(x.visitas60); v.link = linkPaginaCliente(); tit = 'WhatsApp: oferecer o Clube'; }
+      else { nome = 'Agradecer'; tit = 'Agradecer no WhatsApp'; coracao = true; }
+      var tag = x.sumido ? el('span', { class: 'chip sumido', text: 'sumido ' + num(x.diasSemVir) + ' d' }) : x.bomClube && !x.clube ? el('span', { class: 'chip bomclube', text: 'bom p/ Clube' }) : null;
+      ol.appendChild(el('li', {}, [
+        el('span', { class: 'mc-pos', text: String(x.pos || i + 1) }),
+        seloCli(x),
+        el('span', { class: 'mc-nome', title: semAspas(x.tutor) }, [semAspas(x.tutor), tag]),
+        el('span', { class: 'mc-val', text: reais(x.gasto != null ? x.gasto : x.gasto6m) }),
+        digitos(x.whats) ? el('a', { class: 'btn ico ' + (coracao ? 'coracao' : 'zap'), href: linkWhats(x.whats, mensagem(nome, v)), target: '_blank', rel: 'noopener',
+          title: tit, 'aria-label': tit + ': ' + semAspas(x.tutor) }, coracao ? ['♥'] : []) : null
+      ]));
+    });
+    return ol;
+  }
+  function cardMelhores(r) {
+    var l = r.melhores || [], qi = (r.quemMaisIndicou || []).slice(0, 5);
+    var sec = el('section', { class: 'card' }, [el('h2', { text: 'Melhores clientes' })]);
+    sec.appendChild(l.length ? listaMelhores(l.slice(0, 5)) : el('p', { class: 'vazio', text: 'Sem atendimentos no período.' }));
+    sec.appendChild(el('div', { class: 'mc-rodape' }, [
+      el('span', { text: qi.length ? 'Quem mais indicou: ' + qi.map(function (x) { return semAspas(primeiroNome(x.apelido || x.tutor)) + ' (' + num(x.indicou) + ')'; }).join(', ') : 'Ninguém indicou ainda.' }),
+      l.length > 5 ? el('button', { type: 'button', class: 'link', text: 'Ver todos (' + l.length + ') ›', onclick: function () {
+        abrirModal('Melhores clientes · ' + periodoTxt(), el('div', {}, [el('p', { class: 'sub', text: '♥ agradecer · WhatsApp verde: sumido ou bom para o Clube.' }), listaMelhores(l)]), { largo: true });
+      } }) : null
+    ]));
+    return sec;
+  }
+  function cardIndicClientes(r) {
+    var ic = r.indicacoesClientes;
+    function abrir() { abrirDetalhe('indicacoesClientes', 'Indicações de clientes'); }
+    var sec = el('section', { class: 'card card-clic', role: 'button', tabindex: '0', 'aria-label': 'Indicações de clientes: ver a lista', onclick: abrir,
+      onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } } }, [el('h2', { text: 'Indicações de clientes' })]);
+    if (!ic) { sec.appendChild(el('p', { class: 'vazio', text: 'Sem indicações no período.' })); return sec; }
+    function n(rot, v) { return el('div', {}, [el('small', { text: rot }), el('b', { text: v })]); }
+    sec.appendChild(el('div', { class: 'ic-nums' }, [
+      n('Cadastros pelo link', String(num(ic.cadastros))), n('Vieram ao 1º banho', String(num(ic.vieram))), n('Conversão', Math.round(num(ic.conversao) * 100) + '%'),
+      n('Faturamento deles', reais(ic.faturamento)), n('Prêmios liberados', String(num(ic.premiosLiberados))), n('Prêmios usados', String(num(ic.premiosUsados)))
+    ]));
+    var top = ic.top || [];
+    sec.appendChild(el('div', { class: 'mc-rodape' }, [
+      el('span', { text: top.length ? 'Top: ' + top.map(function (x) { return semAspas(primeiroNome(x.tutor)) + ' ' + num(x.indicou) + ' (' + num(x.vieram) + ' vieram)'; }).join(' · ') : 'Meta: cada cliente mandar para 3 amigos.' }),
+      el('span', { style: 'color:var(--azul);font-weight:700', text: 'ver lista ›' })
+    ]));
+    return sec;
+  }
+  function cardOrigens(r) {
+    var l = (r.origens || []).slice().sort(function (a, b) { return num(b.novos) - num(a.novos) || num(b.faturamento) - num(a.faturamento); });
+    var max = Math.max.apply(null, l.map(function (x) { return num(x.novos); }).concat([1]));
+    return el('section', { class: 'card barras-h' }, [el('h2', { text: 'Como conheceram a loja' }), el('p', { class: 'sub', style: 'margin:0', text: 'Clientes novos no período e quanto gastaram.' })].concat(
+      l.length ? l.map(function (x) {
+        return el('div', { class: 'bh' }, [el('span', { text: semAspas(x.origem || 'Não informado') }), el('div', {}, [el('i', { style: 'width:' + (num(x.novos) / max * 100).toFixed(1) + '%' })]),
+          el('span', { text: num(x.novos) + ' · ' + reaisCurto(x.faturamento) })]);
+      }) : [el('p', { class: 'vazio', text: 'Nenhum cliente novo no período.' })]));
+  }
+  var DET_MEM = {}; // só na memória (como os números)
+  function abrirDetalhe(card, titulo) {
+    var p = periodoAtual(), ch = card + ':' + p.de + ':' + p.ate, corpo = el('div');
+    abrirModal(titulo + ' · ' + periodoTxt(), corpo, { classe: 'detalhe', largo: true, foco: '.fechar' });
+    if (DET_MEM[ch]) return desenharDetalhe(corpo, DET_MEM[ch]);
+    corpo.appendChild(el('p', { class: 'vazio', text: 'Carregando a lista...' }));
+    chamarDono('dono.detalhe', { card: card, de: p.de, ate: p.ate }, function (r) {
+      DET_MEM[ch] = r;
+      if (!document.body.contains(corpo)) return;
+      limpar(corpo); desenharDetalhe(corpo, r);
+    }, function (err, tratado) {
+      if (tratado) { fecharModal(true); return; }
+      if (!document.body.contains(corpo)) return;
+      limpar(corpo); corpo.appendChild(el('div', { class: 'aviso', text: msgErro(err) }));
+    });
+  }
+  function celulaDet(v, tipo) {
+    if (tipo === 'whats') return el('td', {}, [digitos(v) ? el('a', { class: 'btn zap', href: linkWhats(v), target: '_blank', rel: 'noopener', title: fone(v), 'aria-label': 'WhatsApp ' + fone(v) }, ['WhatsApp']) : document.createTextNode('—')]);
+    var t, vazio = v == null || v === '';
+    if (tipo === 'reais') t = reais(v);
+    else if (tipo === 'data') { var iso = isoDeTxt(v); t = vazio ? '—' : iso ? ddmm(iso) : semAspas(v); }
+    else if (tipo === 'dataHora') t = vazio ? '—' : fmtDataHora(v);
+    else if (tipo === 'min') t = vazio ? '—' : num(v) + ' min';
+    else if (tipo === 'nota') t = vazio ? '—' : new Array(Math.max(0, Math.min(5, Math.round(num(v)))) + 1).join('★') + ' ' + num(v);
+    else t = vazio ? '' : semAspas(v);
+    return el('td', { class: !tipo || tipo === 'texto' ? 'esq' : null, text: t });
+  }
+  function desenharDetalhe(corpo, r) {
+    var cols = r.colunas || [], linhas = r.linhas || [], tot = num(r.total != null ? r.total : linhas.length);
+    corpo.appendChild(el('p', { class: 'sub', text: (r.titulo ? semAspas(r.titulo) + ' · ' : '') + tot + (tot === 1 ? ' linha' : ' linhas') + (tot > linhas.length ? ' (mostrando ' + linhas.length + ')' : '') }));
+    if (!linhas.length) { corpo.appendChild(el('p', { class: 'vazio', text: 'Nada neste período.' })); return; }
+    var tb = el('tbody');
+    linhas.forEach(function (l) { tb.appendChild(el('tr', {}, cols.map(function (c) { return celulaDet(l[c.k], c.tipo); }))); });
+    corpo.appendChild(el('div', { class: 'tab-rolar' }, [el('table', { class: 'tabela' }, [
+      el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { class: !c.tipo || c.tipo === 'texto' ? 'esq' : null, text: c.rot }); }))]), tb])]));
+  }
+
   /** Tempo da Config x tempo real, com "Aplicar" (dono.aplicarTempos). Só linhas de banho sem tosa mudam a duração do porte. */
+
   function secaoTempos(tempos) {
     var tb = el('tbody');
     tempos.forEach(function (x) {
@@ -3670,6 +4453,7 @@
       acrescimos: { peloMedio: 10, peloLongo: 20, embolado: 15, agitado: 10, agressivo: 30, idoso: 10 },
       desembolo: { minutos: 180, valorHora: 40, valor: 120 },
       indicacoes: INDIC_PADRAO.map(function (x) { return { achado: x.achado, oferta: x.oferta }; }),
+      origens: ORIGENS_PADRAO.slice(), linkPagina: 'https://iandrade165-byte.github.io/cadastro/teste/',
       formasPagamento: FORMAS_PADRAO.slice(),
       etapas: ETAPAS.slice()
     };
@@ -3696,6 +4480,9 @@
       { id: 'P0008', nome: 'Max', porte: 'Médio', raca: 'Beagle', tutor: 'Roberto Nunes', apelido: '', whats: '5574933338888',
         pelo: 'Curto', estadoCliente: '', estadoLoja: '', saude: '', comportamento: 'Agitado ou ansioso', obs: '' }
     ];
+    // v4: nomes gravados em CAIXA ALTA (como o servidor grava)
+    function maiusc(p) { ['nome', 'tutor', 'apelido'].forEach(function (k) { p[k] = String(p[k] || '').toLocaleUpperCase('pt-BR'); }); }
+    pets.forEach(maiusc);
     // Mesmos preços da aba Serviços (Pequeno, Médio, Grande, Gigante, Chow Chow) e tabelas do clube.
     var servicos = [], PORTES_S = ['Pequeno', 'Médio', 'Grande', 'Gigante', 'Chow Chow'];
     [['Banho', [35, 45, 65, 75, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85]],
@@ -3845,8 +4632,9 @@
 
     // ---- hoje: todas as etapas (pulgas Sim, pedido especial, indicações, pago, pelo cliente, Clube 1/2) ----
     var P = pets;
-    novo(hoje, '08:00', P[0], serv('912'), { etapa: 'Finalizado', resp: 'Ana', extras: ['EX-UNHA'], pulgas: 'Não', pagamento: 'Pix',
-      chegou: carimbo(hoje, '07:55'), inicio: carimbo(hoje, '08:02'), finalizado: carimbo(hoje, '09:28'), pago: carimbo(hoje, '09:40'), lembrado: carimbo(hoje, '07:10') });
+    novo(hoje, '08:00', P[0], serv('912'), { etapa: 'Finalizado', resp: 'Ana', extras: ['EX-UNHA'], pulgas: 'Não', pagamento: 'Pix', indicacoes: ['Pulgas/carrapatos'],
+      indSit: { 'Pulgas/carrapatos': { situacao: 'Vendeu', valor: 58.9 } },
+      chegou: carimbo(hoje, '07:55'), inicio: carimbo(hoje, '08:02'), finalizado: carimbo(hoje, '09:28'), lembrado: carimbo(hoje, '07:10') });
     novo(hoje, '08:00', P[2], serv('920'), { etapa: 'Finalizado', resp: 'Ana', pulgas: 'Sim', pagamento: 'Cartão de crédito', indicacoes: ['Otite', 'Pulgas'],
       obs: 'Tem medo de secador', chegou: carimbo(hoje, '07:58'), inicio: carimbo(hoje, '08:05'), finalizado: carimbo(hoje, '09:45'), lembrado: carimbo(hoje, '07:10') });
     novo(hoje, '09:40', P[3], serv('940'), { etapa: 'Em atendimento', resp: 'Júlia', pulgas: 'Sim', pedido: 'Usar shampoo hipoalergênico, ela tem alergia.', pagamento: 'Dinheiro',
@@ -3985,11 +4773,17 @@
       { id: 'P0010', nome: 'Kiara', porte: 'Pequeno', raca: 'SRD (vira-lata)', tutor: 'Marcos Dias', apelido: '', whats: '5574911110000',
         pelo: 'Curto', estadoCliente: 'Normal', estadoLoja: '', saude: '', comportamento: '', obs: '' },
       { id: 'P0011', nome: 'Pipoca', porte: 'Pequeno', raca: 'Poodle', tutor: 'Beatriz Lima', apelido: 'Bia', whats: '5574900001212',
-        pelo: 'Médio', estadoCliente: 'Embolado', estadoLoja: '', saude: '', comportamento: '', obs: '' }
+        pelo: 'Médio', estadoCliente: 'Embolado', estadoLoja: '', saude: '', comportamento: '', obs: '' },
+      // v4: cliente novo que veio por indicação (prêmio de higienização bucal para usar no 1º banho)
+      { id: 'P0012', nome: 'Toby', porte: 'Pequeno', raca: 'Lhasa Apso', tutor: 'Rafael Costa', apelido: '', whats: '5574988776655',
+        pelo: 'Médio', estadoCliente: 'Normal', estadoLoja: '', saude: '', comportamento: '', obs: '' }
     );
+    pets.forEach(maiusc);
     var EXTRA_PET = { P0003: { especie: 'Cachorro', sexo: 'Macho', nascimento: '2014-03-10', obsLoja: 'Não gosta de secador: secar com toalha e soprador baixo.' },
       P0002: { especie: 'Cachorro', sexo: 'Fêmea', nascimento: '2021-07-02', obsLoja: 'Laço rosa sempre.' }, P0009: { especie: 'Cachorro', sexo: 'Macho', nascimento: '2019-01-20' } };
-    pets.forEach(function (p) { var x = EXTRA_PET[p.id] || {}; p.especie = x.especie || 'Cachorro'; p.sexo = x.sexo || ''; p.nascimento = x.nascimento || ''; p.obsLoja = x.obsLoja || ''; });
+    // v4: sexo de todos (as mensagens trocam "do(a)" por "do"/"da")
+    var SEXO = { P0001: 'Macho', P0002: 'Fêmea', P0003: 'Macho', P0004: 'Fêmea', P0005: 'Fêmea', P0006: 'Fêmea', P0007: 'Fêmea', P0008: 'Macho', P0009: 'Macho', P0010: 'Fêmea', P0011: 'Fêmea', P0012: 'Macho' };
+    pets.forEach(function (p) { var x = EXTRA_PET[p.id] || {}; p.especie = x.especie || 'Cachorro'; p.sexo = x.sexo || SEXO[p.id] || ''; p.nascimento = x.nascimento || ''; p.obsLoja = x.obsLoja || ''; });
     function petD(id) { return pets.filter(function (p) { return p.id === id; })[0]; }
     // histórico (para ficha, alertas e retorno)
     function passado(dias, hora, idPet, cod, o) {
@@ -3999,7 +4793,7 @@
       return novo(d, hora, petD(idPet), serv(cod), o);
     }
     passado(14, '08:00', 'P0003', '920', { resp: 'Ana', indicacoes: ['Otite'], estadoCliente: 'Normal' });
-    passado(28, '09:00', 'P0003', '920', { resp: 'Júlia', indicacoes: ['Otite', 'Pulgas'], pulgas: 'Sim' });
+    passado(28, '09:00', 'P0003', '920', { resp: 'Júlia', indicacoes: ['Otite', 'Pulgas/carrapatos'], pulgas: 'Sim', indSit: { 'Pulgas/carrapatos': { situacao: 'Vendeu', valor: 64 } } });
     passado(42, '08:30', 'P0003', '920', { resp: 'Ana', estadoCliente: 'Normal', pagamento: 'Dinheiro' });
     passado(22, '09:00', 'P0009', '911', { resp: 'Ana', estadoCliente: 'Muito embolado', pedido: 'Deixar a franja' });
     passado(36, '10:00', 'P0009', '911', { resp: 'Júlia', estadoCliente: 'Embolado', pedido: 'Deixar a franja' });
@@ -4057,6 +4851,9 @@
         if (!aberto(d)) continue;
         if (feriadosDoAno(+d.slice(0, 4)).some(function (f) { return f.data === d && f.tipo === 'feriado'; })) {
           novo(d, '09:00', petD('P0008'), serv('910'), { pulgas: 'Não', pagamento: 'Pix', obs: 'Agendado pelo cliente.' });
+          // v4: banho de plano no feriado (Remarcar sugere o próximo dia no mesmo horário)
+          novo(d, '10:00', petD('P0010'), { codigo: '', servico: 'Clube Essencial quinzenal (banho 2 de 2)', preco: 0, tipo: 'Base' },
+            { plano: 'PL0007', banhoPlano: '2/2', tipoPlano: 'Clube', validade: mais(d, 5), pulgas: 'Não' });
           return;
         }
       }
@@ -4066,7 +4863,9 @@
       return ags.filter(function (a) { return a.data >= hoje && a.data <= fim && ativoD(a) && a.etapa !== 'Finalizado'; }).map(function (a) {
         var f = fechamentosDia(a.data), ini = min(a.hora), fm = min(a.fim), hit = null;
         f.forEach(function (x) { if (!hit && (!x.inicio || (ini < min(x.fim) && fm > min(x.inicio)))) hit = x; });
-        return hit ? { id: a.id, data: a.data, hora: a.hora, pet: a.pet, tutor: a.tutor, whats: a.whats, motivo: hit.motivo, idPet: a.idPet } : null;
+        var pt = petD(a.idPet) || {};
+        return hit ? { id: a.id, data: a.data, hora: a.hora, pet: a.pet, tutor: a.tutor, whats: a.whats, motivo: hit.motivo, idPet: a.idPet,
+          avisadoEm: a.avisadoEm || '', sexo: pt.sexo || '', apelido: pt.apelido || '', servico: a.servico, plano: a.plano || '', banhoPlano: a.banhoPlano || '' } : null;
       }).filter(Boolean).sort(function (a, b) { return (a.data + a.hora).localeCompare(b.data + b.hora); });
     }
 
@@ -4075,7 +4874,7 @@
       { id: 'E0001', criadoEm: carimbo(mais(hoje, -1), '18:40'), whats: '5574955556666', idPet: 'P0006', pet: 'Bela', tutor: 'Paulo Rocha', codigo: '920', servico: 'Banho',
         data: mais(hoje, 1), periodo: 'Tarde', situacao: 'Esperando', avisadoEm: '' },
       { id: 'E0002', criadoEm: carimbo(hoje, '07:15'), whats: '5574944447777', idPet: 'P0007', pet: 'Nina', tutor: 'Fernanda Alves', codigo: '900', servico: 'Banho',
-        data: mais(hoje, 1), periodo: 'Manhã', situacao: 'Avisado', avisadoEm: carimbo(hoje, '08:10') },
+        data: mais(hoje, 1), periodo: 'Manhã', situacao: 'Avisado', avisadoEm: carimbo(hoje, '08:10'), origem: 'equipe', obs: 'Ligou pedindo de manhã cedo.' },
       { id: 'E0003', criadoEm: carimbo(hoje, '09:02'), whats: '5574911110000', idPet: 'P0010', pet: 'Kiara', tutor: 'Marcos Dias', codigo: '901', servico: 'Banho + tosa higiênica',
         data: mais(hoje, 3), periodo: 'Qualquer', situacao: 'Esperando', avisadoEm: '' },
       { id: 'E0004', criadoEm: carimbo(mais(hoje, -4), '10:00'), whats: '5574900001212', idPet: 'P0011', pet: 'Pipoca', tutor: 'Beatriz Lima', codigo: '901', servico: 'Banho + tosa higiênica',
@@ -4089,7 +4888,11 @@
     }
     function esperaAtual() {
       espera.forEach(function (x) { if (x.data < hoje && x.situacao !== 'Agendado') x.situacao = 'Expirado'; });
-      return espera.filter(function (x) { return x.data >= hoje; }).map(function (x) { var c = JSON.parse(JSON.stringify(x)); c.vagas = vagasEspera(x); return c; });
+      return espera.filter(function (x) { return x.data >= hoje; }).map(function (x) {
+        var c = JSON.parse(JSON.stringify(x)), p = petD(x.idPet) || {};
+        c.vagas = vagasEspera(x); c.origem = x.origem || 'cliente'; c.obs = x.obs || ''; c.sexo = p.sexo || ''; c.pet = p.nome || c.pet; c.tutor = p.tutor || c.tutor;
+        return c;
+      });
     }
     function esperaContagem(de, n) {
       var o = {}, ate = mais(de, n - 1);
@@ -4108,7 +4911,7 @@
       ];
       return base.map(function (x) {
         var p = petD(x.idPet);
-        x.pet = p.nome; x.tutor = p.tutor; x.apelido = p.apelido; x.whats = p.whats; x.raca = p.raca;
+        x.pet = p.nome; x.tutor = p.tutor; x.apelido = p.apelido; x.whats = p.whats; x.raca = p.raca; x.sexo = p.sexo;
         x.ultimoBanho = mais(hoje, -x.diasDesde); x.atraso = x.diasDesde - x.prazo; x.chamadoEm = chamados[x.idPet] || '';
         return x;
       }).sort(function (a, b) { return b.atraso - a.atraso; });
@@ -4126,6 +4929,11 @@
       { id: 'A8003', pet: 'Luna', tutor: 'Maria da Silva', nota: 4, comentario: '', respondidoEm: carimbo(mais(hoje, -6), '08:44'), data: mais(hoje, -7) },
       { id: 'A8004', pet: 'Pandora', tutor: 'Carlos Lima', nota: 5, comentario: 'Ótimo atendimento.', respondidoEm: carimbo(mais(hoje, -8), '20:10'), data: mais(hoje, -9) }
     ];
+    pedirAval.concat(respostas).forEach(function (x) {
+      var p = pets.filter(function (q) { return chave(q.nome) === chave(x.pet); })[0];
+      x.pet = x.pet.toLocaleUpperCase('pt-BR'); x.tutor = x.tutor.toLocaleUpperCase('pt-BR'); x.apelido = String(x.apelido || '').toLocaleUpperCase('pt-BR');
+      if (p) { x.idPet = p.id; x.sexo = p.sexo; x.whats = x.whats || p.whats; }
+    });
     function mediaAval() { return respostas.length ? Math.round(respostas.reduce(function (t, x) { return t + x.nota; }, 0) / respostas.length * 10) / 10 : 0; }
 
     // --- ficha ---
@@ -4157,9 +4965,15 @@
       todos.forEach(function (a) { (a.fotos || []).forEach(function (f) { fotos.push({ data: a.data, tipo: f.tipo, url: f.url, miniatura: f.miniatura }); }); });
       return { ok: true,
         pet: { id: p.id, nome: p.nome, especie: p.especie, raca: p.raca, porte: p.porte, pelo: p.pelo, sexo: p.sexo, nascimento: p.nascimento, saude: p.saude,
-          comportamento: p.comportamento, obs: p.obs, obsLoja: p.obsLoja, tutor: p.tutor, apelido: p.apelido, whats: p.whats, cliente: 'C' + p.id.slice(1) },
+          comportamento: p.comportamento, obs: p.obs, obsLoja: p.obsLoja, tutor: p.tutor, apelido: p.apelido, whats: p.whats, cliente: p.idCliente || '' },
         prazo: pz.prazo, motivo: pz.motivo, ultimoBanho: datas[datas.length - 1] || '',
-        totalGasto: fins.reduce(function (t, a) { return t + num(a.total); }, 0),
+        totalGasto: fins.reduce(function (t, a) { return t + num(a.total) + vendidas(a); }, 0),
+        diasDesde: datas.length ? Math.round((dataDe(hoje) - dataDe(datas[datas.length - 1])) / 864e5) : 0,
+        proximo: (function () {
+          var x = todos.filter(function (a) { return a.data >= hoje && ativoD(a) && a.etapa !== 'Finalizado'; }).sort(function (a, b) { return (a.data + a.hora).localeCompare(b.data + b.hora); })[0];
+          return x ? { id: x.id, data: x.data, hora: x.hora, servico: x.servico, total: x.total, pagamento: x.pagamento, plano: x.plano, banhoPlano: x.banhoPlano } : null;
+        })(),
+        cliente: cliPub(cliPorId(p.idCliente)),
         frequenciaMedia: inter.length ? Math.round(inter.reduce(function (t, x) { return t + x; }, 0) / inter.length) : 0,
         atendimentos: todos.map(function (a) { return { id: a.id, data: a.data, hora: a.hora, servico: a.servico, extras: a.extras, total: a.total, etapa: a.etapa,
           estadoCliente: a.estadoCliente, pulgas: a.pulgas, pedido: a.pedido, indicacoes: a.indicacoes, pagamento: a.pagamento, responsavel: a.responsavel, plano: a.plano }; }),
@@ -4177,14 +4991,20 @@
         porDia.push({ data: d, total: v, atendimentos: n }); tot += v; at += n;
       }
       var sem = Math.max(1, porDia.length / 7), r2 = function (x) { return Math.round(x * 100) / 100; };
-      var fat = { total: r2(tot), servicos: r2(tot * 0.7), extras: r2(tot * 0.1), desembolo: r2(tot * 0.03), clube: r2(tot * 0.12), indicacoes: r2(tot * 0.05) };
-      var aRec = ate >= hoje && de <= hoje ? 95 : 0;
-      return { ok: true, periodo: { de: de, ate: ate }, faturamento: fat, recebido: r2(tot - aRec), aReceber: aRec, atendimentos: at, ticketMedio: at ? r2(tot / at) : 0,
+      var fat = { total: r2(tot), servicos: r2(tot * 0.75), extras: r2(tot * 0.1), desembolo: r2(tot * 0.03), clube: r2(tot * 0.12), indicacoes: r2(tot * 0.05) };
+      var aRec = ate >= hoje && de <= hoje ? 95 : 0, cls = clientesDemo();
+      return { ok: true, periodo: { de: de, ate: ate }, faturamento: fat, atendimentos: at, ticketMedio: at ? r2(tot / at) : 0,
+        // v4: recebido / a receber incluem os produtos indicados vendidos
+        recebido: r2(tot - aRec + fat.indicacoes), recebidoServicos: r2(tot - aRec), recebidoProdutos: fat.indicacoes,
+        aReceber: aRec, aReceberServicos: aRec, aReceberProdutos: 0,
+        melhores: cls.filter(function (x) { return x.gasto6m > 0; }).slice(0, 50).map(function (x, i) { var y = JSON.parse(JSON.stringify(x)); y.pos = i + 1; y.gasto = x.gasto6m; return y; }),
+        quemMaisIndicou: cls.filter(function (x) { return x.indicou.total > 0; }).sort(function (a, b) { return b.indicou.vieram - a.indicou.vieram || b.indicou.total - a.indicou.total; })
+          .slice(0, 10).map(function (x) { return { idCliente: x.idCliente, tutor: x.tutor, apelido: x.apelido, whats: x.whats, indicou: x.indicou.total, vieram: x.indicou.vieram }; }),
+        origens: origensDemo(cls), indicacoesClientes: indicClientesDemo(cls, de, ate),
         porPagamento: { 'Pix': r2(tot * 0.46), 'Dinheiro': r2(tot * 0.19), 'Cartão de débito': r2(tot * 0.15), 'Cartão de crédito': r2(tot * 0.2) },
         porDia: porDia, faltas: Math.round(1 * sem), cancelamentos: Math.round(2 * sem), clientesNovos: Math.round(3 * sem), clientesVoltaram: Math.round(17 * sem), clubeAtivos: 6,
-        indicacoes: [{ achado: 'Pulgas', achadas: Math.round(6 * sem), vendidas: Math.round(4 * sem), valor: r2(4 * sem * 58) },
+        indicacoes: [{ achado: 'Pulgas/carrapatos', achadas: Math.round(8 * sem), vendidas: Math.round(5 * sem), valor: r2(4 * sem * 58 + sem * 72) },
           { achado: 'Otite', achadas: Math.round(3 * sem), vendidas: Math.round(1 * sem), valor: r2(sem * 46.9) },
-          { achado: 'Carrapatos', achadas: Math.round(2 * sem), vendidas: Math.round(1 * sem), valor: r2(sem * 72) },
           { achado: 'Alergia', achadas: Math.round(1 * sem), vendidas: 0, valor: 0 }],
         tempos: [
           { porte: 'Pequeno', servico: 'Banho', n: Math.round(14 * sem), configMin: cfg.duracoes.Pequeno, realMediaMin: 37, sugestaoMin: 40 },
@@ -4196,6 +5016,213 @@
         porResponsavel: [{ responsavel: 'Ana', atendimentos: Math.round(at * 0.55), tempoMedioMin: 46, indicacoes: Math.round(7 * sem), vendidas: Math.round(4 * sem) },
           { responsavel: 'Júlia', atendimentos: Math.round(at * 0.4), tempoMedioMin: 52, indicacoes: Math.round(4 * sem), vendidas: Math.round(2 * sem) },
           { responsavel: '', atendimentos: at - Math.round(at * 0.55) - Math.round(at * 0.4), tempoMedioMin: 0, indicacoes: 0, vendidas: 0 }] };
+    }
+
+    // ================= v4 (CONTRATO-V4.md) =================
+    function vendidas(a) { var s = a.indicacoesSituacao || {}, v = 0; for (var k in s) if (s[k] && s[k].situacao === 'Vendeu') v += num(s[k].valor); return v; }
+    function linkInd(cod) { return cod ? cfg.linkPagina.replace(/\/$/, '') + '/?ind=' + cod : ''; }
+    function codigoNovo(tutor) {
+      var base = String(tutor || '').split(' ')[0].normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 10) || 'AMIGO', n = 10 + semente(tutor) % 90;
+      while (clientes.some(function (c) { return c.codigo === base + n; })) n = n >= 99 ? 10 : n + 1;
+      return base + n;
+    }
+    // aba Clientes: um cliente por WhatsApp (como o cadastro)
+    var clientes = [];
+    pets.forEach(function (p) {
+      var c = clientes.filter(function (x) { return x.whats === p.whats; })[0];
+      if (!c) { c = { id: 'C' + ('000' + (clientes.length + 1)).slice(-4), tutor: p.tutor, apelido: p.apelido, whats: p.whats, cadastradoEm: mais(hoje, -(120 + semente(p.tutor) % 200)),
+        origem: '', origemDetalhe: '', indicadoPor: '', codigo: '' }; clientes.push(c); }
+      p.idCliente = c.id;
+    });
+    function cliPorId(id) { return clientes.filter(function (c) { return c.id === id; })[0]; }
+    // C0001 Maria · C0002 João · C0003 Ana · C0004 Carlos · C0005 Paulo · C0006 Fernanda · C0007 Roberto · C0008 Cláudia · C0009 Marcos · C0010 Beatriz · C0011 Rafael
+    var ORIG = { C0001: ['Instagram'], C0002: ['Passou na frente'], C0003: ['Google'], C0004: ['Facebook'], C0005: ['Instagram'], C0007: ['Outro', 'Rádio'], C0008: ['Instagram'],
+      C0009: ['Indicação', 'MARIA DA SILVA', 'C0001', 40], C0010: ['Indicação', 'MARIA DA SILVA', 'C0001', 25], C0011: ['Indicação', 'ANA <B>SOUZA</B>', 'C0003', 2] };
+    clientes.forEach(function (c) {
+      var o = ORIG[c.id] || [];
+      c.origem = o[0] || ''; c.origemDetalhe = o[1] || ''; c.indicadoPor = o[2] || '';
+      if (o[3]) c.cadastradoEm = mais(hoje, -o[3]);
+      if (c.id !== 'C0006') c.codigo = codigoNovo(c.tutor); // Fernanda sem código: o painel pede (agenda.linkIndicacao)
+    });
+    // mais histórico: faltas (Atenção), visitas (bom p/ Clube) e um plano no último banho (4/4)
+    novo(semDomingo(mais(hoje, -50)), '09:00', petD('P0002'), serv('900'), { etapa: 'Faltou', pagamento: 'Pix' });
+    novo(semDomingo(mais(hoje, -80)), '10:00', petD('P0002'), serv('900'), { etapa: 'Faltou', pagamento: 'Pix' });
+    passado(12, '09:00', 'P0007', '900', { resp: 'Júlia' });
+    passado(30, '09:00', 'P0007', '900', { resp: 'Ana', indicacoes: ['Irritação no olho'] });
+    passado(26, '08:00', 'P0004', '940', { resp: 'Júlia', pagamento: 'Dinheiro' });
+    novo(semDomingo(mais(hoje, -60)), '08:00', petD('P0004'), serv('940'), { etapa: 'Cancelado', pagamento: 'Dinheiro' });
+    passado(70, '08:00', 'P0001', '912', { resp: 'Ana' });
+    passado(45, '08:00', 'P0001', '912', { resp: 'Júlia', indicacoes: ['Alergia'] });
+    (function () { // Bela: Clube Essencial semanal, banhos 1–3 feitos, o 4º (último) hoje
+      var ini = mais(hoje, -21);
+      for (var i = 0; i < 4; i++) {
+        var d = mais(ini, i * 7), h = i === 3 ? '10:20' : '08:30';
+        novo(d, h, petD('P0006'), { codigo: '', servico: 'Clube Essencial semanal (banho ' + (i + 1) + ' de 4)', preco: i ? 0 : 235, tipo: 'Base' },
+          { plano: 'PL0009', banhoPlano: (i + 1) + '/4', tipoPlano: 'Clube', validade: mais(ini, 29), etapa: 'Finalizado', resp: 'Ana', pulgas: 'Não', pagamento: i ? '' : 'Pix',
+            chegou: carimbo(d, h), inicio: carimbo(d, h), finalizado: carimbo(d, hm(min(h) + 60)), pago: i ? '' : carimbo(d, hm(min(h) + 70)) });
+      }
+    })();
+    // Toby (indicado pela Ana): 1º banho hoje; ao finalizar libera a hidratação da Ana
+    novo(hoje, '10:40', petD('P0012'), serv('900'), { obs: 'Agendado pelo cliente.', pulgas: 'Não', pagamento: 'Pix', estadoCliente: 'Normal' });
+
+    // aba Prêmios
+    var premios = [
+      { id: 'PR0001', tipo: 'Indicado', idCliente: 'C0009', premio: 'Higienização bucal grátis', outroId: 'C0001', outroNome: 'MARIA DA SILVA', liberadoEm: mais(hoje, -40), situacao: 'Usado', usadoEm: carimbo(mais(hoje, -35), '09:10') },
+      { id: 'PR0002', tipo: 'Indicou', idCliente: 'C0001', premio: 'Hidratação grátis', outroId: 'C0009', outroNome: 'MARCOS DIAS', liberadoEm: mais(hoje, -35), situacao: 'Liberado', avisadoEm: carimbo(mais(hoje, -35), '11:00') },
+      { id: 'PR0003', tipo: 'Indicado', idCliente: 'C0010', premio: 'Higienização bucal grátis', outroId: 'C0001', outroNome: 'MARIA DA SILVA', liberadoEm: mais(hoje, -25), situacao: 'Usado', usadoEm: carimbo(mais(hoje, -20), '14:10') },
+      { id: 'PR0004', tipo: 'Indicou', idCliente: 'C0001', premio: 'Hidratação grátis', outroId: 'C0010', outroNome: 'BEATRIZ LIMA', liberadoEm: mais(hoje, -20), situacao: 'Liberado', avisadoEm: '' },
+      { id: 'PR0005', tipo: 'Indicado', idCliente: 'C0011', premio: 'Higienização bucal grátis', outroId: 'C0003', outroNome: 'ANA <B>SOUZA</B>', liberadoEm: mais(hoje, -2), situacao: 'Liberado', avisadoEm: '' },
+      { id: 'PR0006', tipo: 'Indicou', idCliente: 'C0003', premio: 'Hidratação grátis', outroId: 'C0099', outroNome: 'JOSÉ ANTIGO', liberadoEm: mais(hoje, -90), situacao: 'Liberado', avisadoEm: carimbo(mais(hoje, -90), '10:00') }
+    ];
+    premios.forEach(function (x) { x.validoAte = mais(x.liberadoEm, 60); x.usadoEm = x.usadoEm || ''; x.idAgendamento = x.idAgendamento || ''; x.avisadoEm = x.avisadoEm || ''; });
+    var seqPremio = premios.length;
+    function sitEf(x) { return x.situacao === 'Liberado' && x.validoAte < hoje ? 'Expirado' : x.situacao; }
+    function petsDoCli(id) { return pets.filter(function (p) { return p.idCliente === id; }); }
+    function premioPub(x) {
+      var cl = cliPorId(x.idCliente) || {}, ps = petsDoCli(cl.id);
+      var ult = ags.filter(function (a) { return a.etapa === 'Finalizado' && ps.some(function (p) { return p.id === a.idPet; }); }).sort(function (a, b) { return (b.data + b.hora).localeCompare(a.data + a.hora); })[0];
+      var pet = ult ? petD(ult.idPet) : ps[0] || {};
+      return { id: x.id, idCliente: cl.id || x.idCliente, cliente: cl.tutor || '', apelido: cl.apelido || '', whats: cl.whats || '', tipo: x.tipo, premio: x.premio, outroId: x.outroId,
+        outroNome: x.outroNome, liberadoEm: x.liberadoEm, validoAte: x.validoAte, situacao: sitEf(x), usadoEm: x.usadoEm, idAgendamento: x.idAgendamento, avisadoEm: x.avisadoEm,
+        pet: { id: pet.id || '', nome: pet.nome || '', sexo: pet.sexo || '' }, link: linkInd(cl.codigo) };
+    }
+    function cliPub(cl) {
+      if (!cl) return null;
+      var ind = cliPorId(cl.indicadoPor);
+      return { id: cl.id, tutor: cl.tutor, origem: cl.origem, origemDetalhe: cl.origemDetalhe, indicadoPor: cl.indicadoPor, indicadoPorNome: ind ? ind.tutor : '',
+        cadastradoEm: cl.cadastradoEm, codigoIndicacao: cl.codigo, linkIndicacao: linkInd(cl.codigo),
+        premios: premios.filter(function (x) { return x.idCliente === cl.id; }).map(premioPub) };
+    }
+    /** Agendamento público v4: + sexo, idCliente, link de indicação, totalCobrar, prêmios. */
+    function pub(a) {
+      var c = JSON.parse(JSON.stringify(a)), p = petD(a.idPet) || {}, cl = cliPorId(p.idCliente) || {};
+      c.sexo = p.sexo || ''; c.idCliente = cl.id || ''; c.codigoIndicacao = cl.codigo || ''; c.linkIndicacao = linkInd(cl.codigo);
+      c.valorIndicacoes = vendidas(a); c.totalCobrar = num(a.total) + c.valorIndicacoes;
+      c.premios = premios.filter(function (x) { return x.idCliente === cl.id && sitEf(x) === 'Liberado'; }).map(function (x) { return { id: x.id, premio: x.premio, validoAte: x.validoAte }; });
+      c.premiosUsados = a.premiosUsados || [];
+      return c;
+    }
+    function temFinalizado(idCli) { var ids = petsDoCli(idCli).map(function (p) { return p.id; }); return ags.some(function (a) { return a.etapa === 'Finalizado' && ids.indexOf(a.idPet) >= 0; }); }
+    function clientesDemo() {
+      var h182 = mais(hoje, -182), h60 = mais(hoje, -60);
+      function soma(l) { return l.reduce(function (t, a) { return t + num(a.total) + vendidas(a); }, 0); }
+      var lista = clientes.map(function (c) {
+        var ps = petsDoCli(c.id), ids = ps.map(function (p) { return p.id; });
+        var meus = ags.filter(function (a) { return ids.indexOf(a.idPet) >= 0; });
+        var fins = meus.filter(function (a) { return a.etapa === 'Finalizado' && a.data <= hoje; });
+        var jan = meus.filter(function (a) { return a.data >= h182 && a.data <= hoje; });
+        var datas = []; fins.forEach(function (a) { if (datas.indexOf(a.data) < 0) datas.push(a.data); }); datas.sort();
+        var ult = datas[datas.length - 1] || '', ach = 0, vend = 0;
+        fins.forEach(function (a) { ach += (a.indicacoes || []).length; var s = a.indicacoesSituacao || {}; for (var k in s) if (s[k].situacao === 'Vendeu') vend++; });
+        var clube = meus.some(function (a) { return a.plano && a.validade >= hoje && ativoD(a); });
+        var visitas60 = fins.filter(function (a) { return !a.plano && a.data >= h60; }).length;
+        var indicados = clientes.filter(function (x) { return x.indicadoPor === c.id; }), ind = cliPorId(c.indicadoPor);
+        return { idCliente: c.id, tutor: c.tutor, apelido: c.apelido, whats: c.whats, cadastradoEm: c.cadastradoEm,
+          pets: ps.map(function (p) { return { id: p.id, nome: p.nome, sexo: p.sexo, porte: p.porte }; }),
+          selo: 'Bronze', motivoSelo: '', totalGasto: soma(fins), gasto6m: soma(fins.filter(function (a) { return a.data >= h182; })),
+          visitas6m: fins.filter(function (a) { return a.data >= h182; }).length, visitas60: visitas60,
+          faltas6m: jan.filter(function (a) { return a.etapa === 'Faltou'; }).length, cancelamentos6m: jan.filter(function (a) { return a.etapa === 'Cancelado'; }).length, _n: jan.length,
+          indicacoesProdutos: { achadas: ach, vendidas: vend },
+          intervaloMedio: datas.length >= 2 ? Math.round((dataDe(ult) - dataDe(datas[0])) / 864e5 / (datas.length - 1)) : 0,
+          ultimaVisita: ult, diasSemVir: ult ? Math.round((dataDe(hoje) - dataDe(ult)) / 864e5) : 0,
+          futuro: meus.some(function (a) { return a.data >= hoje && ativoD(a) && a.etapa !== 'Finalizado'; }),
+          clube: clube, bomClube: visitas60 >= 3 && !clube, sumido: false,
+          origem: c.origem, origemDetalhe: c.origemDetalhe, indicadoPor: c.indicadoPor, indicadoPorNome: ind ? ind.tutor : '',
+          indicou: { total: indicados.length, vieram: indicados.filter(function (x) { return temFinalizado(x.id); }).length },
+          premios: premios.filter(function (x) { return x.idCliente === c.id && sitEf(x) === 'Liberado'; }).length,
+          codigoIndicacao: c.codigo, linkIndicacao: linkInd(c.codigo) };
+      });
+      var comGasto = lista.filter(function (x) { return x.gasto6m > 0; }).sort(function (a, b) { return b.gasto6m - a.gasto6m; });
+      var ouros = comGasto.slice(0, Math.ceil(comGasto.length * 0.2)).map(function (x) { return x.idCliente; });
+      lista.forEach(function (x) {
+        var taxa = x._n ? x.cancelamentos6m / x._n : 0;
+        if (x.faltas6m >= 2 || (taxa > 0.3 && x._n >= 2)) { x.selo = 'Atenção'; x.motivoSelo = x.faltas6m >= 2 ? x.faltas6m + ' faltas em 6 meses' : Math.round(taxa * 100) + '% de cancelamentos em 6 meses'; }
+        else if (ouros.indexOf(x.idCliente) >= 0 && !x.faltas6m) { x.selo = 'Ouro'; x.motivoSelo = 'entre os 20% que mais gastaram em 6 meses, sem faltas'; }
+        else if (x.visitas6m >= 2 && x.faltas6m <= 1) { x.selo = 'Prata'; x.motivoSelo = x.visitas6m + ' visitas em 6 meses'; }
+        else { x.selo = 'Bronze'; x.motivoSelo = x.visitas6m ? 'menos de 2 visitas em 6 meses' : 'ainda não veio'; }
+        x.sumido = (x.selo === 'Ouro' || x.selo === 'Prata') && x.intervaloMedio > 0 && x.diasSemVir > 1.5 * x.intervaloMedio && !x.futuro;
+        delete x._n;
+      });
+      return lista.sort(function (a, b) { return b.gasto6m - a.gasto6m || a.tutor.localeCompare(b.tutor); });
+    }
+    function origensDemo(cls) {
+      var o = {};
+      cls.forEach(function (x) { if (!x.totalGasto) return; var k = x.origem || 'Não informado'; o[k] = o[k] || { origem: k, novos: 0, faturamento: 0 }; o[k].novos++; o[k].faturamento += x.gasto6m; });
+      return Object.keys(o).map(function (k) { return o[k]; });
+    }
+    function indicClientesDemo(cls, de, ate) {
+      var ind = cls.filter(function (x) { return x.indicadoPor; }), vieram = ind.filter(function (x) { return x.totalGasto > 0; });
+      return { cadastros: ind.length, vieram: vieram.length, conversao: ind.length ? vieram.length / ind.length : 0, faturamento: vieram.reduce(function (t, x) { return t + x.gasto6m; }, 0),
+        premiosLiberados: premios.filter(function (x) { return x.liberadoEm >= mais(de, -60) && x.liberadoEm <= ate; }).length, premiosUsados: premios.filter(function (x) { return x.situacao === 'Usado'; }).length,
+        top: cls.filter(function (x) { return x.indicou.total; }).sort(function (a, b) { return b.indicou.total - a.indicou.total; }).slice(0, 5)
+          .map(function (x) { return { idCliente: x.idCliente, tutor: x.tutor, indicou: x.indicou.total, vieram: x.indicou.vieram }; }) };
+    }
+    // dono.detalhe: a lista por trás de cada card (dados de mentira do próprio demo)
+    function detalheDemo(card, de, ate) {
+      if (ate < de) { var t0 = de; de = ate; ate = t0; }
+      var per = ags.filter(function (a) { return a.data >= de && a.data <= ate; }).sort(function (a, b) { return (a.data + a.hora).localeCompare(b.data + b.hora); });
+      var fins = per.filter(function (a) { return a.etapa === 'Finalizado'; });
+      function C(l) { return l.map(function (x) { var p = x.split(':'); return { k: p[0], rot: p[1], tipo: p[2] || 'texto' }; }); }
+      function base(a) { var p = petD(a.idPet) || {}; return { data: a.data, hora: a.hora, pet: a.pet, tutor: a.tutor, servico: a.servico, whats: a.whats, pagamento: a.pagamento, responsavel: a.responsavel, _p: p }; }
+      var T = {
+        faturamento: ['Faturamento', C(['data:Data:data', 'hora:Hora', 'pet:Pet', 'tutor:Tutor', 'servico:Serviço', 'total:Total:reais', 'produtos:Produtos:reais', 'pagamento:Pagamento', 'situacao:Situação']),
+          fins.map(function (a) { var x = base(a); x.total = num(a.total); x.produtos = vendidas(a); x.situacao = a.pagoEm ? 'Pago' : 'A receber'; return x; })],
+        recebido: ['Recebido', C(['data:Data:data', 'pet:Pet', 'tutor:Tutor', 'servicos:Serviços:reais', 'produtos:Produtos:reais', 'total:Total:reais', 'pagamento:Pagamento', 'pagoEm:Pago em:dataHora']),
+          per.filter(function (a) { return a.pagoEm; }).map(function (a) { var x = base(a); x.servicos = num(a.total); x.produtos = vendidas(a); x.total = x.servicos + x.produtos; x.pagoEm = a.pagoEm; return x; })],
+        valorMedio: ['Valor por atendimento', C(['data:Data:data', 'pet:Pet', 'tutor:Tutor', 'servico:Serviço', 'total:Total:reais']),
+          fins.map(function (a) { var x = base(a); x.total = num(a.total); return x; }).sort(function (a, b) { return b.total - a.total; })],
+        faltas: ['Faltas e cancelamentos', C(['data:Data:data', 'hora:Hora', 'pet:Pet', 'tutor:Tutor', 'etapa:Etapa', 'whats:WhatsApp:whats']),
+          ags.filter(function (a) { return a.data >= mais(de, -90) && a.data <= ate && (a.etapa === 'Faltou' || a.etapa === 'Cancelado'); }).map(function (a) { var x = base(a); x.etapa = a.etapa; return x; })],
+        clientes: ['Clientes atendidos', C(['tutor:Tutor', 'whats:WhatsApp:whats', 'primeiroBanho:1º banho:data', 'novo:Novo?', 'origem:Origem', 'origemDetalhe:Detalhe', 'gasto:Gasto:reais']),
+          clientesDemo().filter(function (c) { return per.some(function (a) { return a.etapa === 'Finalizado' && (petD(a.idPet) || {}).idCliente === c.idCliente; }); }).map(function (c) {
+            var ids = c.pets.map(function (p) { return p.id; }), pri = ags.filter(function (a) { return a.etapa === 'Finalizado' && ids.indexOf(a.idPet) >= 0; }).map(function (a) { return a.data; }).sort()[0];
+            return { tutor: c.tutor, whats: c.whats, primeiroBanho: pri, novo: pri >= de ? 'Novo' : 'Voltou', origem: c.origem || 'Não informado', origemDetalhe: c.origemDetalhe, gasto: c.gasto6m };
+          })],
+        clube: ['Planos ativos', C(['pet:Pet', 'tutor:Tutor', 'plano:Plano', 'banhos:Banhos', 'proximo:Próximo:data', 'validoAte:Válido até:data', 'whats:WhatsApp:whats']),
+          (function () {
+            var vistos = {}, out = [];
+            ags.filter(function (a) { return a.plano && a.validade >= de && ativoD(a); }).forEach(function (a) {
+              if (vistos[a.plano]) return; vistos[a.plano] = 1;
+              var l = ags.filter(function (b) { return b.plano === a.plano; }), feitos = l.filter(function (b) { return b.etapa === 'Finalizado'; }).length;
+              var prox = l.filter(function (b) { return b.data >= hoje && b.etapa !== 'Finalizado' && ativoD(b); }).map(function (b) { return b.data; }).sort()[0] || '';
+              out.push({ pet: a.pet, tutor: a.tutor, plano: a.plano + ' · ' + a.servico.replace(/\s*\(banho.*$/, ''), banhos: feitos + '/' + l.length, proximo: prox, validoAte: a.validade, whats: a.whats });
+            });
+            return out;
+          })()],
+        chegada: ['Chegada', C(['data:Data:data', 'hora:Hora', 'chegouEm:Chegou:dataHora', 'atrasoMin:Atraso:min', 'pet:Pet', 'tutor:Tutor']),
+          per.filter(function (a) { return a.chegouEm; }).map(function (a) { var x = base(a); x.chegouEm = a.chegouEm; x.atrasoMin = Math.max(0, min(horaDe(a.chegouEm)) - min(a.hora)); return x; })],
+        fila: ['Fila', C(['data:Data:data', 'chegouEm:Chegou:dataHora', 'inicioEm:Começou:dataHora', 'esperaMin:Espera:min', 'pet:Pet', 'responsavel:Responsável']),
+          per.filter(function (a) { return a.chegouEm && a.inicioEm; }).map(function (a) { var x = base(a); x.chegouEm = a.chegouEm; x.inicioEm = a.inicioEm; x.esperaMin = Math.max(0, min(horaDe(a.inicioEm)) - min(horaDe(a.chegouEm))); return x; })],
+        avaliacoes: ['Avaliações', C(['data:Data:data', 'pet:Pet', 'tutor:Tutor', 'nota:Nota:nota', 'comentario:Comentário', 'whats:WhatsApp:whats']),
+          respostas.map(function (x) { var p = petD(x.idPet) || {}; return { data: x.data, pet: x.pet, tutor: x.tutor, nota: x.nota, comentario: x.comentario, whats: p.whats || '' }; })],
+        indicacoesVendidas: ['Indicações (achado → venda)', C(['data:Data:data', 'pet:Pet', 'tutor:Tutor', 'achado:Achado', 'oferta:Oferta', 'situacao:Situação', 'valor:Valor:reais', 'codigo:Código Zetta']),
+          (function () {
+            var out = [];
+            ags.filter(function (a) { return a.data >= mais(de, -30) && a.data <= ate && (a.indicacoes || []).length; }).forEach(function (a) {
+              a.indicacoes.forEach(function (ach) {
+                var s = (a.indicacoesSituacao || {})[ach] || {}, of = cfg.indicacoes.filter(function (y) { return y.achado === ach; })[0];
+                out.push({ data: a.data, pet: a.pet, tutor: a.tutor, achado: ach, oferta: of ? of.oferta : '', situacao: s.situacao || 'Oferecer', valor: num(s.valor), codigo: '' });
+              });
+            });
+            return out;
+          })()],
+        indicacoesClientes: ['Indicações de clientes', C(['indicado:Indicado', 'cadastradoEm:Cadastro:data', 'indicador:Quem indicou', 'primeiroBanho:1º banho:data', 'gasto:Gasto:reais', 'premioIndicador:Prêmio de quem indicou']),
+          clientes.filter(function (c) { return c.indicadoPor; }).map(function (c) {
+            var ids = petsDoCli(c.id).map(function (p) { return p.id; }), pri = ags.filter(function (a) { return a.etapa === 'Finalizado' && ids.indexOf(a.idPet) >= 0; }).map(function (a) { return a.data; }).sort()[0] || '';
+            var pr = premios.filter(function (x) { return x.tipo === 'Indicou' && x.outroId === c.id; })[0], cx = clientesDemo().filter(function (y) { return y.idCliente === c.id; })[0];
+            return { indicado: c.tutor, cadastradoEm: c.cadastradoEm, indicador: (cliPorId(c.indicadoPor) || {}).tutor || '', primeiroBanho: pri, gasto: cx ? cx.totalGasto : 0,
+              premioIndicador: pr ? sitEf(pr) : 'aguardando 1º banho' };
+          })]
+      };
+      var d = T[card];
+      if (!d) return { ok: false, erro: 'Card inválido.' };
+      var linhas = d[2].map(function (x) { delete x._p; return x; });
+      return { ok: true, card: card, titulo: d[0], periodo: { de: de, ate: ate }, colunas: d[1], linhas: linhas.slice(0, 500), total: linhas.length };
+    }
+    function remarcarLivres(ag, data) {
+      var et = ag.etapa; ag.etapa = 'Cancelado'; // não conta ele mesmo como ocupado
+      var l = livres(data, num(ag.duracao) || 30, num(ag.desembolo) > 0);
+      ag.etapa = et; return l;
     }
 
     function resp(o) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(o))); }, 350); }); }
@@ -4217,7 +5244,7 @@
               pets: pets.map(function (p) { var x = JSON.parse(JSON.stringify(p)); x.fatores = iniciais(p); return x; }),
               servicos: servicos,
               agendamentos: ags.filter(function (a) { return a.data >= c.data && a.data <= ate; })
-                .sort(function (a, b) { return a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora); }),
+                .sort(function (a, b) { return a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora); }).map(pub),
               fechados: fechadosPeriodo(c.data, nd), conflitos: conflitosDemo(), esperaContagem: esperaContagem(c.data, nd), versao: 1 });
           case 'agenda.horarios':
             if (!sv) return resp({ ok: false, erro: 'Serviço inválido para o porte deste pet.' });
@@ -4233,7 +5260,7 @@
             var a = novo(c.data, c.hora, pet, sv, { resp: c.responsavel, obs: c.obs, fatores: c.fatores, extras: c.extras,
               pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : '', pedido: String(c.pedido || '').slice(0, 300), pagamento: c.pagamento });
             pet.estadoLoja = t.fatores.estado; // como a coluna Q da aba Pets
-            return resp({ ok: true, agendamento: a, mensagem: mensagemDe(a) });
+            return resp({ ok: true, agendamento: pub(a), mensagem: mensagemDe(pub(a)) });
           case 'agenda.etapa':
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
@@ -4246,8 +5273,19 @@
               ag.finalizadoEm = agora();
               var nomes = cfg.indicacoes.map(function (x) { return x.achado; });
               ag.indicacoes = (c.indicacoes || []).filter(function (x) { return nomes.indexOf(x) >= 0; });
+              // v4: 1º banho de um indicado libera a hidratação de quem indicou
+              var cl1 = cliPorId((petD(ag.idPet) || {}).idCliente), pl1 = null;
+              if (cl1 && cl1.indicadoPor && cliPorId(cl1.indicadoPor)) {
+                var outrosF = ags.filter(function (x) { return x !== ag && x.etapa === 'Finalizado' && (petD(x.idPet) || {}).idCliente === cl1.id; }).length;
+                if (!outrosF && !premios.some(function (x) { return x.tipo === 'Indicou' && x.outroId === cl1.id; })) {
+                  pl1 = { id: 'PR' + ('000' + (++seqPremio)).slice(-4), tipo: 'Indicou', idCliente: cl1.indicadoPor, premio: 'Hidratação grátis', outroId: cl1.id, outroNome: cl1.tutor,
+                    liberadoEm: hoje, validoAte: mais(hoje, 60), situacao: 'Liberado', usadoEm: '', idAgendamento: '', avisadoEm: '', liberouAg: ag.id };
+                  premios.push(pl1);
+                }
+              }
+              return resp({ ok: true, agendamento: pub(ag), premioLiberado: pl1 ? premioPub(pl1) : null });
             }
-            return resp({ ok: true, agendamento: ag });
+            return resp({ ok: true, agendamento: pub(ag), premioLiberado: null });
           case 'agenda.lembrado':
             (c.ids || []).forEach(function (id) { var x = acha(id); if (x) x.lembradoEm = agora(); });
             return resp({ ok: true });
@@ -4262,7 +5300,7 @@
             if (c.pago === true) ag.pagoEm = agora();
             if (c.pago === false) ag.pagoEm = '';
             ag.total = num(ag.preco) + num(ag.valorExtras) + num(ag.desembolo);
-            return resp({ ok: true, agendamento: ag });
+            return resp({ ok: true, agendamento: pub(ag) });
           case 'agenda.cancelar':
           case 'agenda.faltou':
             var alvo = acha(c.id);
@@ -4310,7 +5348,7 @@
             ag.indicacoesSituacao = ag.indicacoesSituacao || {};
             if (c.situacao === 'Oferecer') delete ag.indicacoesSituacao[c.achado];
             else ag.indicacoesSituacao[c.achado] = { situacao: c.situacao, valor: c.situacao === 'Vendeu' ? num(c.valor) : 0 };
-            return resp({ ok: true, agendamento: ag });
+            return resp({ ok: true, agendamento: pub(ag) });
           case 'agenda.retorno':
             return resp({ ok: true, pets: retornoDemo() });
           case 'agenda.retornoChamado':
@@ -4337,11 +5375,106 @@
             if (!po) return resp({ ok: false, erro: 'Pet não encontrado.' });
             po.obsLoja = String(c.texto || '').slice(0, 500);
             return resp({ ok: true });
+          // ---------- v4 ----------
+          case 'agenda.esperaAdd':
+            if (!pet) return resp({ ok: false, erro: 'Pet não encontrado. Atualize a página.' });
+            if (!sv) return resp({ ok: false, erro: 'Serviço inválido para o porte deste pet.' });
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(c.data || '') || c.data < hoje) return resp({ ok: false, erro: 'Escolha um dia de hoje em diante.' });
+            if (!aberto(c.data) || fechamentosDia(c.data).some(function (f) { return !f.inicio; })) return resp({ ok: false, erro: 'A loja está fechada neste dia.' });
+            if (['Manhã', 'Tarde', 'Qualquer'].indexOf(c.periodo) < 0) return resp({ ok: false, erro: 'Período inválido.' });
+            var jaE = espera.filter(function (x) { return x.idPet === pet.id && x.data === c.data && (x.situacao === 'Esperando' || x.situacao === 'Avisado'); })[0];
+            if (jaE) { jaE.periodo = c.periodo; jaE.codigo = sv.codigo; jaE.servico = sv.servico; jaE.obs = String(c.obs || '').slice(0, 200); return resp({ ok: true, id: jaE.id, atualizado: true }); }
+            var idE = 'E' + ('000' + (espera.length + 1)).slice(-4);
+            espera.push({ id: idE, criadoEm: agora(), whats: pet.whats, idPet: pet.id, pet: pet.nome, tutor: pet.tutor, codigo: sv.codigo, servico: sv.servico, data: c.data,
+              periodo: c.periodo, situacao: 'Esperando', avisadoEm: '', origem: 'equipe', obs: String(c.obs || '').slice(0, 200) });
+            return resp({ ok: true, id: idE });
+          case 'agenda.clientes':
+            return resp({ ok: true, hoje: hoje, clientes: clientesDemo() });
+          case 'agenda.clienteOrigem':
+            var clo = cliPorId(c.idCliente);
+            if (!clo) return resp({ ok: false, erro: 'Cliente não encontrado.' });
+            if (c.origem && cfg.origens.indexOf(c.origem) < 0) return resp({ ok: false, erro: 'Origem inválida.' });
+            if (c.indicadoPor && c.indicadoPor === clo.id) return resp({ ok: false, erro: 'O cliente não pode indicar a si mesmo.' });
+            if (c.indicadoPor && !cliPorId(c.indicadoPor)) return resp({ ok: false, erro: 'Cliente que indicou não encontrado.' });
+            clo.origem = c.origem || ''; clo.origemDetalhe = c.origem ? String(c.detalhe || '').slice(0, 80) : '';
+            if (c.origem === 'Indicação' && c.indicadoPor) {
+              clo.indicadoPor = c.indicadoPor; clo.origemDetalhe = cliPorId(c.indicadoPor).tutor;
+              if (!temFinalizado(clo.id) && !premios.some(function (x) { return x.tipo === 'Indicado' && x.idCliente === clo.id; }))
+                premios.push({ id: 'PR' + ('000' + (++seqPremio)).slice(-4), tipo: 'Indicado', idCliente: clo.id, premio: 'Higienização bucal grátis', outroId: c.indicadoPor,
+                  outroNome: cliPorId(c.indicadoPor).tutor, liberadoEm: hoje, validoAte: mais(hoje, 60), situacao: 'Liberado', usadoEm: '', idAgendamento: '', avisadoEm: '' });
+            } else if (c.origem !== 'Indicação') clo.indicadoPor = '';
+            return resp({ ok: true, cliente: cliPub(clo) });
+          case 'agenda.linkIndicacao':
+            var cll = cliPorId(c.idCliente) || cliPorId((petD(c.idPet) || {}).idCliente);
+            if (!cll) return resp({ ok: false, erro: 'Cliente não encontrado.' });
+            if (!cll.codigo) cll.codigo = codigoNovo(cll.tutor);
+            return resp({ ok: true, idCliente: cll.id, codigo: cll.codigo, link: linkInd(cll.codigo) });
+          case 'agenda.premios':
+            return resp({ ok: true, itens: premios.filter(function (x) { return !c.situacao || sitEf(x) === c.situacao; })
+              .sort(function (a, b) { return b.liberadoEm.localeCompare(a.liberadoEm) || b.id.localeCompare(a.id); }).map(premioPub) });
+          case 'agenda.premioUsar':
+          case 'agenda.premioDesfazer':
+            ag = acha(c.id);
+            var prx = premios.filter(function (x) { return x.id === c.premio; })[0];
+            if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            if (!prx) return resp({ ok: false, erro: 'Prêmio não encontrado.' });
+            if (c.acao === 'agenda.premioUsar') {
+              if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
+              if (sitEf(prx) !== 'Liberado') return resp({ ok: false, erro: 'Este prêmio está ' + sitEf(prx).toLowerCase() + '.' });
+              if ((petD(ag.idPet) || {}).idCliente !== prx.idCliente) return resp({ ok: false, erro: 'Este prêmio é de outro cliente.' });
+              prx.situacao = 'Usado'; prx.usadoEm = agora(); prx.idAgendamento = ag.id;
+              ag.premiosUsados = (ag.premiosUsados || []).concat([{ id: prx.id, premio: prx.premio }]);
+            } else {
+              if (prx.idAgendamento !== ag.id) return resp({ ok: false, erro: 'Este prêmio não foi usado neste atendimento.' });
+              prx.situacao = 'Liberado'; prx.usadoEm = ''; prx.idAgendamento = '';
+              ag.premiosUsados = (ag.premiosUsados || []).filter(function (x) { return x.id !== prx.id; });
+            }
+            return resp({ ok: true, agendamento: pub(ag) });
+          case 'agenda.premioAvisado':
+            var pra = premios.filter(function (x) { return x.id === c.premio; })[0];
+            if (!pra) return resp({ ok: false, erro: 'Prêmio não encontrado.' });
+            pra.avisadoEm = agora();
+            return resp({ ok: true, avisadoEm: pra.avisadoEm });
+          case 'agenda.remarcarOpcoes':
+            ag = acha(c.id);
+            if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            if (ag.etapa === 'Finalizado') return resp({ ok: false, erro: 'Este atendimento já foi finalizado.' });
+            if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
+            var nd2 = Math.max(1, Math.min(10, +c.dias || 5)), diasR = [], sug = null;
+            for (var i2 = 0; i2 <= 60 && diasR.length < nd2; i2++) { var dR = mais(hoje, i2), hR = remarcarLivres(ag, dR); if (hR.length) diasR.push({ data: dR, horarios: hR }); }
+            if (ag.plano) {
+              for (var j2 = 1; j2 <= 60 && !sug; j2++) {
+                var dP = mais(ag.data, j2); if (dP < hoje) continue;
+                var hP = remarcarLivres(ag, dP); if (!hP.length) continue;
+                var alvoM = min(ag.hora), melhor = hP.slice().sort(function (x, y) { return Math.abs(min(x) - alvoM) - Math.abs(min(y) - alvoM); })[0];
+                sug = { data: dP, hora: hP.indexOf(ag.hora) >= 0 ? ag.hora : melhor };
+              }
+            } else if (diasR.length) sug = { data: diasR[0].data, hora: diasR[0].horarios[0] };
+            return resp({ ok: true, id: ag.id, duracao: num(ag.duracao), plano: !!ag.plano, sugestao: sug, dias: diasR });
+          case 'agenda.remarcar':
+            ag = acha(c.id);
+            if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            if (ag.etapa === 'Finalizado') return resp({ ok: false, erro: 'Este atendimento já foi finalizado.' });
+            if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
+            var fR = fechamentosDia(c.data || '').filter(function (f) { return !f.inicio; })[0];
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(c.data || '') || !aberto(c.data) || fR) return resp({ ok: false, erro: 'A loja está fechada neste dia (' + (fR ? fR.motivo : 'não atende') + ').' });
+            if (remarcarLivres(ag, c.data).indexOf(c.hora) < 0) return resp({ ok: false, erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
+            var deR = { data: ag.data, hora: ag.hora };
+            ag.data = c.data; ag.hora = c.hora; ag.fim = hm(min(c.hora) + (num(ag.duracao) || 30)); ag.lembradoEm = ''; ag.avisadoEm = '';
+            return resp({ ok: true, agendamento: pub(ag), de: deR });
+          case 'agenda.remarcarAvisado':
+            ag = acha(c.id);
+            if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            ag.avisadoEm = agora();
+            return resp({ ok: true, avisadoEm: ag.avisadoEm });
           case 'dono.entrar':
           case 'dono.numeros':
           case 'dono.aplicarTempos':
+          case 'dono.detalhe':
             if (c.pinDono !== '9999') return resp({ ok: false, donoInvalido: true, erro: 'Senha do dono errada. (teste: 9999)' });
             if (c.acao === 'dono.entrar') return resp({ ok: true });
+            if (c.acao === 'dono.detalhe') return resp(detalheDemo(c.card, c.de || hoje, c.ate || hoje));
+
             if (c.acao === 'dono.numeros') return resp(numerosDemo(c.de || hoje, c.ate || hoje));
             for (var pt in c.duracoes || {}) if (cfg.duracoes[pt] != null && num(c.duracoes[pt]) >= 10) cfg.duracoes[pt] = Math.round(num(c.duracoes[pt]));
             return resp({ ok: true });
