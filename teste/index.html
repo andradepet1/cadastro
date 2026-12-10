@@ -293,6 +293,9 @@
   .cartoes input:checked + span { background: var(--azul-claro); border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); color: var(--azul); }
   .cartoes input:checked + span svg { background: #fff; }
   .dica { font-size: 13px; color: var(--suave); margin: -4px 0 8px; }
+  /* v5: altura da lâmina (mesmos cartões do estado do pelo) */
+  .cartoes .selo-lam { display: block; margin-top: 6px; padding: 2px 6px; border-radius: 8px; background: var(--amarelo); color: var(--azul-escuro);
+    font-size: 11px; font-weight: 700; font-style: normal; line-height: 1.25; }
   .contador { text-align: right; font-size: 12px; color: var(--suave); margin-top: 4px; }
 
   /* avisos para o cliente */
@@ -585,10 +588,20 @@
           <label><input type="radio" name="agEstado" value="Muito embolado"><span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 12c3-3 6 2 4 4s-5-2-1-4 9 0 7 4-6 1-3-2 8-2 8 2-4 4-4 1 6-4 8 0M8 24c3-3 6 2 4 4s-5-2-1-4 9 0 7 4-6 1-3-2 8-2 8 2-4 4-4 1 6-4 8 0"/></svg><b>Muito embolado</b><small>Nós grudados na pele</small></span></label>
         </div>
       </fieldset>
+      <!-- v5: tosa completa / da raça / verão pedem a altura da lâmina (obrigatória) -->
+      <fieldset class="ag-sec" id="agLaminaBox" hidden><legend>Qual altura de pelo você prefere?</legend>
+        <p class="dica" id="agLaminaDica" hidden>Marcamos a lâmina 10 porque o pelo está muito embolado. Pode trocar.</p>
+        <div class="cartoes">
+          <label><input type="radio" name="agLamina" value="4"><span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14M16 30V12M22 30V14M28 30V12"/></svg><b>Lâmina 4</b><small>aprox. 1 cm · curtinho, ainda macio</small></span></label>
+          <label><input type="radio" name="agLamina" value="7"><span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V21M16 30V20M22 30V21M28 30V20"/></svg><b>Lâmina 7</b><small>aprox. 3 mm · bem curto</small></span></label>
+          <label><input type="radio" name="agLamina" value="10"><span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V26M16 30V25M22 30V26M28 30V25"/></svg><b>Lâmina 10</b><small>aprox. 1,5 mm · a mais baixa</small><em class="selo-lam">Recomendada para pelos embolados</em></span></label>
+        </div>
+      </fieldset>
       <fieldset class="ag-sec" id="agPulgasBox"><legend>Está com pulgas ou carrapatos?</legend>
         <div class="opcoes">
           <label><input type="radio" name="agPulgas" value="sim"><span>Sim</span></label>
           <label><input type="radio" name="agPulgas" value="nao"><span>Não</span></label>
+          <label><input type="radio" name="agPulgas" value="naosei"><span>Não sei</span></label>
         </div>
       </fieldset>
       <div class="ag-sec"><label for="agPedido">Algum pedido especial para este banho? <small>(opcional)</small></label>
@@ -809,13 +822,15 @@
     var ESTADOS = ['Normal', 'Embolado', 'Muito embolado'];
     // Mesmos preços da aba Serviços (Pequeno, Médio, Grande, Gigante) e mesmas regras do Agenda.gs (resumidas).
     var PORTES_D = ['Pequeno', 'Médio', 'Grande', 'Gigante'];
-    var AVULSOS = [['Banho', [35, 45, 65, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85]],
-      ['Banho + tosa na tesoura', [75, 85, 95]], ['Banho + tosa bebê', [85, 95, 100]]];
+    // v5: tosa na máquina e na tesoura saem; tosa completa / da raça (+5) / verão (+10) pedem a altura da lâmina
+    var AVULSOS = [['Banho', [35, 45, 65, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa completa', [60, 70, 85], true],
+      ['Banho + tosa da raça', [65, 75, 90], true], ['Banho + tosa verão', [70, 80, 95], true], ['Banho + tosa bebê na tesoura', [85, 95, 100]]];
+    var LAMINAS_D = ['4', '7', '10'];
     var EXTRAS = [['Hidratação', [15, 20, 25, 30]], ['Corte de unha', [10, 10, 15, 15]], ['Higienização dental', [10, 12, 15, 15]],
       ['Antipulgas e carrapaticida', [20, 25, 30, 35]]];
     var CLUBE = { Essencial: [[66, 85, 125, 145], [125, 160, 235, 270]], Cuidado: [[125, 145, 180, 199], [210, 245, 315, 350]], Completo: [[169, 189, 225], [259, 295, 365]] };
     var TODO = { Essencial: [], Cuidado: ['Corte de unha', 'Higienização dental'], Completo: ['Corte de unha', 'Higienização dental'] };
-    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa na máquina', 'Antipulgas e carrapaticida'] };
+    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa completa', 'Antipulgas e carrapaticida'] };
     var FILHOTE = { Pequeno: 95, 'Médio': 120 };
     var DUR = { Pequeno: 30, 'Médio': 40, Grande: 60, Gigante: 60 };
     var janelas = [[], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660], [840, 960]], [[480, 660]]];
@@ -830,7 +845,7 @@
     function efetivo(e) { var i = ESTADOS.indexOf(e); return i < 0 ? '' : ESTADOS[Math.min(i + 1, 2)]; }
     function servicos(p) {
       var porte = porteDe(p), i = PORTES_D.indexOf(porte), chow = /chow/i.test(p.raca || '');
-      var out = AVULSOS.map(function (s, n) { return { codigo: String(900 + i * 10 + n), servico: s[0], preco: s[1][i], pacote: false }; })
+      var out = AVULSOS.map(function (s, n) { return { codigo: String(900 + i * 10 + n), servico: s[0], preco: s[1][i], pacote: false, pedeLamina: !!s[2] }; })
         .filter(function (s) { return s.preco != null; });
       if (chow) out.push({ codigo: '950', servico: 'Banho (Chow Chow)', preco: 75, pacote: false });
       return out.sort(function (a, b) { return a.preco - b.preco; });
@@ -847,11 +862,11 @@
           if (preco == null) return; // Completo Gigante: não existe
           var nome = 'Clube ' + nv + ' ' + fq;
           out.push({ codigo: slug(nome + ' ' + porte), servico: nome, preco: preco, clube: true, filhote: false, nivel: nv, freq: fq,
-            banhos: f ? 4 : 2, repetir: f ? 7 : 14, todo: TODO[nv], umaVez: UMAVEZ[nv] });
+            banhos: f ? 4 : 2, repetir: f ? 7 : 14, todo: TODO[nv], umaVez: UMAVEZ[nv], pedeLamina: false });
         });
       });
       if (FILHOTE[porte]) out.push({ codigo: slug('Pacote Filhote (3 banhos) ' + porte), servico: 'Pacote Filhote (3 banhos)', preco: FILHOTE[porte],
-        clube: false, filhote: true, nivel: '', freq: 'semanal', banhos: 3, repetir: 7, todo: [], umaVez: [] });
+        clube: false, filhote: true, nivel: '', freq: 'semanal', banhos: 3, repetir: 7, todo: [], umaVez: [], pedeLamina: false });
       return out;
     }
     // ----- feriados (mesma regra do feriadosDoAno_ do servidor) -----
@@ -1016,9 +1031,10 @@
         if (q.aceite !== true) return falha(new Error('Para contratar, marque "Li e concordo com as regras do clube".'));
         if (FORMAS.indexOf(q.pagamento) < 0) return falha(new Error('Escolha a forma de pagamento.'));
         if (ESTADOS.indexOf(q.estado) < 0) return falha(new Error('Conte como está o pelo hoje.'));
-        if (typeof q.pulgas !== 'boolean') return falha(new Error('Responda se está com pulgas ou carrapatos.'));
+        if ((typeof q.pulgas !== 'boolean' && q.pulgas !== 'naosei')) return falha(new Error('Responda se está com pulgas ou carrapatos.'));
         var x = acharPlano(q);
         if (x.erro) return falha(new Error(x.erro));
+        if ((x.s.pedeLamina && LAMINAS_D.indexOf(String(q.lamina || '')) < 0) || (q.lamina && LAMINAS_D.indexOf(String(q.lamina)) < 0)) return falha(new Error('Escolha a altura da lâmina.'));
         var pl = montarPlano(x, q);
         if (!pl.ok) return falha(new Error('Estas datas não estão livres: ' + pl.banhos.filter(function (b) { return !b.ok; }).map(function (b) { return b.n + 'º banho ' + ddmm(b.data) + ' (' + b.motivo.replace(/\.$/, '') + ')'; }).join('; ') + '. Troque o horário delas.'));
         var id = 'PL' + ('000' + (++db.seqPlano)).slice(-4);
@@ -1116,8 +1132,9 @@
       clienteAgendar: depois(function (q, ok, falha) {
         var x = achar(q);
         if (x.erro) return falha(new Error(x.erro));
-        if (typeof q.pulgas !== 'boolean') return falha(new Error('Responda se o ' + x.pet.nome + ' está com pulgas ou carrapatos.'));
+        if ((typeof q.pulgas !== 'boolean' && q.pulgas !== 'naosei')) return falha(new Error('Responda se o ' + x.pet.nome + ' está com pulgas ou carrapatos.'));
         if (FORMAS.indexOf(q.pagamento) < 0) return falha(new Error('Escolha a forma de pagamento.'));
+        if ((x.s.pedeLamina && LAMINAS_D.indexOf(String(q.lamina || '')) < 0) || (q.lamina && LAMINAS_D.indexOf(String(q.lamina)) < 0)) return falha(new Error('Escolha a altura da lâmina.'));
         var futuros = futurosAvulsos(x.pet.id);
         if (futuros >= 3) return falha(new Error(x.pet.nome + ' já tem ' + futuros + ' agendamentos marcados. Para marcar outro, fale com a loja pelo WhatsApp.'));
         guardarOrigem(x.c, q);
@@ -1129,7 +1146,7 @@
         var valorExtras = x.ex.reduce(function (t, e) { return t + e.preco; }, 0);
         ok({ ok: true, agendamento: { pet: x.pet.nome, data: q.data, hora: q.hora, servico: x.s.servico, preco: x.s.preco,
           extras: x.ex.map(function (e) { return { servico: e.servico, preco: e.preco }; }), valorExtras: valorExtras,
-          total: x.s.preco + valorExtras, pagamento: q.pagamento } });
+          total: x.s.preco + valorExtras, pagamento: q.pagamento, lamina: x.s.pedeLamina ? String(q.lamina) : '' } });
       }, 500)
     };
   }
@@ -1753,7 +1770,8 @@
     'Pix': '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l5 5-5 5-5-5zM16 18l5 5-5 5-5-5zM4 16l5-5 5 5-5 5zM18 16l5-5 5 5-5 5z"/></svg>'
   };
   var AG = { pet: null, serv: null, data: '', hora: '' };   // avulso
-  var DET = { estado: '', pulgas: null, pedido: '', extras: [] }; // detalhes deste banho
+  var DET = { estado: '', pulgas: null, pedido: '', extras: [], lamina: '', laminaManual: false }; // detalhes deste banho (v5: lâmina)
+  var LAMINA_TXT = { '4': 'Lâmina 4 · aprox. 1 cm', '7': 'Lâmina 7 · aprox. 3 mm', '10': 'Lâmina 10 · aprox. 1,5 mm' };
   var PAG = '', AGP = 1, AVISOS = [], seqHoras = 0;
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1801,7 +1819,7 @@
 
   function novoAgendamento() {
     AG = { pet: null, serv: null, data: '', hora: '' };
-    DET = { estado: '', pulgas: null, pedido: '', extras: [] };
+    DET = { estado: '', pulgas: null, pedido: '', extras: [], lamina: '', laminaManual: false };
     PAG = ''; AVISOS = [];
     seqHoras++;
     MODO = 'avulso'; PL = null; seqPl++;
@@ -1826,7 +1844,7 @@
 
   function escolherPet(p) {
     AG.pet = p; AG.serv = null; AG.hora = ''; AG.data = '';
-    DET = { estado: p.ultimoEstado || '', pulgas: null, pedido: '', extras: [] };
+    DET = { estado: p.ultimoEstado || '', pulgas: null, pedido: '', extras: [], lamina: '', laminaManual: false };
     AVISOS = [];
     seqHoras++;
     aviso('avisoAg', '');
@@ -1895,17 +1913,33 @@
   // ----- passo 2: detalhes deste banho -----
   function desenharDetalhes() {
     cada(document.querySelectorAll('input[name=agEstado]'), function (r) { r.checked = r.value === DET.estado; });
-    cada(document.querySelectorAll('input[name=agPulgas]'), function (r) { r.checked = DET.pulgas !== null && (r.value === 'sim') === DET.pulgas; });
+    cada(document.querySelectorAll('input[name=agPulgas]'), function (r) { r.checked = DET.pulgas !== null && r.value === (DET.pulgas === 'naosei' ? 'naosei' : DET.pulgas ? 'sim' : 'nao'); });
     $('agPedido').value = DET.pedido;
     $('agPedidoN').textContent = DET.pedido.length;
     $('agEstadoDica').hidden = !(AG.pet && AG.pet.ultimoEstado);
     cada($('agExtras').querySelectorAll('input'), function (c) { c.checked = DET.extras.indexOf(c.value) >= 0; });
+    desenharLamina();
   }
+  // v5: altura da lâmina (só nos serviços com pedeLamina). "Muito embolado" pré-marca a 10, sem trocar uma escolha do cliente.
+  function pedeLamina() { return MODO === 'clube' ? !!(PL && PL.serv && PL.serv.pedeLamina) : !!(AG.serv && AG.serv.pedeLamina); }
+  function preMarcarLamina() {
+    if (DET.laminaManual) return;
+    DET.lamina = DET.estado === 'Muito embolado' ? '10' : '';
+  }
+  function desenharLamina() {
+    preMarcarLamina();
+    $('agLaminaBox').hidden = !pedeLamina();
+    cada(document.querySelectorAll('input[name=agLamina]'), function (r) { r.checked = r.value === DET.lamina; });
+    $('agLaminaDica').hidden = !(DET.lamina === '10' && !DET.laminaManual);
+  }
+  cada(document.querySelectorAll('input[name=agLamina]'), function (r) {
+    r.addEventListener('change', function () { DET.lamina = r.value; DET.laminaManual = true; $('agLaminaDica').hidden = true; aviso('avisoAg', ''); });
+  });
   cada(document.querySelectorAll('input[name=agEstado]'), function (r) {
-    r.addEventListener('change', function () { DET.estado = r.value; aviso('avisoAg', ''); preCarregar(400); });
+    r.addEventListener('change', function () { DET.estado = r.value; aviso('avisoAg', ''); desenharLamina(); preCarregar(400); });
   });
   cada(document.querySelectorAll('input[name=agPulgas]'), function (r) {
-    r.addEventListener('change', function () { DET.pulgas = r.value === 'sim'; aviso('avisoAg', ''); });
+    r.addEventListener('change', function () { DET.pulgas = r.value === 'naosei' ? 'naosei' : r.value === 'sim'; aviso('avisoAg', ''); });
   });
   $('agPedido').addEventListener('input', function () {
     if (this.value.length > 300) this.value = this.value.slice(0, 300);
@@ -1935,6 +1969,7 @@
     $('agSub').textContent = ['', 'Escolha o pet e o serviço.', 'Conte como o pet está hoje.', 'Escolha o dia e o horário.', 'Confira o resumo e escolha como vai pagar.'][n];
     aviso('avisoAg', '');
     $('agExtrasBox').hidden = MODO === 'clube' || !(AG.pet && AG.pet.extras && AG.pet.extras.length);
+    if (n === 2) desenharLamina(); // v5
     if (n === 3) entrarDiaHora();
     if (n === 4) desenharResumo();
     atualizarBotoes();
@@ -1957,6 +1992,7 @@
     }
     if (n === 2) {
       if (!DET.estado) return 'Conte como está o pelo hoje.';
+      if (pedeLamina() && !DET.lamina) return 'Escolha a altura da lâmina.'; // v5
       if (DET.pulgas === null) return 'Responda se está com pulgas ou carrapatos.';
     }
     if (n === 3) {
@@ -2163,8 +2199,9 @@
       el('span', { class: 'val' }, [cheio ? el('s', { text: reais(cheio) }) : null, reais(valor), nota ? el('small', { text: nota }) : null])]);
   }
   function linhasDetalhes(dl, passo) {
+    if (pedeLamina() && DET.lamina) dl.appendChild(linha('Altura do pelo', LAMINA_TXT[DET.lamina] || 'Lâmina ' + DET.lamina, null, passo)); // v5
     dl.appendChild(linha('Pelo hoje', ESTADO_TXT[DET.estado] || DET.estado, null, passo));
-    dl.appendChild(linha('Pulgas ou carrapatos', DET.pulgas ? 'Sim' : 'Não'));
+    dl.appendChild(linha('Pulgas ou carrapatos', DET.pulgas === 'naosei' ? 'Não sei' : DET.pulgas ? 'Sim' : 'Não'));
     if (DET.pedido.trim()) dl.appendChild(linha('Pedido especial', DET.pedido.trim()));
   }
   function desenharResumo() {
@@ -2344,7 +2381,7 @@
   function pedidoPlano() {
     return { whatsapp: WHATS, idPet: AG.pet.id, codigo: PL.serv.codigo, data: PL.data, hora: PL.hora,
       extrasEm: PL.extrasEm, banhos: PL.trocas, filhote: PL.serv.filhote ? PL.filhote === true : undefined,
-      estado: DET.estado, pulgas: DET.pulgas, pedido: DET.pedido.trim().slice(0, 300) };
+      estado: DET.estado, pulgas: DET.pulgas, pedido: DET.pedido.trim().slice(0, 300), lamina: pedeLamina() ? DET.lamina : '' };
   }
 
   /** Pede ao servidor as datas do plano (e os horários livres do 1º dia). Resposta antiga é ignorada. */
@@ -2484,7 +2521,8 @@
     btn.disabled = true; btn.textContent = 'Agendando...';
     aviso('avisoAg', '');
     var pedido = comOrigem({ whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: AG.data, hora: AG.hora,
-      estado: DET.estado, pulgas: DET.pulgas, pedido: DET.pedido.trim().slice(0, 300), extras: DET.extras.slice(), pagamento: PAG });
+      estado: DET.estado, pulgas: DET.pulgas, pedido: DET.pedido.trim().slice(0, 300), extras: DET.extras.slice(), pagamento: PAG,
+      lamina: pedeLamina() ? DET.lamina : '' }); // v5
     chamar('clienteAgendar', pedido, function (r) {
       btn.disabled = false; atualizarBotoes();
       HC = {}; // a agenda mudou: horários guardados não valem mais
@@ -2507,12 +2545,14 @@
     $('agFeitoTit').textContent = 'Agendamento feito!';
     var itens = [linha('Pet', a.pet), linha('Dia e horário', dia + ' às ' + a.hora), linha('Serviço', a.servico, reais(a.preco))];
     extras.forEach(function (x) { itens.push(linha('Extra', x.servico, reais(x.preco))); });
+    if (a.lamina) itens.push(linha('Altura do pelo', LAMINA_TXT[a.lamina] || 'Lâmina ' + a.lamina)); // v5
     itens.push(linhaTotal(total));
     itens.push(linha('Forma de pagamento', pag + ' (na loja)'));
     recibo(itens);
     $('agFeitoSub').textContent = 'A loja vai confirmar pelo WhatsApp.';
     zap('Olá! Acabei de agendar pela página: ' + nomeProprio(a.pet) + ', ' + dia + ' às ' + a.hora + ', ' + a.servico +
       (extras.length ? ' + ' + extras.map(function (x) { return x.servico; }).join(', ') : '') +
+      (a.lamina ? ', lâmina ' + a.lamina : '') +
       ' (total ' + reais(total) + ', pagamento: ' + pag + '). Aguardo a confirmação.');
     mostrar(5);
   }

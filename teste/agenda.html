@@ -666,6 +666,46 @@
   .modal-caixa.detalhe { max-width: 980px; }
   .tabela td a.btn.zap { min-height: 32px; padding: 2px 8px; font-size: 13px; }
   .tabela td.quebra { white-space: normal; min-width: 140px; text-align: left; }
+
+  /* ===== v5 ===== */
+  @media (max-width: 420px) { .aba { font-size: 12px; } .aba .n { margin-left: 2px; } }
+  /* lâmina */
+  .selo.lamina { background: #1B1B2F; color: var(--amarelo); }
+  .lamina-box { margin-top: 14px; }
+  .lamina-ops { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) { .lamina-ops { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .lamina-op { flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 2px; background: #fff; color: var(--texto); border: 2px solid var(--borda); font-weight: 500; }
+  .lamina-op:hover { background: var(--azul-claro); border-color: var(--azul-claro); color: var(--texto); }
+  .lamina-op b { font-family: var(--titulo); color: var(--azul-escuro); font-size: 16px; }
+  .lamina-op small { color: var(--suave); font-size: 13px; font-weight: 400; }
+  .lamina-op .rec { margin-top: 4px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: #FFF1C2; color: #7a5200; }
+  .lamina-op.sel { background: var(--azul-claro); border-color: var(--azul); }
+  /* trava de dias passados / modo dono */
+  .selo.trava { background: #eceae2; color: var(--suave); }
+  button.dono-ed { background: #fff; color: var(--azul-escuro); border-color: var(--azul-escuro); border-style: dashed; }
+  button.dono-ed:hover { background: var(--azul-claro); color: var(--azul-escuro); border-color: var(--azul-escuro); }
+  .faixa-dono { background: #1B1B2F; color: var(--amarelo); }
+  .faixa-dono > div { max-width: 1680px; margin: 0 auto; padding: 6px 12px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+  .faixa-dono button { min-height: 32px; padding: 2px 12px; font-size: 13px; background: var(--amarelo); border-color: var(--amarelo); color: var(--azul-escuro); }
+  .faixa-dono button:hover { background: #fff; border-color: #fff; color: var(--azul-escuro); }
+  .nota-trava { font-size: 13px; color: var(--suave); margin: 6px 0 0; }
+  /* reagendar */
+  .rg-motivo { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 4px; }
+  .rg-motivo .nota { margin-top: 4px; }
+  /* lembretes */
+  .lb-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .lb-barra .tit { flex: 1 1 240px; min-width: 0; }
+  .lb-barra .tit h2 { margin: 0; }
+  .lb-barra .tit p { margin: 0; }
+  .lb-barra > button { flex: 0 1 auto; }
+  @media (max-width: 600px) { .lb-barra > button { flex: 1 1 100%; } }
+  .lb-hora { font-family: var(--titulo); font-weight: 800; color: var(--azul); font-size: 15px; }
+  /* lista de espera: grupo com botão e "não deu" */
+  .grupo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+  .grupo-linha .cli-grupo { margin: 0; }
+  .grupo-linha > button { flex: 0 1 auto; min-height: 38px; padding: 4px 12px; font-size: 14px; }
+  .selo.naodeu { background: var(--erro-claro); color: var(--erro); }
+  .badge.nao-deu { background: #eceae2; color: var(--suave); }
 </style>
 </head>
 <body>
@@ -682,10 +722,12 @@
   <div class="abas-in" role="tablist" aria-label="Partes do painel">
     <button type="button" class="aba sel" id="tab-agenda" role="tab" aria-selected="true" aria-controls="aba-agenda">Agenda</button>
     <button type="button" class="aba" id="tab-atend" role="tab" aria-selected="false" aria-controls="aba-atend"><span class="l-longo">Atendimento</span><span class="l-curto">Atend.</span></button>
+    <button type="button" class="aba" id="tab-lembretes" role="tab" aria-selected="false" aria-controls="aba-lembretes"><span class="l-longo">Lembretes</span><span class="l-curto">Lembr.</span><span class="n" id="nLembretes" hidden></span></button>
     <button type="button" class="aba" id="tab-caixa" role="tab" aria-selected="false" aria-controls="aba-caixa">Caixa</button>
     <button type="button" class="aba" id="tab-clientes" role="tab" aria-selected="false" aria-controls="aba-clientes">Clientes<span class="n" id="nClientes" hidden></span></button>
     <button type="button" class="aba" id="tab-numeros" role="tab" aria-selected="false" aria-controls="aba-numeros" aria-label="Números (só o dono)"><span class="l-longo">Números</span><span class="l-curto">Núm.</span><span class="cad" aria-hidden="true"></span></button>
   </div>
+  <div class="faixa-dono" id="faixaDono" hidden><div><span>Modo dono ligado: dá para alterar dias passados e atendimentos pagos.</span><button type="button" id="sairModoDono">Sair do modo dono</button></div></div>
 </nav>
 <main>
 
@@ -756,6 +798,13 @@
       </div>
       <div class="aviso" id="avisoAt" role="alert" hidden></div>
       <div class="kanban" id="kanban"></div>
+    </section>
+
+    <!-- ABA LEMBRETES (v5) -->
+    <section id="aba-lembretes" role="tabpanel" aria-labelledby="tab-lembretes" hidden>
+      <div class="card lb-barra" id="lembBarra"></div>
+      <div class="aviso" id="avisoLemb" role="alert" hidden></div>
+      <div id="lembCorpo"></div>
     </section>
 
     <!-- ABA CAIXA -->
@@ -842,6 +891,7 @@
       <h3>Tempo estimado</h3>
       <div class="pet-info" id="petInfo"></div>
       <div id="fatores"></div>
+      <div id="laminaNovo"></div>
       <div id="extrasNovo"></div>
       <div id="avisosTempo"></div>
       <div class="calculo" id="calculoTxt" aria-live="polite"></div>
@@ -1029,11 +1079,16 @@
   function pinGuardado() { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } }
   function guardarPin(p) { try { if (p) localStorage.setItem(PIN_KEY, p); else localStorage.removeItem(PIN_KEY); } catch (e) {} }
   var PIN = pinGuardado();
+  // v5: senha do dono para alterar dias fechados (passados ou pagos). Fica SÓ na memória desta aba (nunca no aparelho).
+  var PIN_DONO_ED = '';
+  var ACOES_TRAVA = /^agenda\.(salvar|cancelar|faltou|cancelarPlano|etapa|caixa|remarcar|reagendar|premioUsar|premioDesfazer|indicacao|obsLoja|foto)$/;
 
-  /** Chama uma ação. Problema de senha volta para a tela de senha. */
+  /** Chama uma ação. Problema de senha volta para a tela de senha.
+   *  v5: no modo dono as ações que alteram levam `pinDono`; resposta {travado:true} oferece o "Editar (dono)". */
   function chamar(acao, dados, ok, falha) {
     var corpo = { acao: acao, pin: PIN };
     for (var k in dados || {}) corpo[k] = dados[k];
+    if (PIN_DONO_ED && ACOES_TRAVA.test(acao)) corpo.pinDono = PIN_DONO_ED;
     servidor.chamar(corpo).then(function (j) {
       if (j && j.ok) return ok(j);
       if (j && (j.pinInvalido || j.semSenha || j.bloqueado)) {
@@ -1043,8 +1098,75 @@
         if (falha) falha(new Error(j.erro), true);
         return;
       }
+      if (corpo.pinDono && j && (j.pinDonoInvalido || /senha do dono/i.test(j.erro || ''))) {
+        sairModoDono(true);
+        if (falha) falha(new Error(j.erro || 'Senha do dono incorreta.'), true);
+        setTimeout(function () { pedirSenhaDono(); }, 80);
+        return;
+      }
       if (falha) falha(new Error((j && j.erro) || 'Não foi possível falar com a planilha.'));
+      if (j && j.travado) avisoTravado(j.erro);
     }).catch(function (err) { if (falha) falha(err); });
+  }
+
+  // ---------- v5: trava de dias passados e modo dono ----------
+  function modoDono() { return !!PIN_DONO_ED; }
+  function sairModoDono(senhaErrada) {
+    PIN_DONO_ED = '';
+    $('faixaDono').hidden = true;
+    if (senhaErrada) toast('Senha do dono incorreta. Modo dono desligado.', true);
+    if (!$('telaPainel').hidden && !modalAberto) desenhar();
+  }
+  $('sairModoDono').addEventListener('click', function () { sairModoDono(); toast('Modo dono desligado.'); });
+  /** Depois de um {travado:true}: aviso com o botão "Editar (dono)". */
+  function avisoTravado(erro) {
+    if (modoDono()) return;
+    setTimeout(function () {
+      toast(erro || 'Dia fechado. Só o dono pode alterar.', true,
+        el('button', { type: 'button', class: 'sec', text: 'Editar (dono)', onclick: function () { pedirSenhaDono(); } }));
+    }, 60);
+  }
+  /** Botão "Editar (dono)": pede a senha do dono; `depois` reabre o que estava aberto. */
+  function botaoDono(depois, texto) {
+    return el('button', { type: 'button', class: 'dono-ed', text: texto || 'Editar (dono)', title: 'Dia fechado ou já pago: só o dono altera',
+      onclick: function (e) { e.stopPropagation(); pedirSenhaDono(depois); } });
+  }
+  /** Janela da senha do dono. Confere com dono.entrar e guarda só na memória da aba. */
+  function pedirSenhaDono(depois) {
+    var inp = el('input', { type: 'password', id: 'pinDonoEd', autocomplete: 'off', maxlength: 40 });
+    var av = el('div', { class: 'aviso', role: 'alert', hidden: true });
+    var bt = el('button', { type: 'submit', text: 'Liberar edição' });
+    var form = el('form', { novalidate: true }, [
+      el('p', { class: 'sub', text: 'Dias passados e atendimentos pagos ficam fechados para a equipe. Com a senha do dono os botões de alterar voltam (só nesta aba do navegador, até fechar ou tocar em "Sair do modo dono").' }),
+      DEMO ? el('div', { class: 'aviso info', style: 'margin:0 0 8px', text: 'Modo de teste: senha do dono 9999.' }) : null,
+      el('label', { for: 'pinDonoEd', text: 'Senha do dono' }), inp, av,
+      el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Cancelar', onclick: function () { fecharModal(); } }), bt])
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p = inp.value.trim();
+      if (!p) { av.textContent = 'Digite a senha do dono.'; av.hidden = false; return; }
+      bt.disabled = true; bt.textContent = 'Conferindo...'; av.hidden = true;
+      servidor.chamar({ acao: 'dono.entrar', pin: PIN, pinDono: p }).then(function (j) {
+        if (j && j.ok) {
+          PIN_DONO_ED = p;
+          $('faixaDono').hidden = false;
+          fecharModal(true);
+          toast('Modo dono ligado: os botões de alterar apareceram.');
+          if (!$('telaPainel').hidden) desenhar();
+          if (depois) depois();
+          return;
+        }
+        if (j && (j.pinInvalido || j.semSenha || j.bloqueado)) { if (j.pinInvalido) { PIN = ''; guardarPin(''); } fecharModal(true); telaPin(j.erro); return; }
+        bt.disabled = false; bt.textContent = 'Liberar edição';
+        av.textContent = (j && j.erro) || 'Senha do dono incorreta.'; av.hidden = false;
+        inp.value = ''; inp.focus();
+      }).catch(function (err) {
+        bt.disabled = false; bt.textContent = 'Liberar edição';
+        av.textContent = msgErro(err); av.hidden = false;
+      });
+    });
+    abrirModal('Editar (dono)', form, { foco: '#pinDonoEd' });
   }
 
   // ---------- estado ----------
@@ -1070,9 +1192,10 @@
     cliPedido: {},
     fichas: {},        // v3: idPet -> resposta de agenda.ficha (memória)
     num: null,         // v3: resposta de dono.numeros
-    per: 'semana'      // v3: período dos Números
+    per: 'semana',     // v3: período dos Números
+    lemb: null         // v5: resposta de agenda.lembretes
   };
-  try { var abaSalva = sessionStorage.getItem('abaPainel'); if (/^(agenda|atend|caixa|clientes|numeros)$/.test(abaSalva)) S.aba = abaSalva; } catch (e) {}
+  try { var abaSalva = sessionStorage.getItem('abaPainel'); if (/^(agenda|atend|lembretes|caixa|clientes|numeros)$/.test(abaSalva)) S.aba = abaSalva; } catch (e) {}
   try { var subSalva = sessionStorage.getItem('subClientes'); if (/^(todos|retorno|espera|aval)$/.test(subSalva)) S.sub = subSalva; } catch (e) {}
 
   function mostrar(tela) {
@@ -1108,8 +1231,8 @@
     });
   });
   $('sair').addEventListener('click', function () {
-    PIN = ''; guardarPin(''); S.dados = null; S.carga = null; S.cli = {}; S.fichas = {}; S.num = null; S.fech = {}; S.espCont = {};
-    cacheLimpar(); guardarPinDono('');
+    PIN = ''; guardarPin(''); S.dados = null; S.carga = null; S.cli = {}; S.fichas = {}; S.num = null; S.fech = {}; S.espCont = {}; S.lemb = null;
+    cacheLimpar(); guardarPinDono(''); PIN_DONO_ED = ''; $('faixaDono').hidden = true;
     fecharModal(true); telaPin('');
   });
 
@@ -1132,8 +1255,10 @@
       setTimeout(carregarPremios, 2500);
       contarClientes();
     }, 2500);
+    // v5: contagem da aba Lembretes
+    if (S.aba !== 'lembretes') setTimeout(function () { if (PIN) carregarLembretes(true); }, 1500);
   }
-  var ABAS = ['agenda', 'atend', 'caixa', 'clientes', 'numeros'];
+  var ABAS = ['agenda', 'atend', 'lembretes', 'caixa', 'clientes', 'numeros'];
   ABAS.forEach(function (aba) {
     $('tab-' + aba).addEventListener('click', function () { if (S.aba !== aba || $('telaPainel').hidden) { mostrar('telaPainel'); irAba(aba); } });
   });
@@ -1147,6 +1272,7 @@
     });
     if (aba === 'clientes') return abrirClientes();
     if (aba === 'numeros') return abrirNumeros();
+    if (aba === 'lembretes') return carregarLembretes();
     carregar();
   }
   function pedidoAtual() {
@@ -1298,6 +1424,7 @@
   function desenhar() {
     if (S.aba === 'clientes') return desenharClientes();
     if (S.aba === 'numeros') return desenharNumeros();
+    if (S.aba === 'lembretes') return desenharLembretes();
     if (!S.dados) return;
     if (!cargaServe()) return carregar();
     desenharJa();
@@ -1347,8 +1474,9 @@
   });
   // Atendimento e Caixa se atualizam sozinhos a cada minuto (outro aparelho pode ter mexido).
   setInterval(function () {
-    if (document.hidden || modalAberto || S.pendentes || S.arrastando || $('telaPainel').hidden || (S.aba !== 'atend' && S.aba !== 'caixa')) return;
+    if (document.hidden || modalAberto || S.pendentes || S.arrastando || $('telaPainel').hidden || (S.aba !== 'atend' && S.aba !== 'caixa' && S.aba !== 'lembretes')) return;
     if (digitando()) return;
+    if (S.aba === 'lembretes') return carregarLembretes(true);
     carregar(true);
   }, 60000);
 
@@ -1356,6 +1484,24 @@
   /** Etapa normalizada: 'Lembrar'/'Agendado'/vazio contam como Aguardando. */
   function etapaDe(a) { var e = String(a.etapa || '').trim(); return !e || e === 'Lembrar' || e === 'Agendado' ? 'Aguardando' : e; }
   function ativo(a) { var e = etapaDe(a); return e !== 'Cancelado' && e !== 'Faltou'; }
+  /** v5: travado = dia que já passou ou já pago (o servidor manda `travado`; o resto cobre a mudança otimista). */
+  function travado(a) { return !!a && (a.travado === true || (!!a.data && a.data < S.hoje) || !!a.pagoEm); }
+  /** v5: pode mudar o agendamento (não travado ou modo dono). */
+  function podeAlterar(a) { return !travado(a) || modoDono(); }
+  /** v5: Desfazer (voltar etapa) some em travados e em finalizados, salvo no modo dono. */
+  function podeDesfazer(a) { return modoDono() || (!travado(a) && etapaDe(a) !== 'Finalizado'); }
+  /** v5: lâmina da tosa. */
+  var LAMINAS = [
+    { v: '4', txt: 'aprox. 1 cm', desc: 'curtinho, ainda macio' },
+    { v: '7', txt: 'aprox. 3 mm', desc: 'bem curto' },
+    { v: '10', txt: 'aprox. 1,5 mm', desc: 'a mais baixa', rec: 'Recomendada para pelos embolados' }
+  ];
+  function laminaTxt(v) {
+    v = String(v == null ? '' : v).replace(/^'/, '').trim();
+    if (!v) return '';
+    var l = LAMINAS.filter(function (x) { return x.v === v; })[0];
+    return 'Lâmina ' + v + (l ? ' · ' + l.txt : '');
+  }
   function classeEtapa(e) { return chave(e).replace(/\s+/g, '-'); }
   function totalDe(a) {
     if (a.total !== '' && a.total != null && isFinite(Number(a.total))) return Number(a.total);
@@ -1382,6 +1528,8 @@
     return out;
   }
   function temPulgas(a) { return chave(a.pulgas) === 'sim'; }
+  /** v5: o tutor respondeu "Não sei" sobre pulgas/carrapatos. */
+  function pulgasNaoSei(a) { return chave(a.pulgas).replace(/\s+/g, '') === 'naosei'; }
   function lembradoHoje(a) { return !!a.lembradoEm && String(a.lembradoEm).indexOf(ddmm(S.hoje)) === 0; }
   /** Agendamento feito pelo próprio cliente na página pública (Agenda.gs grava a observação assim). */
   function peloCliente(a) { return semAspas(a.obs).indexOf('Agendado pelo cliente.') === 0; }
@@ -1413,6 +1561,7 @@
   function selos(a, opt) {
     opt = opt || {};
     var l = [];
+    if (semAspas(a.lamina)) l.push(el('span', { class: 'selo lamina', title: laminaTxt(a.lamina), text: 'Lâmina ' + semAspas(a.lamina) }));
     if (temPulgas(a)) l.push(el('span', { class: 'selo pulgas', text: 'Pulgas/carrapatos' }));
     if (semAspas(a.pedido)) l.push(el('span', { class: 'selo pedido', text: 'Pedido especial' }));
     if (a.plano) l.push(el('span', { class: 'selo plano', text: seloPlano(a) }));
@@ -1420,7 +1569,8 @@
     if (opt.lembrado && lembradoHoje(a)) l.push(el('span', { class: 'selo lembrado', text: 'Lembrado ' + horaDe(a.lembradoEm) }));
     if (opt.pago && a.pagoEm) l.push(el('span', { class: 'selo pago', text: 'Pago' }));
     // v4: prêmio de indicação para usar
-    if ((a.premios || []).length && ativo(a) && !a.pagoEm) {
+    if (opt.trava && travado(a) && ativo(a)) l.push(el('span', { class: 'selo trava', title: 'Dia passado ou já pago: só o dono altera', text: '🔒 fechado' }));
+    if ((a.premios || []).length && ativo(a) && !a.pagoEm && podeAlterar(a)) {
       l.push(opt.semBotao ? el('span', { class: 'selo premio', text: '🎁 prêmio' })
         : el('button', { type: 'button', class: 'selo premio', title: 'Ver e usar o prêmio', onclick: function (e) { e.stopPropagation(); abrirPremiosAg(a); } }, ['🎁 tem prêmio para usar']));
     }
@@ -1466,7 +1616,11 @@
     'Oferecer Clube': 'Oi {tutor}! O(a) {pet} veio {visitas} vezes nos últimos 60 dias. No Clube Andrade Pet os banhos saem mais em conta e o horário fica garantido. Quer saber como funciona? {link}',
     'Cliente sumido': 'Oi {tutor}! Sentimos falta do(a) {pet} por aqui 🐾 Já faz {dias} dias do último banho. Quer agendar? É só escolher o horário: {link}',
     'Remarcar aceito': 'Olá, {tutor}! Tudo certo: o {servico} do(a) {pet} foi remarcado para {dia} às {hora}. Qualquer coisa é só chamar por aqui.',
-    'Remarcar recusado': 'Olá, {tutor}! Tudo bem, cancelamos o horário do(a) {pet} de {dia}. Quando quiser, é só agendar por aqui: {link}'
+    'Remarcar recusado': 'Olá, {tutor}! Tudo bem, cancelamos o horário do(a) {pet} de {dia}. Quando quiser, é só agendar por aqui: {link}',
+    // v5
+    'Pedir justificativa': 'Olá, {tutor}! Sentimos muito que o banho do(a) {pet} não foi como esperado. Pode contar o que aconteceu e o que podemos melhorar? Sua opinião é muito importante para a {loja}.',
+    'Não deu vaga': 'Olá, {tutor}! Infelizmente não conseguimos sua vaga para {dia}, mas podemos agendar para outro dia: {link}',
+    'Reagendado': 'Olá, {tutor}! O {servico} do(a) {pet} foi reagendado para {dia} às {hora} na {loja}. Qualquer dúvida é só responder aqui.'
   };
   function preencher(t, v) {
     return String(t).replace(/\{([^{}]+)\}/g, function (m, k) {
@@ -1754,6 +1908,107 @@
     inicio();
     abrirModal('O cliente aceitou remarcar?', corpo, { aoFechar: function () { desenharConflitos(); carregar(true); } });
   }
+
+  // ---------- v5: Reagendar pela Agenda (mesmo visual do Remarcar) ----------
+  var MOTIVOS_REAG = ['Cliente pediu', 'Loja precisou', 'Feriado', 'Outro'];
+  /** Link do WhatsApp: o servidor pode mandar o número ou o link pronto. */
+  function linkZapDe(w, txt) { return /^https?:/i.test(String(w || '')) ? String(w) : linkWhats(w, txt); }
+  function abrirReagendar(a0) {
+    var a = agPorId(a0.id) || a0, corpo = el('div');
+    var info = { tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sexoDe(a), servico: a.servico, whats: a.whats };
+    var temZap = !!digitos(info.whats);
+    var esc = { data: '', hora: '' }, motivo = { m: '', t: '' };
+    function sucesso(txt, zap) {
+      limpar(corpo);
+      corpo.appendChild(el('div', { class: 'ok' }, [el('div', { class: 'icone', 'aria-hidden': 'true', text: '✓' }), el('p', { class: 'sub', text: txt })]));
+      corpo.appendChild(el('div', { class: 'rm-escolha' }, [zap, el('button', { type: 'button', class: 'sec', text: 'Fechar', onclick: function () { fecharModal(); } })]));
+    }
+    function carregarOpcoes() {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'vazio', text: 'Buscando os dias livres...' }));
+      chamar('agenda.reagendarOpcoes', { id: a.id, dias: 5 }, function (r) {
+        if (!document.body.contains(corpo)) return;
+        var dias = (r.dias || []).slice(), sug = r.sugestao;
+        if (sug && sug.data && !dias.some(function (d) { return d.data === sug.data; })) {
+          dias.unshift({ data: sug.data, horarios: [sug.hora] });
+          dias.sort(function (x, y) { return x.data.localeCompare(y.data); });
+        }
+        if (!esc.hora && sug && sug.data) esc = { data: sug.data, hora: sug.hora };
+        var ateP = isoDeTxt(r.planoAte) || (a.plano ? isoDeTxt(a.validade) : '');
+        /** Banho de plano: depois do fim do plano só com o motivo Feriado. */
+        function foraPlano(d) { return !!ateP && d > ateP && motivo.m !== 'Feriado'; }
+        function render(erro) {
+          if (esc.data && foraPlano(esc.data)) esc = { data: '', hora: '' };
+          limpar(corpo);
+          corpo.appendChild(el('p', { class: 'sub', text: semAspas(a.pet) + ' (' + semAspas(a.tutor) + ') · marcado para ' + tituloDiaTxt(a.data) + ' às ' + a.hora +
+            (num(r.duracao) ? ' (' + r.duracao + ' min)' : '') + '. Escolha o novo dia e horário.' }));
+          if (a.plano || ateP) corpo.appendChild(el('div', { class: 'aviso info', style: 'margin:0 0 8px', text: (ateP ? 'Plano: até ' + ddmm(ateP) + '. ' : '') +
+            'Banho de plano: a nova data precisa ficar dentro dos 30 dias do plano. Só o motivo "Feriado" pode passar.' }));
+          if (!dias.length) corpo.appendChild(el('p', { class: 'vazio', text: 'Nenhum dia livre nos próximos 60 dias.' }));
+          dias.forEach(function (d) {
+            var hs = el('div', { class: 'rm-horas', role: 'group', 'aria-label': 'Horários de ' + dataCurta(d.data) });
+            var fora = foraPlano(d.data);
+            (d.horarios || []).forEach(function (h) {
+              var sel = esc.data === d.data && esc.hora === h;
+              hs.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, disabled: fora ? true : null, 'aria-pressed': sel ? 'true' : 'false', text: h, onclick: function () { esc = { data: d.data, hora: h }; render(); } }));
+            });
+            corpo.appendChild(el('div', { class: 'rm-dia' }, [el('b', { text: tituloDiaTxt(d.data) + (sug && sug.data === d.data ? ' · sugerido' : '') + (fora ? ' · depois do fim do plano (só Feriado)' : '') }), hs]));
+          });
+          // motivo (fica só registrado; não vai na mensagem)
+          var selM = el('select', { id: 'rgMotivo' });
+          selM.appendChild(el('option', { value: '', text: 'Escolha o motivo' }));
+          MOTIVOS_REAG.forEach(function (m) { selM.appendChild(el('option', { value: m, text: m })); });
+          selM.value = motivo.m;
+          var txtM = el('input', { type: 'text', id: 'rgTexto', maxlength: 120, autocomplete: 'off', placeholder: motivo.m === 'Outro' ? 'Escreva o motivo' : 'Ex.: cliente vai viajar' });
+          txtM.value = motivo.t;
+          var rotT = el('label', { for: 'rgTexto' }, [motivo.m === 'Outro' ? 'Qual motivo? ' : 'Detalhe ', el('small', { text: motivo.m === 'Outro' ? '(obrigatório)' : '(opcional)' })]);
+          selM.addEventListener('change', function () { motivo.m = selM.value; motivo.t = txtM.value; render(); setTimeout(function () { var s = $('rgMotivo'); if (s) s.focus(); }, 0); });
+          txtM.addEventListener('input', function () { motivo.t = txtM.value; });
+          corpo.appendChild(el('div', { class: 'rg-motivo' }, [
+            el('label', { for: 'rgMotivo', text: 'Motivo' }), selM, rotT, txtM,
+            el('p', { class: 'nota', text: 'O motivo fica só registrado na planilha. A mensagem para o cliente não fala do motivo.' })
+          ]));
+          var av = el('div', { class: 'aviso', role: 'alert', hidden: !erro, text: erro || '' });
+          var bt = el('button', { type: 'button', class: temZap ? 'zap' : null, disabled: !esc.hora ? true : null },
+            [esc.hora ? (temZap ? 'Confirmar e enviar no WhatsApp' : 'Confirmar ' + dataCurta(esc.data) + ' ' + esc.hora) : 'Escolha um horário']);
+          bt.addEventListener('click', function () {
+            if (!esc.hora) return;
+            motivo.t = txtM.value.trim();
+            if (!motivo.m) { av.textContent = 'Escolha o motivo.'; av.hidden = false; selM.focus(); return; }
+            if (motivo.m === 'Outro' && !motivo.t) { av.textContent = 'Escreva o motivo.'; av.hidden = false; txtM.focus(); return; }
+            var w = temZap ? abrirJanela() : null, e2 = esc;
+            bt.disabled = true; bt.textContent = 'Reagendando...'; av.hidden = true;
+            chamar('agenda.reagendar', { id: a.id, data: e2.data, hora: e2.hora, motivo: motivo.m, motivoTexto: motivo.t.slice(0, 120) }, function (r2) {
+              var txt = r2.mensagem || mensagem('Reagendado', { tutor: info.tutor, pet: info.pet, sexo: info.sexo, servico: txtServ({ servico: info.servico }),
+                dia: DIAS_LONGO[dataDe(e2.data).getDay()] + ' ' + ddmm(e2.data), hora: e2.hora });
+              var zapW = r2.whatsapp || info.whats, link = linkZapDe(zapW, txt), foi = false;
+              if (w && !w.closed) try { w.opener = null; w.location.href = link; foi = true; } catch (e) { foi = false; }
+              var x = agPorId(a.id);
+              if (x) { if (r2.agendamento) substituir(x, r2.agendamento); else { x.data = e2.data; x.hora = e2.hora; } }
+              cacheLimpar('dados:'); S.carga = null;
+              sucesso(semAspas(a.pet) + ' reagendado para ' + tituloDiaTxt(e2.data) + ' às ' + e2.hora + '.' + (temZap && !foi ? ' Toque abaixo para avisar o tutor.' : ''),
+                temZap ? el('a', { class: 'btn zap', href: link, target: '_blank', rel: 'noopener' }, [foi ? 'Abrir o WhatsApp de novo' : 'Enviar no WhatsApp']) : null);
+            }, function (err, tratado) {
+              if (w) try { w.close(); } catch (e) {}
+              if (tratado) return;
+              if (/não está mais livre/i.test(msgErro(err))) { toast(msgErro(err), true); esc = { data: '', hora: '' }; return carregarOpcoes(); }
+              render(msgErro(err));
+            });
+          });
+          corpo.appendChild(av);
+          corpo.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Cancelar', onclick: function () { fecharModal(); } }), bt]));
+        }
+        render();
+      }, function (err, tratado) {
+        if (tratado || !document.body.contains(corpo)) return;
+        limpar(corpo);
+        corpo.appendChild(el('div', { class: 'aviso', text: msgErro(err) }));
+        corpo.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Fechar', onclick: function () { fecharModal(); } })]));
+      });
+    }
+    carregarOpcoes();
+    abrirModal('Reagendar · ' + semAspas(a.pet), corpo, { largo: true, aoFechar: function () { carregar(true); } });
+  }
   function primeiroNome(t) { return semAspas(String(semAspas(t) || '').split(' ')[0]); }
 
   function desenharDias() {
@@ -1820,12 +2075,20 @@
     function depois() { fecharModal(true); carregar(); }
     function acoesNormais() {
       limpar(acoes);
+      var pode = podeAlterar(a);
       if (digitos(a.whats)) acoes.appendChild(botaoZap('WhatsApp', a.whats, mensagemDe(a)));
-      if (!cancelado && !finalizado) {
+      if (!cancelado && !finalizado && pode) {
+        // v5: Reagendar (com motivo) pela Agenda
+        acoes.appendChild(el('button', { type: 'button', class: 'sec', text: 'Reagendar', onclick: function () { abrirReagendar(a); } }));
         if (a.plano) acoes.appendChild(el('button', { type: 'button', class: 'sec', text: 'Faltou', onclick: confirmarFaltou }));
         acoes.appendChild(el('button', { type: 'button', class: 'perigo', text: 'Cancelar', onclick: confirmar }));
       }
-      if (a.plano) acoes.appendChild(el('button', { type: 'button', class: 'link', text: 'Cancelar o plano inteiro', onclick: confirmarPlano }));
+      if (a.plano && pode) acoes.appendChild(el('button', { type: 'button', class: 'link', text: 'Cancelar o plano inteiro', onclick: confirmarPlano }));
+      // v5: dia fechado (passado ou pago): só o dono altera
+      if (!pode && !cancelado && (!finalizado || a.plano)) {
+        acoes.appendChild(botaoDono(function () { var x = agPorId(a.id); if (x && largo()) abrirDetalhes(x); }));
+        acoes.appendChild(el('p', { class: 'nota-trava', text: a.pagoEm ? 'Atendimento pago: só o dono pode alterar.' : 'Dia que já passou: só o dono pode alterar.' }));
+      }
     }
     /** Pergunta com botões; cada botão = [texto, classe, ação, dados, texto enquanto envia]. */
     function perguntar(texto, botoes) {
@@ -1880,18 +2143,21 @@
         el('span', { class: 'badge ' + classeEtapa(et), text: et })
       ]),
       el('div', { class: 'ag-pet' }, [petLink(a.idPet, a.pet), ' ', el('small', { text: '(' + semAspas(a.tutor) + ')' })]),
-      selos(a, { lembrado: true, pago: true }),
+      selos(a, { lembrado: true, pago: true, trava: true }),
       miniFotos(a),
       el('div', { class: 'ag-info', text: semAspas(a.servico) + ' · ' + (a.plano && !num(a.preco) ? 'incluído no plano' : reais(a.preco)) + (a.porte ? ' · ' + a.porte : '') }),
+      semAspas(a.lamina) ? el('div', { class: 'ag-info' }, [el('b', { text: laminaTxt(a.lamina) })]) : null,
       ex.length ? el('div', { class: 'ag-info', text: '+ ' + ex.join(', ') + ' · ' + reais(a.valorExtras) }) : null,
       des > 0 ? el('div', { class: 'ag-info', text: '+ Desembolo ' + reais(des) + ' · fica na loja no almoço' }) : null,
       (ex.length || des > 0 || a.pagamento) ? el('div', { class: 'ag-info' }, [el('b', { text: 'Total: ' + reais(totalDe(a)) }), a.pagamento ? ' · ' + a.pagamento : '']) : null,
       a.estadoCliente ? info('Pelo (cliente)', semAspas(a.estadoCliente)) : null,
       temPulgas(a) ? info('Pulgas/carrapatos', 'o tutor disse que sim') : null,
+      pulgasNaoSei(a) ? info('Pulgas/carrapatos', 'tutor não sabe, conferir') : null,
       semAspas(a.pedido) ? info('Pedido especial', semAspas(a.pedido)) : null,
       ind.length ? info('Notamos no banho', ind.join(', ')) : null,
       a.calculo ? el('div', { class: 'ag-info', text: 'Tempo: ' + a.calculo }) : null,
       a.responsavel ? info('Responsável', semAspas(a.responsavel)) : null,
+      semAspas(a.reagendamento) ? info('Reagendado', semAspas(a.reagendamento)) : null,
       a.obs ? el('div', { class: 'ag-obs', text: semAspas(a.obs) }) : null,
       acoes
     ]);
@@ -2106,13 +2372,7 @@
       var col = el('section', { class: 'coluna et-' + classeEtapa(et), 'data-etapa': et, 'aria-label': ETAPA_TIT[et] }, [
         el('header', { class: 'k-cab' }, [el('h3', { text: ETAPA_TIT[et] }), el('span', { class: 'cont', text: String(doEt.length) })])
       ]);
-      if (et === 'Aguardando') {
-        var comW = doEt.filter(function (a) { return digitos(a.whats); }), ja = comW.filter(lembradoHoje).length;
-        col.appendChild(el('div', { class: 'k-topo' }, [
-          el('button', { type: 'button', class: 'zap', disabled: !comW.length, onclick: lembrarTodos }, ['Lembrar todos']),
-          comW.length ? el('p', { class: 'nota', text: ja + ' de ' + comW.length + ' já lembrado' + (comW.length === 1 ? '' : 's') + ' hoje' }) : null
-        ]));
-      }
+      // v5: o "Lembrar" saiu daqui e foi para a aba Lembretes
       if (!doEt.length) col.appendChild(el('p', { class: 'k-vazio', text: arrasta ? 'Nenhum. Arraste um card para cá.' : 'Nenhum.' }));
       doEt.forEach(function (a) { col.appendChild(cardKanban(a, arrasta)); });
       col.addEventListener('dragover', function (e) {
@@ -2136,20 +2396,21 @@
 
   function cardKanban(a, arrasta) {
     var et = etapaDe(a), i = ETAPAS.indexOf(et), ex = listaExtras(a), ind = listaIndic(a);
-    var acoes = el('div', { class: 'k-acoes' });
-    if (et === 'Aguardando' && digitos(a.whats)) acoes.appendChild(botaoZap(lembradoHoje(a) ? 'Lembrar de novo' : 'Lembrar', a.whats, msgLembrete(a), function () { marcarLembrado([a]); setTimeout(desenhar, 300); }));
+    var acoes = el('div', { class: 'k-acoes' }), pode = podeAlterar(a);
+    arrasta = arrasta && pode;
     if (et === 'Em atendimento' && digitos(a.whats)) acoes.appendChild(botaoZap('Avisar o tutor', a.whats, msgInicio(a)));
     if (et === 'Finalizado') { var bp = botaoPronto(a); if (bp) acoes.appendChild(bp); }
-    if (et === 'Na fila' || et === 'Em atendimento') acoes.appendChild(botaoFoto(a, 'antes'));
-    if (et === 'Em atendimento' || et === 'Finalizado') acoes.appendChild(botaoFoto(a, 'depois'));
-    if (i < ETAPAS.length - 1) acoes.appendChild(el('button', { type: 'button', text: 'Avançar ›', title: 'Passar para ' + ETAPAS[i + 1], 'aria-label': 'Avançar ' + semAspas(a.pet) + ' para ' + ETAPAS[i + 1],
+    if (pode && (et === 'Na fila' || et === 'Em atendimento')) acoes.appendChild(botaoFoto(a, 'antes'));
+    if (pode && (et === 'Em atendimento' || et === 'Finalizado')) acoes.appendChild(botaoFoto(a, 'depois'));
+    if (pode && i < ETAPAS.length - 1) acoes.appendChild(el('button', { type: 'button', text: 'Avançar ›', title: 'Passar para ' + ETAPAS[i + 1], 'aria-label': 'Avançar ' + semAspas(a.pet) + ' para ' + ETAPAS[i + 1],
       onclick: function () { mudarEtapa(a, ETAPAS[i + 1]); } }));
-    if (i > 0) acoes.appendChild(el('button', { type: 'button', class: 'link', text: '‹ Voltar', 'aria-label': 'Voltar ' + semAspas(a.pet) + ' para ' + ETAPAS[i - 1],
+    // v5: Desfazer (voltar) some em dias fechados e em finalizados; o dono libera
+    if (i > 0 && podeDesfazer(a)) acoes.appendChild(el('button', { type: 'button', class: 'link', text: '‹ Voltar', 'aria-label': 'Voltar ' + semAspas(a.pet) + ' para ' + ETAPAS[i - 1],
       onclick: function () { mudarEtapa(a, ETAPAS[i - 1]); } }));
     acoes.appendChild(el('button', { type: 'button', class: 'link', text: 'Detalhes', onclick: function () { abrirDetalhes(a); } }));
-    // v4: link de indicação no card finalizado
-    var mais = et === 'Finalizado' && digitos(a.whats) ? el('div', { class: 'k-mais' }, [botaoConvite({ whats: a.whats, tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sexoDe(a),
-      link: a.linkIndicacao, idPet: a.idPet, idCliente: a.idCliente, aoLink: function (r) { a.linkIndicacao = r.link; } })]) : null;
+    if (!modoDono() && (travado(a) || et === 'Finalizado')) acoes.appendChild(botaoDono());
+    // v5: o link de indicação saiu do card Finalizado (agora fica em Clientes > Avaliações)
+    var mais = null;
     var card = el('article', { class: 'kcard et-' + classeEtapa(et), 'data-id': a.id, draggable: arrasta ? 'true' : null }, [
       el('div', { class: 'k-linha' }, [el('span', { class: 'k-hora', text: a.hora + (a.fim ? '–' + a.fim : '') }),
         a.pagoEm ? el('span', { class: 'selo pago', text: 'Pago' }) : null]),
@@ -2157,7 +2418,8 @@
       el('div', { class: 'k-serv', text: semAspas(a.servico) }),
       ex.length ? el('div', { class: 'k-extras', text: '+ ' + ex.join(', ') }) : null,
       num(a.desembolo) > 0 ? el('div', { class: 'k-extras', text: '+ Desembolo' }) : null,
-      selos(a, { lembrado: et === 'Aguardando' }),
+      selos(a, { lembrado: et === 'Aguardando', trava: true }),
+      pulgasNaoSei(a) ? el('div', { class: 'k-pedido' }, [el('b', { text: 'Pulgas/carrapatos: ' }), 'tutor não sabe, conferir']) : null,
       semAspas(a.pedido) ? el('div', { class: 'k-pedido' }, [el('b', { text: 'Pedido: ' }), semAspas(a.pedido)]) : null,
       obsLojaDe(a) ? el('div', { class: 'k-loja' }, [el('b', { text: 'Loja: ' }), obsLojaDe(a)]) : null,
       et === 'Finalizado' && ind.length ? el('div', { class: 'k-indic', text: 'Notamos: ' + ind.join(', ') }) : null,
@@ -2182,6 +2444,9 @@
   /** Muda a etapa. Para Finalizado pergunta antes o que foi identificado no banho. */
   function mudarEtapa(a, nova) {
     if (etapaDe(a) === nova) return;
+    // v5: trava de dias passados / pagos e Desfazer de finalizados
+    if (!podeAlterar(a)) return avisoTravado(a.pagoEm ? 'Atendimento pago: só o dono pode alterar.' : 'Dia fechado. Só o dono pode alterar.');
+    if (ETAPAS.indexOf(nova) < ETAPAS.indexOf(etapaDe(a)) && !podeDesfazer(a)) return avisoTravado('Atendimento finalizado: só o dono pode desfazer.');
     if (nova === 'Finalizado') return perguntarIndicacoes(a, function (ind) { aplicarEtapa(a, nova, ind); });
     aplicarEtapa(a, nova);
   }
@@ -2237,59 +2502,99 @@
     abrirModal('Você identificou alguma coisa?', corpo, { aoFechar: desenhar, foco: 'input' });
   }
 
-  function marcarLembrado(lista) {
-    var agora = agoraTxt(), antes = lista.map(function (a) { return a.lembradoEm; });
-    lista.forEach(function (a) { a.lembradoEm = agora; });
-    chamar('agenda.lembrado', { ids: lista.map(function (a) { return a.id; }) }, function () {}, function (err, tratado) {
-      lista.forEach(function (a, k) { a.lembradoEm = antes[k]; });
+
+
+  // ---------- v5: aba Lembretes (por turno) ----------
+  // Turno da manhã: lembra quem vem hoje à tarde. Turno da tarde: quem vem na manhã do próximo dia aberto.
+  var lembPedido = 0;
+  function carregarLembretes(fundo) {
+    if (!S.lemb) { var c = cacheLer('lemb'); if (c && c.r) S.lemb = c.r; }
+    if (!fundo && S.aba === 'lembretes') desenharLembretes();
+    var meu = ++lembPedido;
+    if (!fundo) sinc(true);
+    chamar('agenda.lembretes', {}, function (r) {
+      if (!fundo) sinc(false);
+      if (meu !== lembPedido) return;
+      cacheGravar('lemb', r);
+      var antes = JSON.stringify(S.lemb || null);
+      S.lemb = r; contarLembretes();
+      if (S.aba === 'lembretes' && !$('telaPainel').hidden && !modalAberto && antes !== JSON.stringify(r)) desenharLembretes();
+    }, function (err, tratado) {
+      if (!fundo) sinc(false);
+      if (tratado || fundo || meu !== lembPedido) return;
+      if (S.lemb) { toast('Sem conexão com a planilha: mostrando o que estava guardado.', true); return; }
+      if (S.aba !== 'lembretes') return;
+      aviso('avisoLemb', msgErro(err)); limpar($('lembCorpo'));
+      $('lembCorpo').appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Tentar de novo', onclick: function () { carregarLembretes(); } })]));
+    });
+  }
+  function lembItens() { return (S.lemb && S.lemb.itens) || []; }
+  function contarLembretes() {
+    var n = lembItens().filter(function (x) { return !x.lembradoEm && digitos(x.whats); }).length;
+    $('nLembretes').textContent = String(n); $('nLembretes').hidden = !n;
+  }
+  /** Mensagem pronta do servidor; sem ela, monta a "Lembrete" aqui. */
+  function msgLembItem(x) {
+    if (semAspas(x.mensagem)) return String(x.mensagem);
+    var alvo = (S.lemb && S.lemb.alvo) || {};
+    return msgLembrete({ data: isoDeTxt(x.data) || alvo.data || S.hoje, hora: x.hora, pet: x.pet, tutor: x.apelido || x.tutor, servico: x.servico, idPet: x.idPet, sexo: x.sexo,
+      total: x.total, pagamento: x.pagamento, plano: x.plano });
+  }
+  function marcarLembItem(x) {
+    var antes = x.lembradoEm, a = agPorId(x.id), antesA = a ? a.lembradoEm : null;
+    x.lembradoEm = agoraTxt(); if (a) a.lembradoEm = x.lembradoEm;
+    cacheGravar('lemb', S.lemb); contarLembretes();
+    chamar('agenda.lembrado', { ids: [x.id] }, function () {}, function (err, tratado) {
+      x.lembradoEm = antes; if (a) a.lembradoEm = antesA;
+      cacheGravar('lemb', S.lemb); contarLembretes();
       if (!tratado) toast('Não deu para marcar como lembrado: ' + msgErro(err), true);
       if (!modalAberto) desenhar();
     });
   }
-
-  /** O navegador bloqueia abrir vários WhatsApp de uma vez: a janelinha passa um por um. */
-  function lembrarTodos() {
-    var lista = agsDoDia(S.diaAt).filter(function (a) { return ativo(a) && etapaDe(a) === 'Aguardando' && digitos(a.whats); }).sort(porHora);
-    if (!lista.length) return;
-    var i = 0; while (i < lista.length && lembradoHoje(lista[i])) i++;
-    if (i >= lista.length) i = 0;
-    var corpo = el('div');
-    function render() {
-      limpar(corpo);
-      var a = lista[i], feitos = lista.filter(lembradoHoje).length;
-      if (feitos === lista.length) corpo.appendChild(el('div', { class: 'aviso info', style: 'margin:0 0 12px', text: 'Pronto! Todos os ' + lista.length + ' foram lembrados hoje.' }));
-      else corpo.appendChild(el('p', { class: 'sub', text: 'O navegador só abre um WhatsApp por vez. Toque em "Abrir WhatsApp", envie a mensagem e volte aqui: o próximo já aparece.' }));
-      corpo.appendChild(el('div', { class: 'lt-passo' }, [
-        el('div', { class: 'lt-cont', text: (i + 1) + ' de ' + lista.length }),
-        el('div', { class: 'lt-nome', text: nomeCurto(a) + ' (' + semAspas(a.pet) + ')' }),
-        el('div', { class: 'nota', style: 'margin:0', text: a.hora + ' · ' + semAspas(a.servico) + ' · ' + fone(a.whats) }),
-        lembradoHoje(a) ? el('div', { style: 'margin-top:6px' }, [el('span', { class: 'selo lembrado', text: 'Já lembrado hoje às ' + horaDe(a.lembradoEm) })]) : null,
-        botaoZap(lembradoHoje(a) ? 'Abrir WhatsApp de novo' : 'Abrir WhatsApp', a.whats, msgLembrete(a), function () {
-          marcarLembrado([a]);
-          setTimeout(function () {
-            var prox = -1;
-            for (var k = 1; k <= lista.length; k++) { var j = (i + k) % lista.length; if (!lembradoHoje(lista[j])) { prox = j; break; } }
-            if (prox >= 0) i = prox;
-            if (modalAberto) render();
-          }, 400);
-        })
+  function desenharLembretes() {
+    var barra = $('lembBarra'), corpo = $('lembCorpo'); limpar(barra); limpar(corpo); aviso('avisoLemb', '');
+    contarLembretes();
+    var r = S.lemb;
+    if (!r) { barra.appendChild(el('div', { class: 'tit' }, [el('h2', { text: 'Lembretes' }), el('p', { class: 'sub', text: 'Carregando...' })])); return; }
+    var alvo = r.alvo || {}, l = lembItens().slice().sort(porHora);
+    var comW = l.filter(function (x) { return digitos(x.whats); }), feitos = comW.filter(function (x) { return !!x.lembradoEm; }).length;
+    var rot = alvo.rotulo || (alvo.data ? tituloDiaTxt(alvo.data) + (alvo.periodo ? ' (' + String(alvo.periodo).toLowerCase() + ')' : '') : '');
+    barra.appendChild(el('div', { class: 'tit' }, [
+      el('h2', { text: 'Lembrar quem vem ' + rot }),
+      el('p', { class: 'sub', text: (r.turnoAtual === 'Tarde' ? 'Turno da tarde: lembre quem vem ' : 'Turno da manhã: lembre quem vem ') + rot + '.' +
+        (comW.length ? ' ' + feitos + ' de ' + comW.length + ' já lembrado' + (comW.length === 1 ? '' : 's') + '.' : '') })
+    ]));
+    var falta = comW;
+    barra.appendChild(el('button', { type: 'button', class: 'zap', disabled: !falta.length, onclick: function () {
+      umPorUm({ titulo: 'Lembrar todos', lista: falta, palavra: 'lembrado',
+        nome: function (x) { return nomeProprio(primeiroNome(x.apelido || x.tutor)) + ' (' + semAspas(x.pet) + ')'; },
+        info: function (x) { return x.hora + ' · ' + semAspas(x.servico) + ' · ' + fone(x.whats); },
+        whats: function (x) { return x.whats; }, msg: msgLembItem,
+        feito: function (x) { return !!x.lembradoEm; }, feitoTxt: function (x) { return 'Lembrado ' + fmtDataHora(x.lembradoEm); },
+        marcar: marcarLembItem });
+    } }, ['Lembrar todos']));
+    barra.appendChild(el('button', { type: 'button', class: 'sec', text: 'Atualizar', onclick: function () { carregarLembretes(); } }));
+    if (!l.length) { corpo.appendChild(el('div', { class: 'card vazio', text: 'Ninguém para lembrar ' + (rot || 'neste turno') + '.' })); return; }
+    var grade = el('div', { class: 'cli-grade' });
+    l.forEach(function (x) {
+      var temW = !!digitos(x.whats);
+      grade.appendChild(el('article', { class: 'card cli-card' + (x.lembradoEm ? ' feito' : '') }, [
+        el('div', { class: 'cli-cab' }, [
+          el('div', { class: 'cli-nome' }, [petLink(x.idPet, x.pet), el('small', { text: semAspas(x.tutor) + (temW ? ' · ' + fone(x.whats) : '') })]),
+          el('span', { class: 'lb-hora', text: x.hora })
+        ]),
+        el('div', { class: 'selos' }, [
+          semAspas(x.lamina) ? el('span', { class: 'selo lamina', text: 'Lâmina ' + semAspas(x.lamina) }) : null,
+          x.lembradoEm ? el('span', { class: 'selo lembrado', text: 'Lembrado ' + fmtDataHora(x.lembradoEm) }) : null
+        ]),
+        el('div', { class: 'cli-dados' }, [el('div', {}, [el('b', { text: semAspas(x.servico) })])]),
+        el('div', { class: 'cli-acoes' }, [
+          temW ? botaoZap(x.lembradoEm ? 'Lembrar de novo' : 'Lembrar', x.whats, msgLembItem(x), function () { marcarLembItem(x); setTimeout(desenharLembretes, 300); })
+            : el('p', { class: 'nota', style: 'margin:0', text: 'Sem WhatsApp no cadastro: ligue para avisar.' })
+        ])
       ]));
-      corpo.appendChild(el('div', { class: 'btns' }, [
-        el('button', { type: 'button', class: 'sec', disabled: i === 0, text: '‹ Anterior', onclick: function () { i--; render(); } }),
-        el('button', { type: 'button', class: 'sec', disabled: i >= lista.length - 1, text: 'Próximo ›', onclick: function () { i++; render(); } })
-      ]));
-      corpo.appendChild(el('p', { class: 'nota', style: 'margin:14px 0 0', text: feitos + ' de ' + lista.length + ' lembrados hoje' }));
-      var ul = el('ul', { class: 'lt-lista' });
-      lista.forEach(function (x, k) {
-        ul.appendChild(el('li', { class: (k === i ? 'atual ' : '') + (lembradoHoje(x) ? 'feito' : ''), onclick: function () { i = k; render(); } }, [
-          el('span', { text: x.hora + ' · ' + nomeCurto(x) + ' (' + semAspas(x.pet) + ')' }),
-          el('small', { text: lembradoHoje(x) ? '✓ lembrado ' + horaDe(x.lembradoEm) : 'falta' })
-        ]));
-      });
-      corpo.appendChild(ul);
-    }
-    render();
-    abrirModal('Lembrar todos', corpo, { aoFechar: desenhar, foco: '.lt-passo a' });
+    });
+    corpo.appendChild(grade);
   }
 
   // ---------- aba Caixa ----------
@@ -2329,11 +2634,12 @@
 
   function cardCaixa(a) {
     var pago = !!a.pagoEm, et = etapaDe(a), ex = listaExtras(a), ind = listaIndic(a), ofertas = ofertasDe(ind), des = num(a.desembolo);
+    var pode = podeAlterar(a); // v5: dia passado ou pago = só o dono
     function linha(rot, val, cls) { return el('div', { class: 'cx-l' + (cls ? ' ' + cls : '') }, [el('span', { text: rot }), el('span', { text: val })]); }
     var vend = vendidasDe(a);
     var usados = (a.premiosUsados || []).map(function (p) {
       return el('div', { class: 'cx-l premio' }, [el('span', {}, ['🎁 ' + semAspas(p.premio) + ' (prêmio) ',
-        pago ? null : el('button', { type: 'button', class: 'link mini-link', text: 'desfazer', 'aria-label': 'Desfazer o prêmio ' + semAspas(p.premio), onclick: function () { usarPremio(a, p.id, false); } })]),
+        pago || !pode ? null : el('button',{ type: 'button', class: 'link mini-link', text: 'desfazer', 'aria-label': 'Desfazer o prêmio ' + semAspas(p.premio), onclick: function () { usarPremio(a, p.id, false); } })]),
         el('span', { text: reais(0) })]);
     });
     var linhas = el('div', { class: 'cx-linhas' }, [
@@ -2344,7 +2650,7 @@
       vend > 0 ? linha('Produtos indicados', reais(vend)) : null,
       linha('Total', reais(cobrarDe(a)), 'tot')
     ]));
-    var sel = el('select', { id: 'forma-' + a.id, disabled: pago ? true : null });
+    var sel = el('select', { id: 'forma-' + a.id, disabled: pago || !pode ? true : null });
     sel.appendChild(el('option', { value: '', text: 'Escolha a forma' }));
     var fs = formas().slice();
     if (a.pagamento && fs.indexOf(a.pagamento) < 0) fs.push(a.pagamento);
@@ -2354,13 +2660,17 @@
     var acoes = el('div', { class: 'cx-acoes' });
     if (pago) {
       acoes.appendChild(el('div', { class: 'cx-pago' }, ['Pago às ' + horaDe(a.pagoEm) + (a.pagamento ? ' · ' + a.pagamento : ''),
-        el('button', { type: 'button', class: 'link', text: 'Desfazer', onclick: function () { caixaAcao(a, { pago: false }); } })]));
-    } else {
+        modoDono() ? el('button', { type: 'button', class: 'link', text: 'Desfazer', onclick: function () { caixaAcao(a, { pago: false }); } }) : null]));
+    } else if (pode) {
       acoes.appendChild(el('button', { type: 'button', class: 'pagar', text: 'Marcar como pago', onclick: function () {
         if (!a.pagamento) { toast('Escolha a forma de pagamento antes.', true); sel.focus(); return; }
         caixaAcao(a, { pago: true });
       } }));
       acoes.appendChild(el('button', { type: 'button', class: 'sec', text: '+ Extras feitos', onclick: function () { abrirExtras(a); } }));
+    }
+    if (!pode) {
+      acoes.appendChild(botaoDono());
+      acoes.appendChild(el('p', { class: 'nota-trava', text: pago ? 'Pago: só o dono pode desfazer ou mudar.' : 'Dia que já passou: só o dono pode alterar o caixa.' }));
     }
     return el('article', { class: 'card cx-card ' + classeEtapa(et) + (pago ? ' pago' : ''), 'data-id': a.id }, [
       el('div', { class: 'cx-cab' }, [
@@ -2379,8 +2689,8 @@
   function caixaAcao(a, dados) {
     var copia = clone(a);
     if ('pagamento' in dados) a.pagamento = dados.pagamento;
-    if (dados.pago === true) a.pagoEm = agoraTxt();
-    if (dados.pago === false) a.pagoEm = '';
+    if (dados.pago === true) { a.pagoEm = agoraTxt(); a.travado = true; }
+    if (dados.pago === false) { a.pagoEm = ''; a.travado = a.data < S.hoje; }
     S.pendentes++;
     desenhar();
     var corpo = { id: a.id }; for (var k in dados) corpo[k] = dados[k];
@@ -2652,6 +2962,35 @@
       });
       box.appendChild(el('div', { class: 'fator' }, [tit, grupo]));
     });
+    preMarcarLamina();
+    desenharLamina();
+  }
+
+  // ---------- v5: lâmina (serviço com "Pede lâmina") ----------
+  function precisaLamina() { return !!(S.novo && S.novo.serv && S.novo.serv.pedeLamina); }
+  /** "Muito embolado" pré-marca a 10, sem trocar uma escolha feita à mão. */
+  function preMarcarLamina() {
+    var n = S.novo;
+    if (!precisaLamina() || n.laminaManual) return;
+    var emb = n.fatores && n.fatores.estado === 'Muito embolado';
+    if (emb) n.lamina = '10';
+    else if (n.lamina === '10') n.lamina = '';
+  }
+  function desenharLamina() {
+    var n = S.novo, box = $('laminaNovo'); limpar(box);
+    if (!precisaLamina()) return;
+    var ops = el('div', { class: 'lamina-ops', role: 'group', 'aria-labelledby': 'tit-lamina' });
+    LAMINAS.forEach(function (l) {
+      var sel = n.lamina === l.v;
+      ops.appendChild(el('button', { type: 'button', class: 'lamina-op' + (sel ? ' sel' : ''), 'aria-pressed': sel ? 'true' : 'false', onclick: function () {
+        n.lamina = l.v; n.laminaManual = true; desenharLamina(); aviso('avisoNovo', '');
+      } }, [el('b', { text: 'Lâmina ' + l.v }), el('small', { text: l.txt + ' · ' + l.desc }), l.rec ? el('span', { class: 'rec', text: l.rec }) : null]));
+    });
+    box.appendChild(el('div', { class: 'fator lamina-box' }, [
+      el('p', { class: 'fator-tit', id: 'tit-lamina' }, ['Altura da lâmina ', el('small', { text: '(obrigatória) · qual altura de pelo o tutor prefere?' })]),
+      ops,
+      n.lamina === '10' && !n.laminaManual ? el('p', { class: 'nota', style: 'margin:6px 0 0', text: 'Pelo muito embolado: a 10 veio marcada. Pode trocar.' }) : null
+    ]));
   }
 
   function mudarFator(k, v) {
@@ -2692,6 +3031,7 @@
     Array.prototype.forEach.call($('listaServ').querySelectorAll('.opcao'), function (b) { b.classList.toggle('sel', b.getAttribute('data-codigo') === s.codigo); });
     $('passoFim').hidden = true; $('passoDatas').hidden = true;
     S.novo.plano = null; S.novo.trocas = [];
+    S.novo.lamina = ''; S.novo.laminaManual = false; // v5
     if (s.plano) S.novo.extras = [];
     $('tituloHora').textContent = s.plano ? '1º banho: horário' : 'Horário';
     if (s.plano) { if (!S.novo.extrasEm) S.novo.extrasEm = 'primeiro'; desenharOpcoesPlano(); } else limpar($('opcoesPlano'));
@@ -2760,7 +3100,7 @@
   function desenharFim() {
     var n = S.novo;
     var pg = $('pulgasNovo'); limpar(pg);
-    [[true, 'Sim'], [false, 'Não']].forEach(function (o) {
+    [[true, 'Sim'], [false, 'Não'], ['naosei', 'Não sei']].forEach(function (o) { // v5: "Não sei"
       var sel = n.pulgas === o[0];
       pg.appendChild(el('button', { type: 'button', class: sel ? 'sel' : null, 'aria-pressed': sel ? 'true' : 'false', text: o[1], onclick: function () {
         n.pulgas = n.pulgas === o[0] ? null : o[0]; desenharFim();
@@ -2951,7 +3291,8 @@
 
   function extrasDoFim() {
     var n = S.novo, d = { pedido: $('pedido').value.trim() };
-    if (n.pulgas === true || n.pulgas === false) d.pulgas = n.pulgas;
+    if (precisaLamina() && n.lamina) d.lamina = n.lamina; // v5
+    if (n.pulgas === true || n.pulgas === false || n.pulgas === 'naosei') d.pulgas = n.pulgas;
     if (n.pagamento) d.pagamento = n.pagamento;
     return d;
   }
@@ -2960,6 +3301,7 @@
     var n = S.novo;
     if (!n || !n.pet || !n.serv || !n.hora) { aviso('avisoNovo', 'Escolha o pet, o serviço e o horário.'); return; }
     if (!n.tempo) { aviso('avisoNovo', 'Espere terminar o cálculo do tempo.'); return; }
+    if (precisaLamina() && !n.lamina) { aviso('avisoNovo', 'Escolha a altura da lâmina.'); $('laminaNovo').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     var btn = this;
     if (n.serv.plano) return salvarPlano(btn);
     btn.disabled = true; btn.textContent = 'Salvando...';
@@ -2972,7 +3314,8 @@
       var a = r.agendamento;
       var des = num(a.desembolo), ex = listaExtras(a);
       $('okTitulo').textContent = 'Agendado!';
-      $('okTexto').textContent = semAspas(a.pet) + ' · ' + semAspas(a.servico) + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : '') + (des > 0 ? ' + desembolo' : '') + ' · ' +
+      $('okTexto').textContent = semAspas(a.pet) + ' · ' + semAspas(a.servico) + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : '') + (des > 0 ? ' + desembolo' : '') +
+        (semAspas(a.lamina) ? ' · Lâmina ' + semAspas(a.lamina) : '') + ' · ' +
         DIAS[dataDe(a.data).getDay()] + ' ' + ddmm(a.data) + ' ' + a.hora + (a.fim ? '–' + a.fim : '') + ' · Total ' + reais(totalDe(a)) +
         (a.pagamento ? ' (' + a.pagamento + ')' : '') + (a.calculo ? ' · Tempo: ' + a.calculo : '');
       aviso('okAviso', r.aviso || '');
@@ -3058,12 +3401,14 @@
   /** Botão "Enviar link de indicação". x = {whats, tutor, pet, sexo, link, idPet, idCliente, aoLink}. Sem link: pede ao servidor (agenda.linkIndicacao). */
   function botaoConvite(x, texto) {
     function msg(link) { return mensagem('Convite para indicar', { tutor: x.tutor, pet: x.pet, sexo: x.sexo, link: link }); }
-    if (x.link) return botaoZap(texto || 'Enviar link de indicação', x.whats, msg(x.link));
+    // v5: x.aoEnviar = chamado depois de abrir o WhatsApp (ex.: marcar "enviado em" nas Avaliações)
+    if (x.link) return botaoZap(texto || 'Enviar link de indicação', x.whats, msg(x.link), x.aoEnviar || null);
     return el('button', { type: 'button', class: 'zap', onclick: function () {
       var w = abrirJanela();
       chamar('agenda.linkIndicacao', x.idCliente ? { idCliente: x.idCliente } : { idPet: x.idPet }, function (r) {
         x.link = r.link; if (x.aoLink) x.aoLink(r);
         if (!irJanela(w, x.whats, msg(r.link))) window.open(linkWhats(x.whats, msg(r.link)), '_blank', 'noopener');
+        if (x.aoEnviar) x.aoEnviar();
       }, function (err, tratado) {
         if (w) try { w.close(); } catch (e) {}
         if (!tratado) toast('Não deu para gerar o link de indicação: ' + msgErro(err), true);
@@ -3293,7 +3638,9 @@
     // cadastro
     esq.appendChild(el('h3', { text: 'Saúde e comportamento' }));
     var inf = el('div', { class: 'pet-info' });
-    [['Saúde', p.saude], ['Comportamento', p.comportamento], ['Obs. do cadastro', p.obs]].forEach(function (l) {
+    // v5: última lâmina usada na tosa
+    var comLam = ats.filter(function (x) { return semAspas(x.lamina) && etapaDe(x) !== 'Cancelado'; })[0];
+    [['Última lâmina', comLam ? laminaTxt(comLam.lamina) + ' (' + fmtData(comLam.data) + ')' : ''], ['Saúde', p.saude], ['Comportamento', p.comportamento], ['Obs. do cadastro', p.obs]].forEach(function (l) {
       if (l[1]) inf.appendChild(el('div', {}, [el('b', { text: l[0] + ': ' }), semAspas(l[1])]));
     });
     if (!inf.firstChild) inf.appendChild(el('div', { text: 'Nada informado no cadastro.' }));
@@ -3343,8 +3690,10 @@
         el('div', { class: 'h-top' }, [el('span', { text: (iso ? dataCurta(iso) + '/' + iso.slice(2, 4) : semAspas(x.data)) + ' ' + (x.hora || '') + ' · ' + semAspas(x.servico) }),
           el('span', { class: 'badge ' + classeEtapa(et), text: et })]),
         el('div', { class: 'h-info', text: [listaExtras(x).length ? '+ ' + listaExtras(x).join(', ') : '', num(x.total) ? 'Total ' + reais(x.total) : (x.plano ? 'plano' : ''), x.pagamento ? semAspas(x.pagamento) : '', x.responsavel ? 'com ' + semAspas(x.responsavel) : ''].filter(Boolean).join(' · ') }),
+        info('Lâmina', laminaTxt(x.lamina)),
         info('Pelo (cliente)', x.estadoCliente),
         chave(x.pulgas) === 'sim' ? info('Pulgas/carrapatos', 'tutor disse que sim') : null,
+        pulgasNaoSei(x) ? info('Pulgas/carrapatos', 'tutor não sabe, conferir') : null,
         info('Pedido', x.pedido),
         ind.length ? info('Notamos', ind.join(', ')) : null
       ]));
@@ -3481,6 +3830,7 @@
           s.situacao === 'Vendeu' ? el('span', { class: 'selo vendeu', text: 'Vendeu ' + reais(s.valor) }) :
           s.situacao === 'Não quis' ? el('span', { class: 'selo naoquis', text: 'Não quis' }) : null
         ]));
+        if (!podeAlterar(a)) return; // v5: dia fechado: só mostra a situação
         if (s.situacao === 'Vendeu' || s.situacao === 'Não quis') {
           item.appendChild(el('div', { class: 'ind-bts' }, [el('button', { type: 'button', class: 'link', text: 'Desfazer', onclick: function () { marcarIndicacao(a, ach, { situacao: 'Oferecer' }); } })]));
           return;
@@ -3685,7 +4035,7 @@
   }
   function guardarCli(sub) { if (S.cli[sub]) cacheGravar('cli:' + sub, S.cli[sub]); }
   function pendRetorno() { return ((S.cli.retorno && S.cli.retorno.pets) || []).filter(function (x) { return !x.chamadoEm; }).length; }
-  function pendEspera() { return ((S.cli.espera && S.cli.espera.itens) || []).filter(function (x) { return x.situacao === 'Esperando' || !x.situacao; }).length; }
+  function pendEspera() { return ((S.cli.espera && S.cli.espera.itens) || []).filter(function (x) { return x.situacao === 'Esperando' || !x.situacao || naoDeuPendente(x); }).length; }
   function pendAval() { return ((S.cli.aval && S.cli.aval.pedir) || []).filter(function (x) { return !x.pedidoEm; }).length; }
   /** v4: prêmios "Indicou" liberados (não vencidos) que ainda não foram avisados. */
   function situacaoPremio(p) { var v = isoDeTxt(p.validoAte); return p.situacao === 'Liberado' && v && v < S.hoje ? 'Expirado' : p.situacao; }
@@ -3949,24 +4299,57 @@
       S.novo.esperaId = x.id;
     });
   }
+  /** v5: item da espera que ainda pode receber o "não deu" (vaga preenchida por outro ou dia passado). */
+  function naoDeuPendente(x) { return !!x.naoDeu && (x.situacao === 'Esperando' || x.situacao === 'Avisado' || !x.situacao); }
+  function msgNaoDeu(x) {
+    if (semAspas(x.mensagemNaoDeu)) return String(x.mensagemNaoDeu);
+    var iso = isoDeTxt(x.data) || x.data;
+    return mensagem('Não deu vaga', { tutor: apelidoDe(x), pet: semAspas(x.pet), sexo: sexoDe(x), link: linkPaginaCliente(),
+      dia: String(iso).length === 10 ? DIAS_LONGO[dataDe(iso).getDay()] + ' ' + ddmm(iso) : semAspas(x.data) });
+  }
+  /** v5: marca "Não deu" (agenda.esperaNaoDeu). Otimista: volta se a planilha recusar. */
+  function marcarNaoDeu(lista) {
+    var antes = lista.map(function (x) { return { s: x.situacao, e: x.naoDeuEm }; }), agora = agoraTxt();
+    lista.forEach(function (x) { x.situacao = 'Não deu'; x.naoDeuEm = agora; });
+    guardarCli('espera'); contarClientes();
+    chamar('agenda.esperaNaoDeu', { ids: lista.map(function (x) { return x.id; }) }, function () {}, function (err, tratado) {
+      lista.forEach(function (x, k) { x.situacao = antes[k].s; x.naoDeuEm = antes[k].e; });
+      guardarCli('espera'); contarClientes();
+      if (!tratado) toast('Não deu para marcar o aviso: ' + msgErro(err), true);
+      if (!modalAberto && S.aba === 'clientes') desenhar();
+    });
+  }
   function desenharEspera(r, barra, corpo) {
-    var l = (r.itens || []).filter(function (x) { return x.situacao !== 'Expirado'; }).map(function (x) { x._iso = isoDeTxt(x.data) || String(x.data); return x; });
-    var ordemP = { 'Manhã': 0, 'Tarde': 1, 'Qualquer': 2 }, ordemS = { 'Esperando': 0, 'Avisado': 1, 'Agendado': 2 };
-    l.sort(function (a, b) { return a._iso.localeCompare(b._iso) || (ordemS[a.situacao] || 0) - (ordemS[b.situacao] || 0) || (ordemP[a.periodo] || 0) - (ordemP[b.periodo] || 0); });
+    // v5: a ordem dentro do dia vem do servidor (Ouro, Prata, depois o resto; dentro do selo, por ordem de pedido)
+    var l = (r.itens || []).filter(function (x) { return x.situacao !== 'Expirado'; }).map(function (x, i) { x._iso = isoDeTxt(x.data) || String(x.data); x._i = i; if (!x.naoDeuEm && x.naoDeuAvisadoEm) x.naoDeuEm = x.naoDeuAvisadoEm; return x; });
+    l.sort(function (a, b) { return a._iso.localeCompare(b._iso) || a._i - b._i; });
     var esperando = l.filter(function (x) { return x.situacao === 'Esperando' || !x.situacao; }).length;
     barra.appendChild(el('div', { class: 'tit' }, [el('h2', { text: 'Lista de espera' }),
-      el('p', { class: 'sub', text: l.length ? esperando + (esperando === 1 ? ' pessoa esperando' : ' pessoas esperando') + ' · quando abrir um horário, avise pelo WhatsApp: o primeiro que confirmar fica com ele' : 'Clientes que pediram um dia sem horário livre aparecem aqui.' })]));
+      el('p', { class: 'sub', text: l.length ? esperando + (esperando === 1 ? ' pessoa esperando' : ' pessoas esperando') + ' · avise na ordem da lista (Ouro e Prata primeiro): o primeiro que confirmar fica com a vaga' : 'Clientes que pediram um dia sem horário livre aparecem aqui.' })]));
     barra.appendChild(el('button', { type: 'button', class: 'sec', text: 'Atualizar vagas', onclick: function () { carregarClientes('espera'); } }));
     if (!l.length) { corpo.appendChild(el('div', { class: 'card vazio', text: 'Ninguém na lista de espera.' })); return; }
     var diaAtual = '', grade = null;
     l.forEach(function (x) {
       if (x._iso !== diaAtual) {
         diaAtual = x._iso;
-        corpo.appendChild(el('h3', { class: 'cli-grupo', text: x._iso.length === 10 ? tituloDiaTxt(x._iso) : x._iso }));
+        var doDia = l.filter(function (y) { return y._iso === x._iso; });
+        var naoDeuDia = doDia.filter(function (y) { return (naoDeuPendente(y) || (y.naoDeu && y.situacao === 'Não deu')) && digitos(y.whats); });
+        var pend = naoDeuDia.filter(naoDeuPendente).length;
+        corpo.appendChild(el('div', { class: 'grupo-linha' }, [
+          el('h3', { class: 'cli-grupo', text: x._iso.length === 10 ? tituloDiaTxt(x._iso) : x._iso }),
+          pend ? el('button', { type: 'button', class: 'zap', onclick: function () {
+            umPorUm({ titulo: 'Avisar todos que não deu', lista: naoDeuDia, palavra: 'avisado',
+              nome: function (y) { return nomeProprio(apelidoDe(y)) + ' (' + semAspas(y.pet) + ')'; },
+              info: function (y) { return (PERIODO_TXT[y.periodo] || semAspas(y.periodo || '')) + ' · ' + semAspas(y.servico) + ' · ' + fone(y.whats); },
+              whats: function (y) { return y.whats; }, msg: msgNaoDeu,
+              feito: function (y) { return y.situacao === 'Não deu'; }, feitoTxt: function (y) { return 'Avisado ' + (y.naoDeuEm ? fmtDataHora(y.naoDeuEm) : ''); },
+              marcar: function (y) { marcarNaoDeu([y]); } });
+          } }, ['Avisar todos que não deu (' + pend + ')']) : null
+        ]));
         grade = el('div', { class: 'cli-grade' }); corpo.appendChild(grade);
       }
-      var vagas = x.vagas || [], escolhida = { h: vagas[0] || '' };
-      var sit = x.situacao || 'Esperando', feito = sit === 'Agendado';
+      var sit = x.situacao || 'Esperando', naoDeu = naoDeuPendente(x), feito = sit === 'Agendado' || sit === 'Não deu', passou = x._iso < S.hoje;
+      var vagas = naoDeu || passou ? [] : (x.vagas || []), escolhida = { h: vagas[0] || '' };
       var acoes = el('div', { class: 'cli-acoes' });
       var chips = el('div', { class: 'seg', role: 'group', 'aria-label': 'Vagas livres' });
       function desenharAcoes() {
@@ -3975,8 +4358,11 @@
           chips.appendChild(el('button', { type: 'button', class: h === escolhida.h ? 'sel' : null, 'aria-pressed': h === escolhida.h ? 'true' : 'false', text: h,
             onclick: function () { escolhida.h = h; desenharAcoes(); } }));
         });
+        // v5: vaga preenchida por outro ou dia passado: avisar que não deu
+        if (naoDeu && digitos(x.whats)) acoes.appendChild(botaoZap('Avisar que não deu', x.whats, msgNaoDeu(x), function () { marcarNaoDeu([x]); setTimeout(desenhar, 300); }));
         if (escolhida.h && digitos(x.whats) && !feito) acoes.appendChild(botaoZap('Avisar: ' + escolhida.h, x.whats, msgEspera(x, escolhida.h), function () { marcarEspera(x.id, 'Avisado'); setTimeout(desenhar, 300); }));
-        if (!feito) acoes.appendChild(el('button', { type: 'button', class: 'sec', text: escolhida.h ? 'Agendar ' + escolhida.h : 'Agendar', onclick: function () { agendarDaEspera(x, escolhida.h); } }));
+        if (!feito && !passou) acoes.appendChild(el('button', { type: 'button', class: 'sec', text: escolhida.h ? 'Agendar ' + escolhida.h : 'Agendar', onclick: function () { agendarDaEspera(x, escolhida.h); } }));
+        if (sit === 'Não deu') return;
         var sel = el('select', { 'aria-label': 'Situação de ' + semAspas(x.pet) });
         ['Esperando', 'Avisado', 'Agendado', 'Expirado'].forEach(function (s) { sel.appendChild(el('option', { value: s, text: s === 'Expirado' ? 'Desistiu / expirou' : s })); });
         sel.value = sit;
@@ -3987,15 +4373,20 @@
       grade.appendChild(el('article', { class: 'card cli-card' + (feito ? ' feito' : '') }, [
         el('div', { class: 'cli-cab' }, [
           el('div', { class: 'cli-nome' }, [petLink(x.idPet, x.pet), el('small', { text: semAspas(x.tutor) + (x.whats ? ' · ' + fone(x.whats) : '') })]),
-          el('span', { class: 'badge ' + (sit === 'Avisado' ? 'na-fila' : sit === 'Agendado' ? 'finalizado' : 'aguardando'), text: sit })
+          el('span', { class: 'badge ' + (sit === 'Avisado' ? 'na-fila' : sit === 'Agendado' ? 'finalizado' : sit === 'Não deu' ? 'nao-deu' : 'aguardando'), text: sit })
         ]),
-        el('div', { class: 'selos' }, [el('span', { class: 'selo periodo', text: PERIODO_TXT[x.periodo] || semAspas(x.periodo || 'qualquer horário') })]),
+        el('div', { class: 'selos' }, [
+          x.selo === 'Ouro' || x.selo === 'Prata' ? seloCli(x) : null, // v5: prioridade
+          el('span', { class: 'selo periodo', text: PERIODO_TXT[x.periodo] || semAspas(x.periodo || 'qualquer horário') }),
+          naoDeu ? el('span', { class: 'selo naodeu', text: passou ? 'O dia passou' : 'A vaga foi preenchida' }) : null
+        ]),
         el('div', { class: 'cli-dados' }, [
           el('div', {}, [el('b', { text: semAspas(x.servico) })]),
           el('div', { text: 'Pediu em ' + fmtDataHora(x.criadoEm) + (x.origem === 'equipe' ? ' (pela equipe)' : '') + (x.avisadoEm ? ' · avisado ' + fmtDataHora(x.avisadoEm) : '') }),
+          sit === 'Não deu' ? el('div', { text: 'Avisado que não deu' + (x.naoDeuEm ? ' em ' + fmtDataHora(x.naoDeuEm) : '') }) : null,
           x.obs ? el('div', { text: 'Obs.: ' + semAspas(x.obs) }) : null
         ]),
-        feito ? null : el('p', { class: 'vagas-tit', text: vagas.length ? 'Vagas livres agora (' + vagas.length + '):' : 'Sem vaga livre agora neste período. Quando alguém cancelar, aparece aqui.' }),
+        feito || naoDeu || passou ? null : el('p', { class: 'vagas-tit', text: vagas.length ? 'Vagas livres agora (' + vagas.length + '):' : 'Sem vaga livre agora neste período. Quando alguém cancelar, aparece aqui.' }),
         feito || !vagas.length ? null : chips,
         acoes
       ]));
@@ -4061,15 +4452,47 @@
     if (!resp.length) { corpo.appendChild(el('div', { class: 'card vazio', text: 'Nenhuma resposta ainda.' })); return; }
     var g2 = el('div', { class: 'cli-grade' });
     resp.forEach(function (x) {
-      var baixa = num(x.nota) <= 3;
+      var baixa = num(x.nota) <= 3, temW = !!digitos(x.whats);
+      // v5: link de indicação (todas as notas) e "Pedir justificativa" (nota 1 a 3)
+      var acoes = el('div', { class: 'cli-acoes' });
+      if (temW && baixa) acoes.appendChild(botaoZap(x.justificativaPedidaEm ? 'Pedir justificativa de novo' : 'Pedir justificativa', x.whats, msgJustificativa(x),
+        function () { marcarAvalAcao(x, 'justificativa'); }));
+      if (temW) acoes.appendChild(botaoConvite({ whats: x.whats, tutor: apelidoDe(x), pet: semAspas(x.pet), sexo: sexoDe(x), link: x.linkIndicacao,
+        idCliente: x.idCliente, idPet: x.idPet, aoLink: function (r) { x.linkIndicacao = r.link; guardarCli('aval'); },
+        aoEnviar: function () { marcarAvalAcao(x, 'indicacao'); } }, x.indicacaoEnviadaEm ? 'Enviar link de indicação de novo' : 'Enviar link de indicação'));
+      if (!temW) acoes.appendChild(el('p', { class: 'nota', style: 'margin:0', text: 'Sem WhatsApp no cadastro.' }));
       g2.appendChild(el('article', { class: 'card cli-card' + (baixa ? ' baixa' : '') }, [
         el('div', { class: 'cli-cab' }, [el('div', { class: 'cli-nome' }, [semAspas(x.pet), el('small', { text: semAspas(x.tutor) + (x.data ? ' · banho de ' + fmtData(x.data) : '') })]), estrelas(x.nota)]),
         x.comentario ? el('div', { class: 'coment', text: '"' + semAspas(x.comentario) + '"' }) : null,
         el('div', { class: 'cli-dados', text: 'Respondeu ' + fmtDataHora(x.respondidoEm) }),
-        baixa ? el('div', { class: 'aviso', text: 'Nota ' + x.nota + ': ligue para o cliente para entender o que aconteceu.' }) : null
+        (x.indicacaoEnviadaEm || x.justificativaPedidaEm) ? el('div', { class: 'selos' }, [
+          x.justificativaPedidaEm ? el('span', { class: 'selo lembrado', text: 'Justificativa pedida em ' + diaMes(x.justificativaPedidaEm) }) : null,
+          x.indicacaoEnviadaEm ? el('span', { class: 'selo lembrado', text: 'Indicação enviada em ' + diaMes(x.indicacaoEnviadaEm) }) : null
+        ]) : null,
+        baixa && !x.justificativaPedidaEm ? el('div', { class: 'aviso', text: 'Nota ' + x.nota + ': peça ao cliente para contar o que aconteceu.' }) : null,
+        acoes
       ]));
     });
     corpo.appendChild(g2);
+  }
+  /** v5: "dd/mm" de uma data/hora do servidor. */
+  function diaMes(s) { return fmtDataHora(s).split(' ')[0]; }
+  function msgJustificativa(x) {
+    if (semAspas(x.mensagemJustificativa)) return String(x.mensagemJustificativa);
+    return mensagem('Pedir justificativa', { tutor: apelidoDe(x), pet: semAspas(x.pet), sexo: sexoDe(x) });
+  }
+  /** v5: grava "Indicação enviada em" (J) ou "Justificativa pedida em" (K). */
+  function marcarAvalAcao(x, tipo) {
+    var campo = tipo === 'indicacao' ? 'indicacaoEnviadaEm' : 'justificativaPedidaEm', antes = x[campo];
+    x[campo] = agoraTxt(); guardarCli('aval');
+    setTimeout(function () { if (S.aba === 'clientes' && S.sub === 'aval' && !modalAberto) desenhar(); }, 300);
+    chamar('agenda.avaliacaoAcao', { idAgendamento: x.idAgendamento || x.id, tipo: tipo }, function (r) {
+      if (r && (r.em || r[campo])) { x[campo] = r.em || r[campo]; guardarCli('aval'); }
+    }, function (err, tratado) {
+      x[campo] = antes; guardarCli('aval');
+      if (!tratado) toast('Não deu para marcar: ' + msgErro(err), true);
+      if (!modalAberto && S.aba === 'clientes') desenhar();
+    });
   }
 
   // ---------- Números (só com a senha do dono) ----------
@@ -4454,7 +4877,7 @@
       desembolo: { minutos: 180, valorHora: 40, valor: 120 },
       indicacoes: INDIC_PADRAO.map(function (x) { return { achado: x.achado, oferta: x.oferta }; }),
       origens: ORIGENS_PADRAO.slice(), linkPagina: 'https://iandrade165-byte.github.io/cadastro/teste/',
-      formasPagamento: FORMAS_PADRAO.slice(),
+      formasPagamento: FORMAS_PADRAO.slice(), laminas: ['4', '7', '10'],
       etapas: ETAPAS.slice()
     };
     cfg.janelas = cfg.horarios.map(function (t) {
@@ -4485,9 +4908,14 @@
     pets.forEach(maiusc);
     // Mesmos preços da aba Serviços (Pequeno, Médio, Grande, Gigante, Chow Chow) e tabelas do clube.
     var servicos = [], PORTES_S = ['Pequeno', 'Médio', 'Grande', 'Gigante', 'Chow Chow'];
-    [['Banho', [35, 45, 65, 75, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85]],
-      ['Banho + tosa na tesoura', [75, 85, 95]], ['Banho + tosa bebê', [85, 95, 100]]].forEach(function (ss, j) {
-      ss[1].forEach(function (preco, i) { servicos.push({ codigo: String(900 + i * 10 + j), zetta: String(900 + i * 10 + j), servico: ss[0], porte: PORTES_S[i], preco: preco, tipo: 'Base' }); });
+    // v5: tosa na máquina e na tesoura ficam inativas (não vão para o painel); entram tosa completa / da raça / verão, que pedem lâmina
+    [['Banho', [35, 45, 65, 75, 75]], ['Banho + tosa higiênica', [40, 55, 75]], ['Banho + tosa na máquina', [60, 70, 85], 'inativo'],
+      ['Banho + tosa na tesoura', [75, 85, 95], 'inativo'], ['Banho + tosa bebê', [85, 95, 100]],
+      ['Banho + tosa completa', [60, 70, 85], 'lamina'], ['Banho + tosa da raça', [65, 75, 90], 'lamina'], ['Banho + tosa verão', [70, 80, 95], 'lamina']].forEach(function (ss, j) {
+      ss[1].forEach(function (preco, i) {
+        servicos.push({ codigo: String(900 + i * 10 + j), zetta: String(900 + i * 10 + j), servico: ss[0], porte: PORTES_S[i], preco: preco, tipo: 'Base',
+          pedeLamina: ss[2] === 'lamina', _inativo: ss[2] === 'inativo' });
+      });
     });
     // Extras (Tipo "Extra"): por porte ou "Todos". Desembolo é extra mas não aparece na lista.
     [20, 25, 30, 35].forEach(function (preco, i) { servicos.push({ codigo: 'EX-HIDRATACAO-' + slug(PORTES_S[i]), zetta: '', servico: 'Hidratação', porte: PORTES_S[i], preco: preco, tipo: 'Extra' }); });
@@ -4497,7 +4925,7 @@
     function slug(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, ''); }
     var CLUBE = { Essencial: [[66, 85, 125, 145], [125, 160, 235, 270]], Cuidado: [[125, 145, 180, 199], [210, 245, 315, 350]], Completo: [[169, 189, 225], [259, 295, 365]] };
     var TODO = { Essencial: [], Cuidado: ['Corte de unha', 'Higienização dental'], Completo: ['Corte de unha', 'Higienização dental'] };
-    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa na máquina', 'Antipulgas e carrapaticida'] };
+    var UMAVEZ = { Essencial: [], Cuidado: ['Hidratação profunda'], Completo: ['Hidratação profunda', 'Tosa completa', 'Antipulgas e carrapaticida'] };
     Object.keys(CLUBE).forEach(function (nv) {
       ['quinzenal', 'semanal'].forEach(function (fq, f) {
         CLUBE[nv][f].forEach(function (preco, i) {
@@ -4608,6 +5036,7 @@
       if (a.extras == null) { a.extras = ''; a.valorExtras = 0; }
       a.total = num(a.preco) + num(a.valorExtras) + num(a.desembolo);
       a.fotos = o.fotos || []; a.indicacoesSituacao = o.indSit || {}; // v3
+      a.lamina = o.lamina || ''; a.reagendamento = o.reagendamento || ''; // v5
       return a;
     }
 
@@ -4651,14 +5080,14 @@
             pulgas: 'Não', estadoCliente: 'Embolado', pagamento: i ? '' : 'Pix', lembrado: i ? '' : carimbo(hoje, '08:05') });
       }
     })();
-    novo(hoje, '15:00', P[7], serv('910'), { obs: 'Agendado pelo cliente.', pulgas: 'Não', pagamento: 'Pix', estadoCliente: 'Normal' });
+    novo(hoje, '15:00', P[7], serv('910'), { obs: 'Agendado pelo cliente.', pulgas: 'Não sei', pagamento: 'Pix', estadoCliente: 'Normal' });
     novo(hoje, '15:30', P[5], serv('920'), { etapa: 'Cancelado', pagamento: 'Dinheiro' });
     // ---- resto da semana ----
-    var ontem = mais(hoje, -1);
-    if (aberto(ontem)) {
-      novo(ontem, '08:00', P[0], serv('910'), { etapa: 'Finalizado', pagamento: 'Dinheiro', pulgas: 'Não', pago: carimbo(ontem, '09:00'), finalizado: carimbo(ontem, '08:55') });
-      novo(ontem, '09:00', P[6], serv('900'), { etapa: 'Finalizado', pagamento: 'Pix', indicacoes: ['Irritação no olho'], pago: carimbo(ontem, '09:50'), finalizado: carimbo(ontem, '09:40') });
-    }
+    // v5: dia anterior aberto = travado (só o dono altera). Max ficou sem pagar: o caixa de ontem pede "Editar (dono)".
+    var ontem = semDomingo(mais(hoje, -1));
+    novo(ontem, '08:00', P[0], serv('910'), { etapa: 'Finalizado', pagamento: 'Dinheiro', pulgas: 'Não', pago: carimbo(ontem, '09:00'), finalizado: carimbo(ontem, '08:55') });
+    novo(ontem, '09:00', P[6], serv('900'), { etapa: 'Finalizado', pagamento: 'Pix', indicacoes: ['Irritação no olho'], pago: carimbo(ontem, '09:50'), finalizado: carimbo(ontem, '09:40') });
+    novo(ontem, '10:00', P[7], serv('910'), { etapa: 'Finalizado', pagamento: 'Pix', pulgas: 'Não', chegou: carimbo(ontem, '09:58'), inicio: carimbo(ontem, '10:02'), finalizado: carimbo(ontem, '10:50') });
     var d1 = mais(hoje, 1), d2 = mais(hoje, 2), d3 = mais(hoje, 3);
     if (aberto(d1)) {
       novo(d1, '08:00', P[5], serv('920'), { resp: 'Ana', fatores: { desembolo: true }, pulgas: 'Não', pagamento: 'Pix', estadoCliente: 'Muito embolado' });
@@ -4754,7 +5183,7 @@
           whats: pet.whats, porte: pet.porte, servico: s.servico + ' (banho ' + b.n + ' de ' + s.banhos + ')' + (b.itens.length ? ' + ' + b.itens.map(curto).join(', ') : ''),
           codigo: '', preco: i === 0 ? m.preco : 0, responsavel: c.responsavel || '', etapa: 'Aguardando', obs: c.obs || '', duracao: b.duracao, calculo: b.calculo,
           desembolo: des, plano: id, banhoPlano: b.n + '/' + s.banhos, tipoPlano: s.clube ? 'Clube' : 'Pacote', validade: m.dataFim };
-        completar(a, i === 0 ? { pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : '', pedido: c.pedido, pagamento: c.pagamento } : {});
+        completar(a, i === 0 ? { pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : c.pulgas === 'naosei' ? 'Não sei' : '', pedido: c.pedido, pagamento: c.pagamento } : {});
         ags.push(a); return a;
       });
       pet.estadoLoja = m.fatores.estado;
@@ -4801,6 +5230,10 @@
     passado(20, '14:00', 'P0011', '901', { resp: 'Júlia', estadoCliente: 'Embolado' });
     passado(18, '09:00', 'P0002', '900', { resp: 'Ana', extras: ['EX-HIDRATACAO-PEQUENO'], estadoCliente: 'Normal' });
     passado(15, '08:00', 'P0001', '912', { resp: 'Ana' });
+    // v5: lâmina (no card, na ficha e no histórico)
+    passado(8, '09:00', 'P0009', '915', { resp: 'Ana', estadoCliente: 'Muito embolado', lamina: '10' });
+    novo(hoje, '14:40', petD('P0011'), serv('905'), { pulgas: 'Não', pagamento: 'Pix', estadoCliente: 'Embolado', lamina: '7', obs: 'Agendado pelo cliente.' });
+    if (aberto(d1)) novo(d1, '10:00', petD('P0009'), serv('916'), { pulgas: 'Não', pagamento: 'Dinheiro', estadoCliente: 'Muito embolado', lamina: '10', fatores: { estado: 'Muito embolado' } });
     // fotos (imagens do próprio site como miniatura)
     var bobHoje = ags.filter(function (a) { return a.idPet === 'P0003' && a.data === hoje; })[0];
     if (bobHoje) bobHoje.fotos = [{ tipo: 'antes', url: urlSite('previa.png'), miniatura: urlSite('previa.png') }, { tipo: 'depois', url: urlSite('icone.png'), miniatura: urlSite('icone.png') }];
@@ -4878,7 +5311,14 @@
       { id: 'E0003', criadoEm: carimbo(hoje, '09:02'), whats: '5574911110000', idPet: 'P0010', pet: 'Kiara', tutor: 'Marcos Dias', codigo: '901', servico: 'Banho + tosa higiênica',
         data: mais(hoje, 3), periodo: 'Qualquer', situacao: 'Esperando', avisadoEm: '' },
       { id: 'E0004', criadoEm: carimbo(mais(hoje, -4), '10:00'), whats: '5574900001212', idPet: 'P0011', pet: 'Pipoca', tutor: 'Beatriz Lima', codigo: '901', servico: 'Banho + tosa higiênica',
-        data: mais(hoje, -2), periodo: 'Manhã', situacao: 'Esperando', avisadoEm: '' }
+        data: mais(hoje, -2), periodo: 'Manhã', situacao: 'Esperando', avisadoEm: '' },
+      // v5: Max pegou a vaga da manhã de amanhã -> Nina e Thor ficam com "não deu"; Bob (Ouro) pediu depois da Kiara e passa na frente
+      { id: 'E0005', criadoEm: carimbo(hoje, '07:40'), whats: '5574999991111', idPet: 'P0001', pet: 'Thor', tutor: 'Maria da Silva', codigo: '910', servico: 'Banho',
+        data: mais(hoje, 1), periodo: 'Manhã', situacao: 'Esperando', avisadoEm: '' },
+      { id: 'E0006', criadoEm: carimbo(hoje, '07:20'), whats: '5574933338888', idPet: 'P0008', pet: 'Max', tutor: 'Roberto Nunes', codigo: '910', servico: 'Banho',
+        data: mais(hoje, 1), periodo: 'Manhã', situacao: 'Agendado', avisadoEm: carimbo(hoje, '08:00') },
+      { id: 'E0007', criadoEm: carimbo(hoje, '10:30'), whats: '5574977773333', idPet: 'P0003', pet: 'Bob', tutor: 'Ana Souza', codigo: '920', servico: 'Banho',
+        data: mais(hoje, 3), periodo: 'Qualquer', situacao: 'Esperando', avisadoEm: '' }
     ];
     function vagasEspera(x) {
       var pet = petD(x.idPet), s = pet && servDoPet(pet).filter(function (v) { return v.codigo === x.codigo; })[0];
@@ -4886,12 +5326,27 @@
       var t = calc(pet, s, fatoresDe({}, pet), {});
       return livres(x.data, t.duracao, false).filter(function (h) { var m = min(h); return x.periodo === 'Manhã' ? m < 720 : x.periodo === 'Tarde' ? m >= 720 : true; });
     }
+    // v5: selo do cliente (Ouro/Prata primeiro), "não deu" (vaga preenchida por outro ou dia passado)
+    function ordCriado(s) { var m = /(\d+)\/(\d+) (\d+:\d+)/.exec(s || ''); return m ? m[2] + m[1] + m[3] : String(s); }
+    function ativaE(x) { return x.situacao === 'Esperando' || x.situacao === 'Avisado'; }
+    function naoDeuE(x) {
+      if (!ativaE(x)) return false;
+      if (x.data < hoje) return true;
+      return espera.some(function (y) { return y !== x && y.data === x.data && y.situacao === 'Agendado' && (y.periodo === x.periodo || y.periodo === 'Qualquer' || x.periodo === 'Qualquer'); });
+    }
     function esperaAtual() {
-      espera.forEach(function (x) { if (x.data < hoje && x.situacao !== 'Agendado') x.situacao = 'Expirado'; });
-      return espera.filter(function (x) { return x.data >= hoje; }).map(function (x) {
+      var selos = {}; clientesDemo().forEach(function (c) { selos[c.idCliente] = c.selo; });
+      var rank = { 'Ouro': 0, 'Prata': 1 }, ordP = { 'Manhã': 0, 'Tarde': 1, 'Qualquer': 2 };
+      return espera.filter(function (x) { return x.data >= mais(hoje, -7) && (x.data >= hoje || ativaE(x) || x.situacao === 'Não deu'); }).map(function (x) {
         var c = JSON.parse(JSON.stringify(x)), p = petD(x.idPet) || {};
-        c.vagas = vagasEspera(x); c.origem = x.origem || 'cliente'; c.obs = x.obs || ''; c.sexo = p.sexo || ''; c.pet = p.nome || c.pet; c.tutor = p.tutor || c.tutor;
+        c.vagas = x.data >= hoje ? vagasEspera(x) : []; c.origem = x.origem || 'cliente'; c.obs = x.obs || ''; c.sexo = p.sexo || ''; c.pet = p.nome || c.pet; c.tutor = p.tutor || c.tutor;
+        c.apelido = p.apelido || ''; c.selo = selos[p.idCliente] || ''; c.naoDeu = naoDeuE(x); c.naoDeuEm = x.naoDeuEm || '';
+        if (c.naoDeu) c.mensagemNaoDeu = mensagem('Não deu vaga', { tutor: primeiroNome(p.apelido || p.tutor), pet: p.nome, sexo: p.sexo,
+          dia: DIAS_LONGO[dataDe(x.data).getDay()] + ' ' + ddmm(x.data), link: cfg.linkPagina });
         return c;
+      }).sort(function (a, b) {
+        return a.data.localeCompare(b.data) || (ordP[a.periodo] || 0) - (ordP[b.periodo] || 0) ||
+          (rank[a.selo] != null ? rank[a.selo] : 2) - (rank[b.selo] != null ? rank[b.selo] : 2) || ordCriado(a.criadoEm).localeCompare(ordCriado(b.criadoEm));
       });
     }
     function esperaContagem(de, n) {
@@ -4927,8 +5382,10 @@
       { id: 'A8001', pet: 'Bob', tutor: 'Ana Souza', nota: 5, comentario: 'Voltou cheiroso e calmo. Amei o cuidado com o secador!', respondidoEm: carimbo(mais(hoje, -2), '19:20'), data: mais(hoje, -3) },
       { id: 'A8002', pet: 'Mel', tutor: 'João Pereira', nota: 2, comentario: 'Demorou bem mais do que o combinado e ainda ficou com nós atrás da orelha.', respondidoEm: carimbo(mais(hoje, -4), '12:05'), data: mais(hoje, -5) },
       { id: 'A8003', pet: 'Luna', tutor: 'Maria da Silva', nota: 4, comentario: '', respondidoEm: carimbo(mais(hoje, -6), '08:44'), data: mais(hoje, -7) },
-      { id: 'A8004', pet: 'Pandora', tutor: 'Carlos Lima', nota: 5, comentario: 'Ótimo atendimento.', respondidoEm: carimbo(mais(hoje, -8), '20:10'), data: mais(hoje, -9) }
+      { id: 'A8004', pet: 'Pandora', tutor: 'Carlos Lima', nota: 5, comentario: 'Ótimo atendimento.', respondidoEm: carimbo(mais(hoje, -8), '20:10'), data: mais(hoje, -9),
+        indicacaoEnviadaEm: carimbo(mais(hoje, -7), '09:15') }
     ];
+    respostas.forEach(function (x) { x.idAgendamento = x.id; x.indicacaoEnviadaEm = x.indicacaoEnviadaEm || ''; x.justificativaPedidaEm = x.justificativaPedidaEm || ''; });
     pedirAval.concat(respostas).forEach(function (x) {
       var p = pets.filter(function (q) { return chave(q.nome) === chave(x.pet); })[0];
       x.pet = x.pet.toLocaleUpperCase('pt-BR'); x.tutor = x.tutor.toLocaleUpperCase('pt-BR'); x.apelido = String(x.apelido || '').toLocaleUpperCase('pt-BR');
@@ -4976,7 +5433,7 @@
         cliente: cliPub(cliPorId(p.idCliente)),
         frequenciaMedia: inter.length ? Math.round(inter.reduce(function (t, x) { return t + x; }, 0) / inter.length) : 0,
         atendimentos: todos.map(function (a) { return { id: a.id, data: a.data, hora: a.hora, servico: a.servico, extras: a.extras, total: a.total, etapa: a.etapa,
-          estadoCliente: a.estadoCliente, pulgas: a.pulgas, pedido: a.pedido, indicacoes: a.indicacoes, pagamento: a.pagamento, responsavel: a.responsavel, plano: a.plano }; }),
+          estadoCliente: a.estadoCliente, pulgas: a.pulgas, pedido: a.pedido, indicacoes: a.indicacoes, pagamento: a.pagamento, responsavel: a.responsavel, plano: a.plano, lamina: a.lamina || '' }; }),
         fotos: fotos, alertas: alertas };
     }
 
@@ -5100,7 +5557,17 @@
       c.valorIndicacoes = vendidas(a); c.totalCobrar = num(a.total) + c.valorIndicacoes;
       c.premios = premios.filter(function (x) { return x.idCliente === cl.id && sitEf(x) === 'Liberado'; }).map(function (x) { return { id: x.id, premio: x.premio, validoAte: x.validoAte }; });
       c.premiosUsados = a.premiosUsados || [];
+      c.travado = travadoD(a); // v5
       return c;
+    }
+    // ---- v5: trava de dias passados (data < hoje ou pago); pinDono certo libera ----
+    function travadoD(a) { return a.data < hoje || !!a.pagoEm; }
+    /** null = pode; senão a resposta de erro. `finalVolta` = voltar etapa de um Finalizado. */
+    function checarTrava(c, a, finalVolta) {
+      if (c.pinDono != null && c.pinDono !== '') return c.pinDono === '9999' ? null : { ok: false, pinDonoInvalido: true, erro: 'Senha do dono incorreta.' };
+      if (a && travadoD(a)) return { ok: false, travado: true, erro: 'Dia fechado. Só o dono pode alterar.' };
+      if (finalVolta) return { ok: false, travado: true, erro: 'Atendimento finalizado. Só o dono pode desfazer.' };
+      return null;
     }
     function temFinalizado(idCli) { var ids = petsDoCli(idCli).map(function (p) { return p.id; }); return ags.some(function (a) { return a.etapa === 'Finalizado' && ids.indexOf(a.idPet) >= 0; }); }
     function clientesDemo() {
@@ -5242,7 +5709,7 @@
             var nd = Math.max(1, Math.min(7, Math.round(+c.dias) || 1)), ate = mais(c.data, nd - 1);
             return resp({ ok: true, loja: CFG.loja, hoje: hoje, config: cfg,
               pets: pets.map(function (p) { var x = JSON.parse(JSON.stringify(p)); x.fatores = iniciais(p); return x; }),
-              servicos: servicos,
+              servicos: servicos.filter(function (x) { return !x._inativo; }).map(function (x) { var y = JSON.parse(JSON.stringify(x)); delete y._inativo; y.pedeLamina = !!x.pedeLamina; return y; }),
               agendamentos: ags.filter(function (a) { return a.data >= c.data && a.data <= ate; })
                 .sort(function (a, b) { return a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora); }).map(pub),
               fechados: fechadosPeriodo(c.data, nd), conflitos: conflitosDemo(), esperaContagem: esperaContagem(c.data, nd), versao: 1 });
@@ -5256,9 +5723,11 @@
             if (!sv) return resp({ ok: false, erro: 'Serviço inválido para o porte deste pet.' });
             if (c.fatores && c.fatores.desembolo === true && !t.desembolo.incluido) return resp({ ok: false, erro: 'Desembolo só pode ser incluído com pelo longo e muito embolado.' });
             if (c.pagamento && cfg.formasPagamento.indexOf(c.pagamento) < 0) return resp({ ok: false, erro: 'Forma de pagamento inválida.' });
+            if (sv.pedeLamina && ['4', '7', '10'].indexOf(String(c.lamina || '')) < 0) return resp({ ok: false, erro: 'Escolha a altura da lâmina.' }); // v5
+            var trS = checarTrava(c, { data: c.data }); if (trS) return resp(trS);
             if (livres(c.data, t.duracao, t.desembolo.incluido).indexOf(c.hora) < 0) return resp({ ok: false, erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
-            var a = novo(c.data, c.hora, pet, sv, { resp: c.responsavel, obs: c.obs, fatores: c.fatores, extras: c.extras,
-              pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : '', pedido: String(c.pedido || '').slice(0, 300), pagamento: c.pagamento });
+            var a = novo(c.data, c.hora, pet, sv, { resp: c.responsavel, obs: c.obs, fatores: c.fatores, extras: c.extras, lamina: sv.pedeLamina ? String(c.lamina) : '',
+              pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : c.pulgas === 'naosei' ? 'Não sei' : '', pedido: String(c.pedido || '').slice(0, 300), pagamento: c.pagamento });
             pet.estadoLoja = t.fatores.estado; // como a coluna Q da aba Pets
             return resp({ ok: true, agendamento: pub(a), mensagem: mensagemDe(pub(a)) });
           case 'agenda.etapa':
@@ -5266,6 +5735,7 @@
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
             if (cfg.etapas.indexOf(c.etapa) < 0) return resp({ ok: false, erro: 'Etapa inválida.' });
             if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
+            var trE = checarTrava(c, ag, ag.etapa === 'Finalizado' && c.etapa !== 'Finalizado'); if (trE) return resp(trE); // v5
             ag.etapa = c.etapa;
             if (c.etapa === 'Na fila' && !ag.chegouEm) ag.chegouEm = agora();
             if (c.etapa === 'Em atendimento' && !ag.inicioEm) ag.inicioEm = agora();
@@ -5286,12 +5756,34 @@
               return resp({ ok: true, agendamento: pub(ag), premioLiberado: pl1 ? premioPub(pl1) : null });
             }
             return resp({ ok: true, agendamento: pub(ag), premioLiberado: null });
+          case 'agenda.lembretes': // v5: por turno (corte 12:00, como a lista de espera)
+            var agoraD = new Date(), turno = agoraD.getHours() * 60 + agoraD.getMinutes() < 720 ? 'Manhã' : 'Tarde', alvoL;
+            if (turno === 'Manhã') alvoL = { data: hoje, periodo: 'Tarde', rotulo: 'hoje à tarde' };
+            else {
+              var dL = mais(hoje, 1), kL = 0;
+              while (kL++ < 30 && (!aberto(dL) || fechamentosDia(dL).some(function (f) { return !f.inicio; }))) dL = mais(dL, 1);
+              alvoL = { data: dL, periodo: 'Manhã', rotulo: (dL === mais(hoje, 1) ? 'amanhã' : DIAS_LONGO[dataDe(dL).getDay()].split('-')[0] + ' (' + ddmm(dL) + ')') + ' de manhã' };
+            }
+            var itensL = ags.filter(function (a) {
+              return a.data === alvoL.data && ativoD(a) && a.etapa !== 'Finalizado' && (alvoL.periodo === 'Manhã' ? min(a.hora) < 720 : min(a.hora) >= 720);
+            }).sort(function (a, b) { return a.hora.localeCompare(b.hora); }).map(function (a) {
+              var pa = pub(a);
+              return { id: a.id, hora: a.hora, pet: a.pet, tutor: a.tutor, whats: a.whats, servico: a.servico, lembradoEm: a.lembradoEm || '', idPet: a.idPet, lamina: a.lamina || '',
+                sexo: pa.sexo, etapa: a.etapa, idCliente: pa.idCliente, apelido: (petD(a.idPet) || {}).apelido || '',
+                mensagem: msgLembrete(pa) };
+            });
+            return resp({ ok: true, turnoAtual: turno, alvo: alvoL, itens: itensL });
+          case 'agenda.esperaNaoDeu': // v5
+            var nND = 0;
+            (c.ids || []).forEach(function (id) { var e = espera.filter(function (x) { return x.id === id; })[0]; if (e) { e.situacao = 'Não deu'; e.naoDeuEm = agora(); nND++; } });
+            return resp({ ok: true, feitos: nND });
           case 'agenda.lembrado':
             (c.ids || []).forEach(function (id) { var x = acha(id); if (x) x.lembradoEm = agora(); });
             return resp({ ok: true });
           case 'agenda.caixa':
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            var trC = checarTrava(c, ag); if (trC) return resp(trC); // v5 (hoje, finalizado e não pago passa: não está travado)
             if (c.pagamento != null) {
               if (c.pagamento && cfg.formasPagamento.indexOf(c.pagamento) < 0) return resp({ ok: false, erro: 'Forma de pagamento inválida.' });
               ag.pagamento = c.pagamento;
@@ -5304,6 +5796,7 @@
           case 'agenda.cancelar':
           case 'agenda.faltou':
             var alvo = acha(c.id);
+            var trX = checarTrava(c, alvo); if (trX) return resp(trX); // v5
             if (alvo && alvo.etapa === 'Faltou') return resp({ ok: false, erro: 'Este banho já foi marcado como Faltou.' });
             if (alvo && alvo.etapa === 'Finalizado') return resp({ ok: false, erro: 'Este atendimento já foi finalizado.' });
             if (alvo) alvo.etapa = c.acao === 'agenda.faltou' ? 'Faltou' : 'Cancelado';
@@ -5334,6 +5827,7 @@
           case 'agenda.foto':
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            var trF = checarTrava(c, ag); if (trF) return resp(trF); // v5
             if (c.tipo !== 'antes' && c.tipo !== 'depois') return resp({ ok: false, erro: 'Tipo de foto inválido.' });
             if (!/^data:image\/jpeg;base64,/.test(c.imagem || '')) return resp({ ok: false, erro: 'Imagem inválida.' });
             if (c.imagem.length > 600 * 1024 * 4 / 3 + 30) return resp({ ok: false, erro: 'Foto grande demais (máx. 600 KB).' });
@@ -5343,6 +5837,7 @@
           case 'agenda.indicacao':
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            var trI = checarTrava(c, ag); if (trI) return resp(trI); // v5
             if (['Vendeu', 'Não quis', 'Oferecer'].indexOf(c.situacao) < 0) return resp({ ok: false, erro: 'Situação inválida.' });
             if (c.situacao === 'Vendeu' && !(num(c.valor) > 0)) return resp({ ok: false, erro: 'Informe o valor vendido.' });
             ag.indicacoesSituacao = ag.indicacoesSituacao || {};
@@ -5359,11 +5854,23 @@
           case 'agenda.esperaSituacao':
             var ex1 = espera.filter(function (x) { return x.id === c.id; })[0];
             if (!ex1) return resp({ ok: false, erro: 'Pedido não encontrado.' });
-            if (['Esperando', 'Avisado', 'Agendado', 'Expirado'].indexOf(c.situacao) < 0) return resp({ ok: false, erro: 'Situação inválida.' });
+            if (['Esperando', 'Avisado', 'Agendado', 'Expirado', 'Não deu'].indexOf(c.situacao) < 0) return resp({ ok: false, erro: 'Situação inválida.' });
             ex1.situacao = c.situacao; if (c.situacao === 'Avisado') ex1.avisadoEm = agora();
             return resp({ ok: true });
           case 'agenda.avaliacoes':
-            return resp({ ok: true, pedir: pedirAval, respostas: respostas, media: mediaAval(), total: respostas.length });
+            return resp({ ok: true, pedir: pedirAval, media: mediaAval(), total: respostas.length, respostas: respostas.map(function (x) {
+              var y = JSON.parse(JSON.stringify(x)), p = petD(x.idPet) || {};
+              y.idCliente = p.idCliente || ''; y.apelido = p.apelido || '';
+              y.mensagemJustificativa = mensagem('Pedir justificativa', { tutor: primeiroNome(p.apelido || x.tutor), pet: x.pet, sexo: x.sexo });
+              return y;
+            }) });
+          case 'agenda.avaliacaoAcao': // v5
+            var av5 = respostas.filter(function (x) { return x.idAgendamento === c.idAgendamento; })[0];
+            if (!av5) return resp({ ok: false, erro: 'Avaliação não encontrada.' });
+            if (c.tipo !== 'indicacao' && c.tipo !== 'justificativa') return resp({ ok: false, erro: 'Tipo inválido.' });
+            var em5 = agora();
+            av5[c.tipo === 'indicacao' ? 'indicacaoEnviadaEm' : 'justificativaPedidaEm'] = em5;
+            return resp({ ok: true, em: em5 });
           case 'agenda.avaliacaoPedida':
             pedirAval = pedirAval.filter(function (x) { return (c.ids || []).indexOf(x.id) < 0; });
             return resp({ ok: true });
@@ -5418,6 +5925,7 @@
             var prx = premios.filter(function (x) { return x.id === c.premio; })[0];
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
             if (!prx) return resp({ ok: false, erro: 'Prêmio não encontrado.' });
+            var trP = checarTrava(c, ag); if (trP) return resp(trP); // v5
             if (c.acao === 'agenda.premioUsar') {
               if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
               if (sitEf(prx) !== 'Liberado') return resp({ ok: false, erro: 'Este prêmio está ' + sitEf(prx).toLowerCase() + '.' });
@@ -5436,6 +5944,7 @@
             pra.avisadoEm = agora();
             return resp({ ok: true, avisadoEm: pra.avisadoEm });
           case 'agenda.remarcarOpcoes':
+          case 'agenda.reagendarOpcoes': // v5: mesmo código
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
             if (ag.etapa === 'Finalizado') return resp({ ok: false, erro: 'Este atendimento já foi finalizado.' });
@@ -5450,17 +5959,34 @@
                 sug = { data: dP, hora: hP.indexOf(ag.hora) >= 0 ? ag.hora : melhor };
               }
             } else if (diasR.length) sug = { data: diasR[0].data, hora: diasR[0].horarios[0] };
-            return resp({ ok: true, id: ag.id, duracao: num(ag.duracao), plano: !!ag.plano, sugestao: sug, dias: diasR });
+            var ini5 = ags.filter(function (x) { return x.plano && x.plano === ag.plano; }).map(function (x) { return x.data; }).sort()[0] || '';
+            return resp({ ok: true, id: ag.id, duracao: num(ag.duracao), plano: !!ag.plano, sugestao: sug, dias: diasR,
+              planoDe: ag.plano ? ini5 : '', planoAte: ag.plano ? ag.validade || '' : '' });
           case 'agenda.remarcar':
+          case 'agenda.reagendar': // v5: move igual ao remarcar + motivo (só interno)
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
             if (ag.etapa === 'Finalizado') return resp({ ok: false, erro: 'Este atendimento já foi finalizado.' });
             if (!ativoD(ag)) return resp({ ok: false, erro: 'Este agendamento está ' + ag.etapa.toLowerCase() + '.' });
+            var trR = checarTrava(c, ag); if (trR) return resp(trR);
+            if (c.acao === 'agenda.reagendar') {
+              if (MOTIVOS_REAG.indexOf(c.motivo) < 0) return resp({ ok: false, erro: 'Escolha o motivo.' });
+              if (c.motivo === 'Outro' && !String(c.motivoTexto || '').trim()) return resp({ ok: false, erro: 'Escreva o motivo.' });
+              if (ag.plano && ag.validade && c.motivo !== 'Feriado' && c.data > ag.validade)
+                return resp({ ok: false, erro: 'Banho de plano: a nova data precisa ficar dentro dos 30 dias do plano (até ' + ddmm(ag.validade) + '). Só o motivo Feriado pode passar.' });
+            }
             var fR = fechamentosDia(c.data || '').filter(function (f) { return !f.inicio; })[0];
             if (!/^\d{4}-\d{2}-\d{2}$/.test(c.data || '') || !aberto(c.data) || fR) return resp({ ok: false, erro: 'A loja está fechada neste dia (' + (fR ? fR.motivo : 'não atende') + ').' });
             if (remarcarLivres(ag, c.data).indexOf(c.hora) < 0) return resp({ ok: false, erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
             var deR = { data: ag.data, hora: ag.hora };
             ag.data = c.data; ag.hora = c.hora; ag.fim = hm(min(c.hora) + (num(ag.duracao) || 30)); ag.lembradoEm = ''; ag.avisadoEm = '';
+            if (c.acao === 'agenda.reagendar') {
+              ag.reagendamento = ddmm(deR.data) + ' ' + deR.hora + ' → ' + ddmm(c.data) + ' ' + c.hora + ' · ' + c.motivo + (String(c.motivoTexto || '').trim() ? ' · ' + String(c.motivoTexto).trim().slice(0, 120) : '');
+              var pR = petD(ag.idPet) || {};
+              return resp({ ok: true, agendamento: pub(ag), de: deR, whatsapp: ag.whats,
+                mensagem: mensagem('Reagendado', { tutor: primeiroNome(pR.apelido || ag.tutor), pet: ag.pet, sexo: pR.sexo, servico: txtServ(ag),
+                  dia: DIAS_LONGO[dataDe(c.data).getDay()] + ' ' + ddmm(c.data), hora: c.hora }) });
+            }
             return resp({ ok: true, agendamento: pub(ag), de: deR });
           case 'agenda.remarcarAvisado':
             ag = acha(c.id);
