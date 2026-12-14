@@ -706,6 +706,142 @@
   .grupo-linha > button { flex: 0 1 auto; min-height: 38px; padding: 4px 12px; font-size: 14px; }
   .selo.naodeu { background: var(--erro-claro); color: var(--erro); }
   .badge.nao-deu { background: #eceae2; color: var(--suave); }
+
+  /* ===== v6 (14/12/2026) ===== */
+  .ag-ferr2 { display: flex; gap: 8px; margin-top: 8px; }
+  .ag-ferr2 input { flex: 1 1 0; min-width: 0; }
+  .ag-ferr2 button { flex: none; }
+  @media (max-width: 760px) { .dia { min-width: 52px; min-height: 54px; padding: 4px 2px; } .dia b { font-size: 17px; } #agDia .card { padding: 12px; margin-bottom: 10px; } }
+  .ag-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
+  .ag-resumo div { background: var(--creme); border-radius: 10px; text-align: center; padding: 6px 2px; min-width: 0; }
+  .ag-resumo b { display: block; font: 800 17px/1.2 var(--titulo); color: var(--azul-escuro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ag-resumo span { font-size: 11px; color: var(--suave); }
+  button.agl { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left;
+    background: #fff; color: var(--texto); border: 1px solid var(--borda); border-left: 5px solid var(--et-aguardando); border-radius: 10px;
+    padding: 6px 8px; margin-top: 6px; min-height: 52px; font-weight: 400; }
+  button.agl:hover { background: var(--azul-claro); color: var(--texto); border-color: var(--borda); }
+  .agl.na-fila { border-left-color: var(--et-fila); } .agl.em-atendimento { border-left-color: var(--et-atend); } .agl.finalizado { border-left-color: var(--et-final); }
+  .agl.cancelado, .agl.faltou { opacity: .5; border-left-color: var(--borda); }
+  .agl.cancelado .agl-p { text-decoration: line-through; }
+  .agl.pago { opacity: .62; }
+  .agl-h { font: 800 14px/1.1 var(--titulo); color: var(--azul-escuro); }
+  .agl-h small { display: block; font: 500 11px system-ui, sans-serif; color: var(--suave); margin-top: 2px; }
+  .agl-m { min-width: 0; }
+  .agl-p { display: block; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agl-p small { font-weight: 400; color: var(--suave); font-size: 13px; }
+  .agl-s { display: block; font-size: 12.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agl-s .agl-pul { color: var(--erro); font-weight: 700; }
+  .agl-st { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--azul-claro); color: var(--azul); white-space: nowrap; }
+  .agl.na-fila .agl-st { background: #FFF1C2; color: #7a5200; }
+  .agl.em-atendimento .agl-st { background: #F0E8FF; color: #5b2d91; }
+  .agl.finalizado .agl-st, .agl.pago .agl-st { background: var(--verde-claro); color: var(--verde-txt); }
+  .agl.cancelado .agl-st { background: #eceae2; color: var(--suave); }
+  .agl.faltou .agl-st { background: var(--erro-claro); color: var(--erro); }
+  button.agl.aberto { border-color: var(--azul); border-left-width: 5px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; opacity: 1; }
+  .agl-box > .ag { margin-top: 0; border-color: var(--azul); border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .agl-box > .ag .ag-linha { display: none; }
+  .agora { display: flex; align-items: center; gap: 6px; color: var(--erro); font: 800 11px var(--titulo); margin: 8px 0 2px; }
+  .agora::after { content: ""; flex: 1; height: 2px; background: var(--erro); }
+  /* pagamento */
+  .pg-res { background: var(--creme); border-radius: 12px; padding: 4px 12px; }
+  .pg-res .cx-l.tot { font-size: 20px; }
+  .pg-l { display: grid; grid-template-columns: minmax(0, 1fr) 112px 42px; gap: 6px; align-items: center; margin-top: 8px; }
+  .pg-l input { text-align: right; font-weight: 800; }
+  .pg-l select { min-width: 0; }
+  button.pg-x { min-height: 42px; padding: 0; background: #fff; color: var(--erro); border-color: var(--erro); font-size: 20px; }
+  button.pg-x:hover { background: var(--erro-claro); color: var(--erro); border-color: var(--erro); }
+  .pg-falta { margin-top: 10px; border-radius: 10px; padding: 8px 12px; font-weight: 800; display: flex; justify-content: space-between; background: #FFF1C2; color: #7a5200; }
+  .pg-falta.ok { background: var(--verde-claro); color: var(--verde-txt); }
+  .pg-falta.passou { background: var(--erro-claro); color: var(--erro); }
+  .pg-troco { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; flex-wrap: wrap; }
+  .pg-troco input { width: 112px; text-align: right; min-height: 40px; }
+  .pg-troco b { color: var(--verde-txt); }
+  button.pg-ok { width: 100%; margin-top: 14px; min-height: 52px; font-size: 17px; }
+  button.pg-ok:disabled { background: #c9c9d6; border-color: #c9c9d6; color: #fff; opacity: 1; }
+  .pg-mais { margin-top: 6px; }
+  /* caixa */
+  .cx-k { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (min-width: 760px) { .cx-k { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .cx-k div { background: var(--creme); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+  .cx-k small { display: block; color: var(--suave); font-size: 12px; }
+  .cx-k b { font: 800 18px var(--titulo); color: var(--azul-escuro); white-space: nowrap; }
+  .cx-k .rec b { color: var(--verde-txt); }
+  .cx-k .falta b { color: #7a5200; }
+  .cx-rodape td, .cx-rodape th { white-space: nowrap; }
+  .cx-rodape td:first-child, .cx-rodape th:first-child { white-space: normal; }
+  .cx-prev { font-size: 13px; color: var(--suave); margin: 8px 0 0; }
+  .cx-acoes button.pagar { font-size: 17px; min-height: 50px; }
+  /* fotos: apagar */
+  .fotos-mini .fm { position: relative; display: inline-block; }
+  button.foto-x { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%;
+    background: var(--erro); border: 2px solid #fff; color: #fff; font: 800 14px/1 system-ui, sans-serif; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  button.foto-x:hover { background: #a11f1f; border-color: #fff; }
+  button.foto-x.dentro { top: 4px; right: 4px; }
+  .fotos-grade .ft { position: relative; }
+  .fotos-grade .ft > a, .fotos-grade .ft > div { display: block; width: 100%; height: 100%; position: relative; }
+  /* insumos */
+  .ins-card summary { cursor: pointer; font: 800 16px var(--titulo); color: var(--azul-escuro); list-style: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ins-card summary::-webkit-details-marker { display: none; }
+  .ins-card summary small { font: 500 12px system-ui, sans-serif; color: var(--suave); }
+  .ins-card summary::after { content: "›"; margin-left: auto; transform: rotate(90deg); font-size: 22px; line-height: 1; }
+  .ins-card[open] summary::after { transform: rotate(-90deg); }
+  .ins-l { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  .ins-l > div { flex: 1; min-width: 0; }
+  .ins-l small { display: block; color: var(--suave); font-size: 12px; }
+  .ins-l button { flex: none; min-height: 40px; padding: 6px 14px; }
+  .ins-tit { font: 800 12px var(--titulo); text-transform: uppercase; color: var(--suave); margin: 14px 0 0; letter-spacing: .03em; }
+  .ins-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .barra-uso { height: 8px; border-radius: 99px; background: #eceae2; overflow: hidden; margin: 6px 0 2px; }
+  .barra-uso i { display: block; height: 100%; background: var(--ambar); }
+  .barra-uso.fim i { background: var(--erro); }
+  .chip-s { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; background: #eceae2; color: var(--suave); }
+  .chip-s.comprar { background: var(--erro-claro); color: var(--erro); }
+  .chip-s.ok { background: var(--verde-claro); color: var(--verde-txt); }
+  .prod { border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .prod-top { display: flex; align-items: center; gap: 8px; }
+  .prod-top b { flex: 1; min-width: 0; }
+  .prod p { margin: 4px 0 0; font-size: 13px; color: var(--suave); }
+  .prod p.forte { color: var(--texto); font-weight: 600; }
+  .tab-rolar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.t6 { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t6 th, table.t6 td { padding: 6px 5px; text-align: right; border-bottom: 1px solid var(--linha); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.t6 th:first-child, table.t6 td:first-child { text-align: left; }
+  table.t6 th { font-size: 11px; color: var(--suave); font-weight: 700; }
+  table.t6 td.bom { color: var(--verde-txt); font-weight: 800; }
+  table.t6 td.ruim { color: var(--erro); font-weight: 800; }
+  /* área do dono */
+  .dono-sub { display: flex; gap: 6px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+  .dono-sub button[data-dsub] { flex: 1 1 0; min-width: 0; background: #fff; color: var(--azul); min-height: 42px; padding: 6px 4px; font-size: 14px; }
+  .dono-sub button[data-dsub]:hover { background: var(--azul-claro); color: var(--azul-escuro); }
+  .dono-sub button[data-dsub].sel { background: var(--azul); color: #fff; }
+  .dono-sub .link { flex: 1 0 100%; min-height: 32px; padding: 2px; }
+  @media (min-width: 640px) { .dono-sub .link { flex: none; } }
+  .cfg-sec { margin-bottom: 12px; }
+  .cfg-sec > summary { cursor: pointer; font: 800 16px var(--titulo); color: var(--azul-escuro); list-style: none; display: flex; align-items: center; }
+  .cfg-sec > summary::-webkit-details-marker { display: none; }
+  .cfg-sec > summary::after { content: "›"; margin-left: auto; transform: rotate(90deg); font-size: 22px; line-height: 1; }
+  .cfg-sec[open] > summary { margin-bottom: 8px; }
+  .cfg-sec[open] > summary::after { transform: rotate(-90deg); }
+  .cfg-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--linha); }
+  @media (max-width: 560px) { .cfg-l { grid-template-columns: 1fr; gap: 4px; } }
+  .cfg-l label { margin: 0; font-size: 13.5px; }
+  .cfg-l input { min-height: 40px; padding: 8px 10px; }
+  .st { display: block; font-size: 11.5px; font-weight: 700; color: var(--suave); min-height: 0; margin-top: 2px; }
+  .st:empty { display: none; }
+  .st.ok { color: var(--verde-txt); } .st.erro { color: var(--erro); }
+  .cfg-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .cfg-btns input { flex: 1 1 160px; }
+  .cfg-btns button { flex: none; min-height: 40px; }
+  .srv-l { display: grid; grid-template-columns: minmax(0, 1fr) 92px 58px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--linha); }
+  .srv-l.inativo > div b { color: var(--suave); text-decoration: line-through; }
+  .srv-l small { display: block; color: var(--suave); font-size: 12px; }
+  .srv-l input[type=text] { text-align: right; min-height: 40px; padding: 6px 8px; }
+  .srv-at { margin: 0; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 600; color: var(--suave); }
+  .srv-at input { width: 22px; height: 22px; margin: 0 0 2px; }
+  .msg-cfg { border-bottom: 1px solid var(--linha); padding: 10px 0; }
+  .msg-cfg label { margin: 0; }
+  .msg-cfg .nota { display: block; margin: 2px 0 6px; }
+  .msg-cfg textarea { min-height: 96px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -724,7 +860,7 @@
     <button type="button" class="aba" id="tab-lembretes" role="tab" aria-selected="false" aria-controls="aba-lembretes"><span class="l-longo">Lembretes</span><span class="l-curto">Lembr.</span><span class="n" id="nLembretes" hidden></span></button>
     <button type="button" class="aba" id="tab-caixa" role="tab" aria-selected="false" aria-controls="aba-caixa">Caixa</button>
     <button type="button" class="aba" id="tab-clientes" role="tab" aria-selected="false" aria-controls="aba-clientes">Clientes<span class="n" id="nClientes" hidden></span></button>
-    <button type="button" class="aba" id="tab-numeros" role="tab" aria-selected="false" aria-controls="aba-numeros" aria-label="Números (só o dono)"><span class="l-longo">Números</span><span class="l-curto">Núm.</span><span class="cad" aria-hidden="true"></span></button>
+    <button type="button" class="aba" id="tab-numeros" role="tab" aria-selected="false" aria-controls="aba-numeros" aria-label="Dono (só o dono)"><span class="l-longo">Dono</span><span class="l-curto">Dono</span><span class="cad" aria-hidden="true"></span></button>
   </div>
   <div class="faixa-dono" id="faixaDono" hidden><div><span>Modo dono ligado: dá para alterar dias passados e atendimentos pagos.</span><button type="button" id="sairModoDono">Sair do modo dono</button></div></div>
 </nav>
@@ -748,8 +884,7 @@
       <div id="agDia" class="estreito">
         <div class="card">
           <div class="dias" id="dias" role="tablist" aria-label="Dias"></div>
-          <div class="outra"><label for="outraData">Outra data</label><input type="date" id="outraData"></div>
-          <div class="agenda-ferr"><button type="button" class="sec" id="btnBloqDia">Feriados e bloqueios</button></div>
+          <div class="ag-ferr2"><input type="date" id="outraData" aria-label="Outra data"><button type="button" class="sec" id="btnBloqDia" aria-label="Feriados e bloqueios">Feriados</button></div>
         </div>
         <div class="card">
           <div class="dia-topo">
@@ -797,6 +932,11 @@
       </div>
       <div class="aviso" id="avisoAt" role="alert" hidden></div>
       <div class="kanban" id="kanban"></div>
+      <!-- v6: insumos do banho (equipe) -->
+      <details class="card ins-card" id="insCard">
+        <summary>🧴 Insumos do banho <small>lançar compra · abri · acabou</small></summary>
+        <div id="insCorpo"></div>
+      </details>
     </section>
 
     <!-- ABA LEMBRETES (v5) -->
@@ -836,14 +976,21 @@
     <!-- ABA NÚMEROS (só o dono) -->
     <section id="aba-numeros" role="tabpanel" aria-labelledby="tab-numeros" hidden>
       <form id="donoPin" class="card estreito" novalidate hidden>
-        <h2>Números da loja</h2>
-        <p class="sub">Área só do dono. A senha da equipe não abre. A senha fica guardada só enquanto esta aba do navegador estiver aberta.</p>
+        <h2>Área do dono</h2>
+        <p class="sub">Números, insumos e configuração. Área só do dono. A senha da equipe não abre. A senha fica guardada só enquanto esta aba do navegador estiver aberta.</p>
         <label for="pinDono">Senha do dono</label>
         <input type="password" id="pinDono" autocomplete="off" maxlength="40">
         <div class="aviso" id="avisoDono" role="alert" hidden></div>
-        <div class="btns"><button type="submit" id="entrarDono">Abrir os números</button></div>
+        <div class="btns"><button type="submit" id="entrarDono">Entrar</button></div>
       </form>
       <div id="donoPainel" hidden>
+        <div class="dono-sub" role="group" aria-label="Partes da área do dono">
+          <button type="button" data-dsub="numeros" class="sel" aria-pressed="true">Números</button>
+          <button type="button" data-dsub="insumos" aria-pressed="false">Insumos</button>
+          <button type="button" data-dsub="config" aria-pressed="false">Configuração</button>
+          <button type="button" class="link" id="donoSair">Fechar o cadeado</button>
+        </div>
+        <div id="donoNumBox">
         <div class="card dono-barra">
           <div class="tit"><h2>Números</h2><p class="sub" id="numPeriodoTxt"></p></div>
           <div class="seg" id="numPeriodos" role="group" aria-label="Período"></div>
@@ -852,10 +999,12 @@
             <input type="date" id="numAte" aria-label="Até">
             <button type="button" id="numIr">Ver</button>
           </div>
-          <button type="button" class="link" id="donoSair">Fechar o cadeado</button>
         </div>
         <div class="aviso" id="avisoNum" role="alert" hidden></div>
         <div id="numCorpo"></div>
+        </div>
+        <div id="donoInsBox" hidden></div>
+        <div id="donoCfgBox" hidden></div>
       </div>
     </section>
   </div>
@@ -1192,7 +1341,10 @@
     fichas: {},        // v3: idPet -> resposta de agenda.ficha (memória)
     num: null,         // v3: resposta de dono.numeros
     per: 'semana',     // v3: período dos Números
-    lemb: null         // v5: resposta de agenda.lembretes
+    lemb: null,        // v5: resposta de agenda.lembretes
+    agAberto: '',      // v6: agendamento aberto na lista enxuta do celular
+    dsub: 'numeros',   // v6: sub-aba do dono
+    ins: null, donoIns: null, cfgDono: null // v6
   };
   try { var abaSalva = sessionStorage.getItem('abaPainel'); if (/^(agenda|atend|lembretes|caixa|clientes|numeros)$/.test(abaSalva)) S.aba = abaSalva; } catch (e) {}
   try { var subSalva = sessionStorage.getItem('subClientes'); if (/^(todos|retorno|espera|aval)$/.test(subSalva)) S.sub = subSalva; } catch (e) {}
@@ -1299,7 +1451,7 @@
   }
   /** Fotos tiradas agora (blob:) não servem depois de recarregar: guarda só o link do servidor. */
   function semLocais(k, v) {
-    if (k === 'fotos' && Array.isArray(v)) return v.filter(function (f) { return f && !f.enviando; }).map(function (f) { return f.local ? { tipo: f.tipo, url: f.url, miniatura: f.miniServ || f.url } : f; });
+    if (k === 'fotos' && Array.isArray(v)) return v.filter(function (f) { return f && !f.enviando; }).map(function (f) { return f.local ? { tipo: f.tipo, url: f.url, miniatura: f.miniServ || f.url, idArquivo: f.idArquivo || '' } : f; });
     return v;
   }
   function cacheGravar(ch, r) {
@@ -1422,7 +1574,7 @@
   }
   function desenhar() {
     if (S.aba === 'clientes') return desenharClientes();
-    if (S.aba === 'numeros') return desenharNumeros();
+    if (S.aba === 'numeros') return S.dsub === 'numeros' ? desenharNumeros() : null; // v6: sub-abas do dono
     if (S.aba === 'lembretes') return desenharLembretes();
     if (!S.dados) return;
     if (!cargaServe()) return carregar();
@@ -2064,7 +2216,46 @@
     avisosDoDia(S.data).forEach(function (x) { box.appendChild(x); });
     var ags = agsDoDia(S.data).sort(porHora);
     if (!ags.length) { box.appendChild(el('p', { class: 'vazio', text: 'Nenhum agendamento neste dia.' })); return; }
-    ags.forEach(function (a) { box.appendChild(cartao(a)); });
+    // v6: resumo + uma linha por pet; o toque abre o cartão completo
+    box.appendChild(resumoDia(ags));
+    var agora = S.data === S.hoje ? agoraHM() : '', marcou = !agora;
+    ags.forEach(function (a) {
+      if (!marcou && a.hora > agora) { box.appendChild(el('div', { class: 'agora', text: 'AGORA ' + agora })); marcou = true; }
+      box.appendChild(linhaAg(a));
+    });
+    if (!marcou) box.appendChild(el('div', { class: 'agora', text: 'AGORA ' + agora }));
+  }
+
+  // ---------- v6: agenda enxuta (celular) ----------
+  function durTxt(m) { m = Math.round(num(m)); if (!(m > 0)) return ''; if (m < 60) return m + ' min'; var h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? pad(r) : ''); }
+  function agoraHM() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function resumoDia(ags) {
+    var at = ags.filter(ativo);
+    var noBanho = at.filter(function (a) { var e = etapaDe(a); return e === 'Na fila' || e === 'Em atendimento'; }).length;
+    var prontos = at.filter(function (a) { return etapaDe(a) === 'Finalizado'; }).length;
+    var receber = at.filter(function (a) { return !a.pagoEm; }).reduce(function (t, a) { return t + cobrarDe(a); }, 0);
+    function c(v, t) { return el('div', {}, [el('b', { text: v }), el('span', { text: t })]); }
+    return el('div', { class: 'ag-resumo' }, [c(String(at.length), at.length === 1 ? 'pet' : 'pets'), c(String(noBanho), 'no banho'),
+      c(String(prontos), prontos === 1 ? 'pronto' : 'prontos'), c(reaisCurto(receber), 'a receber')]);
+  }
+  function linhaAg(a) {
+    var et = etapaDe(a), canc = !ativo(a), aberto = S.agAberto === a.id, pago = !!a.pagoEm;
+    var st = canc ? et : pago ? 'Pago' : et === 'Em atendimento' ? 'No banho' : et === 'Finalizado' ? 'Pronto' : et;
+    var dur = a.fim ? minDe(a.fim) - minDe(a.hora) : num(a.duracao);
+    var ex = listaExtras(a);
+    var sub = el('span', { class: 'agl-s' });
+    if (temPulgas(a)) sub.appendChild(el('span', { class: 'agl-pul', text: 'pulgas · ' }));
+    sub.appendChild(document.createTextNode(semAspas(a.servico) + (a.banhoPlano ? ' ' + a.banhoPlano : '') + (ex.length ? ' + ' + ex.join(', ') : '') + (a.porte ? ' · ' + a.porte : '')));
+    if ((a.premios || []).length) sub.appendChild(document.createTextNode(' · 🎁'));
+    var linha = el('button', { type: 'button', class: 'agl ' + classeEtapa(canc ? et : et) + (pago ? ' pago' : '') + (aberto ? ' aberto' : ''),
+      'aria-expanded': aberto ? 'true' : 'false', title: aberto ? 'Fechar' : 'Abrir os detalhes',
+      onclick: function () { S.agAberto = aberto ? '' : a.id; desenharLista(); } }, [
+      el('span', { class: 'agl-h' }, [a.hora, el('small', { text: durTxt(dur) })]),
+      el('span', { class: 'agl-m' }, [el('span', { class: 'agl-p' }, [semAspas(a.pet), el('small', { text: ' · ' + primeiroNome(a.tutor) })]), sub]),
+      el('span', { class: 'agl-st', text: st })
+    ]);
+    if (!aberto) return linha;
+    return el('div', { class: 'agl-box' }, [linha, cartao(a)]);
   }
 
   /** Cartão completo do agendamento (lista do dia no celular e detalhes no computador). */
@@ -2649,22 +2840,13 @@
       vend > 0 ? linha('Produtos indicados', reais(vend)) : null,
       linha('Total', reais(cobrarDe(a)), 'tot')
     ]));
-    var sel = el('select', { id: 'forma-' + a.id, disabled: pago || !pode ? true : null });
-    sel.appendChild(el('option', { value: '', text: 'Escolha a forma' }));
-    var fs = formas().slice();
-    if (a.pagamento && fs.indexOf(a.pagamento) < 0) fs.push(a.pagamento);
-    fs.forEach(function (f) { sel.appendChild(el('option', { value: f, text: f })); });
-    sel.value = a.pagamento || '';
-    sel.addEventListener('change', function () { caixaAcao(a, { pagamento: sel.value }); });
     var acoes = el('div', { class: 'cx-acoes' });
     if (pago) {
-      acoes.appendChild(el('div', { class: 'cx-pago' }, ['Pago às ' + horaDe(a.pagoEm) + (a.pagamento ? ' · ' + a.pagamento : ''),
+      acoes.appendChild(el('div', { class: 'cx-pago' }, ['Pago às ' + horaDe(a.pagoEm) + (pagTxt(a) ? ' · ' + pagTxt(a) : ''),
         modoDono() ? el('button', { type: 'button', class: 'link', text: 'Desfazer', onclick: function () { caixaAcao(a, { pago: false }); } }) : null]));
     } else if (pode) {
-      acoes.appendChild(el('button', { type: 'button', class: 'pagar', text: 'Marcar como pago', onclick: function () {
-        if (!a.pagamento) { toast('Escolha a forma de pagamento antes.', true); sel.focus(); return; }
-        caixaAcao(a, { pago: true });
-      } }));
+      // v6: a tela de pagamento aceita 2 ou mais formas
+      acoes.appendChild(el('button', { type: 'button', class: 'pagar', text: 'Receber ' + reais(cobrarDe(a)), onclick: function () { abrirPagamento(a); } }));
       acoes.appendChild(el('button', { type: 'button', class: 'sec', text: '+ Extras feitos', onclick: function () { abrirExtras(a); } }));
     }
     if (!pode) {
@@ -2679,7 +2861,7 @@
       selos(a),
       linhas,
       ofertas.length ? blocoIndicacoes(a, ind) : null,
-      el('div', { class: 'cx-forma' }, [el('label', { for: 'forma-' + a.id, text: 'Forma de pagamento' }), sel]),
+      !pago && a.pagamento ? el('p', { class: 'cx-prev', text: 'O cliente disse que paga com: ' + a.pagamento }) : null,
       acoes
     ]);
   }
@@ -2687,7 +2869,8 @@
   /** Troca forma de pagamento / marca pago. Otimista: volta se a planilha recusar. */
   function caixaAcao(a, dados) {
     var copia = clone(a);
-    if ('pagamento' in dados) a.pagamento = dados.pagamento;
+    if ('pagamento' in dados) { a.pagamento = dados.pagamento; a.pagamentos = null; }
+    if (dados.pagamentos) { a.pagamentos = clone(dados.pagamentos); a.pagamento = textoPag(dados.pagamentos); } // v6
     if (dados.pago === true) { a.pagoEm = agoraTxt(); a.travado = true; }
     if (dados.pago === false) { a.pagoEm = ''; a.travado = a.data < S.hoje; }
     S.pendentes++;
@@ -2697,7 +2880,7 @@
       S.pendentes--;
       if (r.agendamento && r.agendamento.id === a.id) substituir(a, r.agendamento);
       desenhar();
-      if (dados.pago === true) toast('Pago: ' + semAspas(a.pet) + ' · ' + reais(cobrarDe(a)) + (a.pagamento ? ' · ' + a.pagamento : ''));
+      if (dados.pago === true) toast('Pago: ' + semAspas(a.pet) + ' · ' + reais(cobrarDe(a)) + (pagTxt(a) ? ' · ' + pagTxt(a) : ''));
     }, function (err, tratado) {
       S.pendentes--;
       substituir(a, copia);
@@ -2750,29 +2933,123 @@
     var box = $('caixaRodape'); limpar(box);
     box.hidden = !ags.length;
     if (!ags.length) return;
-    var por = {}, ordem = formas().slice(), total = 0, recebido = 0;
+    // v6: soma por parte do pagamento (pagamento dividido entra em cada forma)
+    var por = {}, ordem = formas().slice(), total = 0, recebido = 0, aRec = 0, nFalta = 0;
+    function somar(f, prev, rec) { if (!por[f]) { por[f] = { total: 0, recebido: 0 }; if (ordem.indexOf(f) < 0) ordem.push(f); } por[f].total += prev; por[f].recebido += rec; }
     ags.forEach(function (a) {
-      var f = a.pagamento || 'Sem forma escolhida', v = cobrarDe(a);
-      if (!por[f]) { por[f] = { total: 0, recebido: 0, n: 0 }; if (ordem.indexOf(f) < 0) ordem.push(f); }
-      por[f].total += v; por[f].n++; total += v;
-      if (a.pagoEm) { por[f].recebido += v; recebido += v; }
+      var v = cobrarDe(a); total += v;
+      if (a.pagoEm) {
+        recebido += v;
+        var ps = partesDe(a);
+        if (!ps.length) somar('Sem forma', v, v);
+        ps.forEach(function (p) { somar(p.forma || 'Sem forma', num(p.valor), num(p.valor)); });
+      } else { aRec += v; nFalta++; somar(a.pagamento || 'Sem forma escolhida', v, 0); }
     });
+    var din = por['Dinheiro'] ? por['Dinheiro'].recebido : 0;
     var tb = el('tbody');
     ordem.forEach(function (f) {
-      if (!por[f]) return;
-      tb.appendChild(el('tr', {}, [el('td', { text: f + ' (' + por[f].n + ')' }), el('td', { text: reais(por[f].total) }), el('td', { text: reais(por[f].recebido) })]));
+      if (!por[f] || (por[f].total < 0.005 && por[f].recebido < 0.005)) return;
+      tb.appendChild(el('tr', {}, [el('td', { text: f }), el('td', { text: reais(por[f].total) }), el('td', { text: reais(por[f].recebido) })]));
     });
-    tb.appendChild(el('tr', { class: 'tot' }, [el('td', { text: 'Total do dia' }), el('td', { text: reais(total) }), el('td', { text: reais(recebido) })]));
+    tb.appendChild(el('tr', { class: 'tot' }, [el('td', { text: 'Total' }), el('td', { text: reais(total) }), el('td', { text: reais(recebido) })]));
     var vend = 0, nVend = 0;
     ags.forEach(function (a) { var s = a.indicacoesSituacao || {}; for (var k in s) if (s[k] && s[k].situacao === 'Vendeu') { vend += num(s[k].valor); nVend++; } });
-    box.appendChild(el('h2', { text: 'Fechamento do dia' }));
-    box.appendChild(el('div', { class: 'cx-resumo' }, [
-      el('div', {}, [el('small', { text: 'Total do dia' }), el('b', { text: reais(total) })]),
-      el('div', { class: 'rec' }, [el('small', { text: 'Recebido' }), el('b', { text: reais(recebido) })]),
-      el('div', {}, [el('small', { text: 'A receber' }), el('b', { text: reais(total - recebido) })]),
-      nVend ? el('div', {}, [el('small', { text: 'Produtos indicados (' + nVend + ', já no total)' }), el('b', { text: reais(vend) })]) : null
+    function k(rot, val, cls) { return el('div', { class: cls || null }, [el('small', { text: rot }), el('b', { text: val })]); }
+    box.appendChild(el('h2', { text: 'Resumo do dia' }));
+    box.appendChild(el('div', { class: 'cx-k' }, [
+      k('Total do dia', reais(total)), k('Recebido', reais(recebido), 'rec'),
+      k('Falta receber' + (nFalta ? ' (' + nFalta + ')' : ''), reais(aRec), aRec > 0.005 ? 'falta' : ''), k('Em dinheiro', reais(din))
     ]));
-    box.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Forma de pagamento' }), el('th', { text: 'Total' }), el('th', { text: 'Recebido' })])]), tb]));
+    box.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Forma' }), el('th', { text: 'Previsto' }), el('th', { text: 'Recebido' })])]), tb]));
+    if (nVend) box.appendChild(el('p', { class: 'nota', style: 'margin:8px 0 0', text: 'Produtos indicados vendidos (' + nVend + '): ' + reais(vend) + ', já no total.' }));
+  }
+
+  // ---------- v6: pagamento em 2 ou mais formas ----------
+  /** Texto da coluna "Forma de pagamento" -> [{forma, valor}]. Uma forma sem valor = o total inteiro. */
+  function partesPag(txt, total) {
+    var s = String(txt == null ? '' : txt).trim();
+    if (!s) return [];
+    if (!/\d/.test(s)) return [{ forma: s, valor: Math.round(num(total) * 100) / 100 }];
+    var out = [];
+    s.split(';').forEach(function (p) { var m = /^\s*(.+?)\s+(?:R\$\s*)?([\d.,]+)\s*$/.exec(p); if (m) out.push({ forma: m[1], valor: lerValor(m[2]) || 0 }); });
+    return out.length ? out : [{ forma: s, valor: Math.round(num(total) * 100) / 100 }];
+  }
+  function partesDe(a) { return a.pagamentos && a.pagamentos.length ? a.pagamentos : partesPag(a.pagamento, cobrarDe(a)); }
+  function pagTxt(a) { var p = partesDe(a); return p.length > 1 ? p.map(function (x) { return x.forma + ' ' + reais(x.valor); }).join(' + ') : (a.pagamento || ''); }
+  function textoPag(lista) { return lista.length === 1 ? lista[0].forma : lista.map(function (x) { return x.forma + ' ' + num(x.valor).toFixed(2).replace('.', ','); }).join('; '); }
+
+  function abrirPagamento(a0) {
+    var a = agPorId(a0.id) || a0, total = Math.round(cobrarDe(a) * 100) / 100, fs = formas();
+    var ex = listaExtras(a), des = num(a.desembolo), vend = vendidasDe(a);
+    function lr(r, v) { return el('div', { class: 'cx-l' }, [el('span', { text: r }), el('span', { text: v })]); }
+    var res = el('div', { class: 'pg-res' }, [
+      lr(semAspas(a.servico), a.plano && !num(a.preco) ? 'incluído no plano' : reais(a.preco)),
+      ex.length ? lr('+ ' + ex.join(', '), reais(a.valorExtras)) : null,
+      des > 0 ? lr('+ Desembolo', reais(des)) : null
+    ].concat((a.premiosUsados || []).map(function (p) { return lr('🎁 ' + semAspas(p.premio) + ' (prêmio)', reais(0)); })).concat([
+      vend > 0 ? lr('Produtos indicados', reais(vend)) : null,
+      el('div', { class: 'cx-l tot' }, [el('span', { text: 'Total' }), el('span', { text: reais(total) })])
+    ]));
+    if (!(total > 0)) {
+      var b0 = el('button', { type: 'button', class: 'pagar pg-ok', text: 'Marcar como pago (nada a cobrar)', onclick: function () { fecharModal(true); caixaAcao(a, { pago: true }); } });
+      return abrirModal('Receber · ' + semAspas(a.pet), el('div', {}, [res, b0]));
+    }
+    var ini = a.pagamento && fs.indexOf(a.pagamento) >= 0 ? a.pagamento : '';
+    var linhas = [{ forma: ini, valor: total }];
+    var box = el('div'), falta = el('div', { class: 'pg-falta', role: 'status' });
+    var mais = el('button', { type: 'button', class: 'link pg-mais', text: '+ outra forma (dividir)' });
+    var recebi = el('input', { type: 'text', inputmode: 'decimal', placeholder: '0,00', 'aria-label': 'Recebi em dinheiro' }), trocoTxt = el('b');
+    var trocoBox = el('div', { class: 'pg-troco', hidden: true }, [el('span', { text: 'Recebi em dinheiro' }), recebi, trocoTxt]);
+    var ok = el('button', { type: 'button', class: 'pagar pg-ok' });
+    function soma() { return Math.round(linhas.reduce(function (t, l) { return t + (isFinite(l.valor) ? l.valor : 0); }, 0) * 100) / 100; }
+    function vTxt(v) { return isFinite(v) ? Number(v).toFixed(2).replace('.', ',') : ''; }
+    function render() {
+      limpar(box);
+      linhas.forEach(function (l, i) {
+        var sel = el('select', { 'aria-label': 'Forma de pagamento ' + (i + 1) });
+        sel.appendChild(el('option', { value: '', text: 'Escolha a forma' }));
+        fs.forEach(function (f) { sel.appendChild(el('option', { value: f, text: f })); });
+        sel.value = l.forma;
+        sel.addEventListener('change', function () { l.forma = sel.value; atualizar(); });
+        var inp = el('input', { type: 'text', inputmode: 'decimal', value: vTxt(l.valor), 'aria-label': 'Valor ' + (i + 1) });
+        inp.addEventListener('input', function () { l.valor = lerValor(inp.value); atualizar(); });
+        inp.addEventListener('focus', function () { try { inp.select(); } catch (e) {} });
+        box.appendChild(el('div', { class: 'pg-l' }, [sel, inp, linhas.length > 1 ? el('button', { type: 'button', class: 'pg-x', text: '×', 'aria-label': 'Tirar esta forma',
+          onclick: function () { linhas.splice(i, 1); if (linhas.length === 1) linhas[0].valor = total; render(); } }) : el('span')]));
+      });
+      mais.hidden = linhas.length >= Math.min(4, fs.length);
+      atualizar();
+    }
+    function atualizar() {
+      var f = Math.round((total - soma()) * 100) / 100, zero = Math.abs(f) < 0.005, rep = {}, dup = false;
+      var formasOk = linhas.every(function (l) { return l.forma; });
+      linhas.forEach(function (l) { if (l.forma && rep[l.forma]) dup = true; rep[l.forma] = 1; });
+      var valoresOk = linhas.every(function (l) { return isFinite(l.valor) && l.valor > 0; });
+      limpar(falta);
+      falta.className = 'pg-falta' + (zero ? ' ok' : f < 0 ? ' passou' : '');
+      falta.appendChild(el('span', { text: zero ? 'Conta fechada' : f > 0 ? 'Ainda falta' : 'Passou do total' }));
+      falta.appendChild(el('span', { text: zero ? '✓' : reais(Math.abs(f)) }));
+      var din = linhas.filter(function (l) { return l.forma === 'Dinheiro'; })[0];
+      trocoBox.hidden = !din;
+      if (din) { var r = lerValor(recebi.value); trocoTxt.textContent = isFinite(r) && isFinite(din.valor) && r >= din.valor ? 'troco ' + reais(r - din.valor) : ''; }
+      var pode = zero && formasOk && !dup && valoresOk;
+      ok.disabled = !pode;
+      ok.textContent = pode ? 'Confirmar pagamento · ' + reais(total) : !formasOk ? 'Escolha a forma de pagamento' : dup ? 'Forma repetida: junte numa linha' :
+        !valoresOk ? 'Coloque os valores' : f > 0 ? 'Falta ' + reais(f) : 'Passou ' + reais(-f);
+    }
+    recebi.addEventListener('input', atualizar);
+    mais.addEventListener('click', function () {
+      linhas.push({ forma: '', valor: Math.max(0, Math.round((total - soma()) * 100) / 100) });
+      render();
+      var ss = box.querySelectorAll('select'); if (ss.length) ss[ss.length - 1].focus();
+    });
+    ok.addEventListener('click', function () {
+      if (ok.disabled) return;
+      fecharModal(true);
+      caixaAcao(a, { pagamentos: linhas.map(function (l) { return { forma: l.forma, valor: Math.round(l.valor * 100) / 100 }; }), pago: true });
+    });
+    abrirModal('Receber · ' + semAspas(a.pet), el('div', {}, [res, el('h3', { text: 'Como pagou' }), box, mais, falta, trocoBox, ok]), { foco: '.pg-l select' });
+    render();
   }
 
   // ---------- novo agendamento ----------
@@ -3674,7 +3951,14 @@
       fotos.forEach(function (f) {
         var img = el('img', { src: f.miniatura || f.url, alt: 'Foto ' + f.tipo + (f.data ? ' de ' + fmtData(f.data) : ''), loading: 'lazy' });
         var leg = el('span', { text: f.tipo + (f.data ? ' ' + fmtData(f.data).slice(0, 5) : '') });
-        gr.appendChild(/^https?:|^[^:]+$/.test(f.url || '') && f.url ? el('a', { href: f.url, target: '_blank', rel: 'noopener', title: 'Abrir a foto' }, [img, leg]) : el('div', {}, [img, leg]));
+        var tile = /^https?:|^[^:]+$/.test(f.url || '') && f.url ? el('a', { href: f.url, target: '_blank', rel: 'noopener', title: 'Abrir a foto' }, [img, leg]) : el('div', {}, [img, leg]);
+        if (!f.idArquivo) { gr.appendChild(tile); return; }
+        // v6: × apaga a foto
+        var w = el('div', { class: 'ft' }, [tile]);
+        w.appendChild(el('button', { type: 'button', class: 'foto-x dentro', text: '×', title: 'Apagar foto', 'aria-label': 'Apagar foto ' + f.tipo,
+          onclick: function (e) { e.preventDefault(); e.stopPropagation();
+            apagarFoto(f, { id: f.id || '', idPet: p.id || '', pet: p.nome || '' }, function () { if (w.parentNode) w.parentNode.removeChild(w); }); } }));
+        gr.appendChild(w);
       });
       esq.appendChild(gr);
     }
@@ -3774,9 +4058,29 @@
     var fs = a.fotos || [];
     if (!fs.length) return null;
     return el('div', { class: 'fotos-mini' }, fs.map(function (f) {
-      return el('button', { type: 'button', class: f.enviando ? 'enviando' : null, title: 'Ver foto ' + f.tipo, 'aria-label': 'Ver foto ' + f.tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet),
+      var bt = el('button', { type: 'button', class: f.enviando ? 'enviando' : null, title: 'Ver foto ' + f.tipo, 'aria-label': 'Ver foto ' + f.tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet),
         onclick: function (e) { e.stopPropagation(); verFoto(f, a); } }, [el('img', { src: f.miniatura || f.url, alt: '', loading: 'lazy' }), el('span', { text: f.enviando ? 'enviando' : f.tipo })]);
+      if (!f.idArquivo || f.enviando) return bt;
+      // v6: × apaga a foto (qualquer pessoa da equipe)
+      return el('span', { class: 'fm' }, [bt, el('button', { type: 'button', class: 'foto-x', text: '×', title: 'Apagar foto', 'aria-label': 'Apagar foto ' + f.tipo + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet),
+        onclick: function (e) { e.stopPropagation(); apagarFoto(f, a); } })]);
     }));
+  }
+  /** v6: apaga a foto de vez (aba Fotos + lixeira do Drive). `a` = {id?, idPet?, pet?}. */
+  function apagarFoto(f, a, depois) {
+    var nome = semAspas(a.pet || '');
+    if (!window.confirm('Apagar a foto ' + (f.tipo || '') + (nome ? ' de ' + nome : '') + '? Ela some de vez.')) return;
+    S.pendentes++;
+    chamar('agenda.fotoApagar', { idArquivo: f.idArquivo }, function () {
+      S.pendentes--;
+      ((S.dados && S.dados.agendamentos) || []).forEach(function (x) { if (x.fotos) x.fotos = x.fotos.filter(function (y) { return y.idArquivo !== f.idArquivo; }); });
+      if (a.id && FOTOS_MEM[a.id]) delete FOTOS_MEM[a.id][f.tipo];
+      if (a.idPet) delete S.fichas[a.idPet];
+      cacheLimpar('dados:');
+      desenhar();
+      if (depois) depois();
+      toast('Foto apagada.');
+    }, function (err, tratado) { S.pendentes--; if (!tratado) toast('Não deu para apagar a foto: ' + msgErro(err), true); });
   }
   function verFoto(f, a) {
     abrirModal('Foto ' + f.tipo + ' · ' + semAspas(a.pet), el('div', {}, [
@@ -3784,19 +4088,120 @@
       /^https?:/.test(f.url || '') ? el('p', { class: 'nota', style: 'margin-top:8px' }, [el('a', { href: f.url, target: '_blank', rel: 'noopener', text: 'Abrir a foto em tamanho grande' })]) : null
     ]), { largo: true });
   }
-  /** Mensagem de pronto: no celular compartilha as fotos tiradas aqui + texto; senão WhatsApp com o link da foto. */
+  /** Mensagem de pronto: com foto, abre a arte antes/depois (moldura + logo) para o tutor postar; sem foto, só o texto. */
   function botaoPronto(a) {
-    var mem = FOTOS_MEM[a.id] || {}, arqs = ['antes', 'depois'].map(function (t) { return mem[t]; }).filter(Boolean), pode = false;
-    try { pode = arqs.length > 0 && !!navigator.canShare && navigator.canShare({ files: arqs }); } catch (e) { pode = false; }
-    if (pode) {
-      return el('button', { type: 'button', class: 'zap', title: 'Abre o compartilhamento do aparelho: escolha o WhatsApp do tutor', onclick: function () {
-        navigator.share({ files: arqs, text: msgPronto(a, true) }).catch(function (e) {
-          if (e && e.name === 'AbortError') return;
-          if (digitos(a.whats)) window.open(linkWhats(a.whats, msgPronto(a)), '_blank', 'noopener');
+    if (!temFoto(a, 'antes') && !temFoto(a, 'depois')) return digitos(a.whats) ? botaoZap('Avisar o tutor', a.whats, msgPronto(a)) : null;
+    return el('button', { type: 'button', class: 'zap', title: 'Monta a foto de antes e depois com a logo da loja para enviar ao tutor',
+      onclick: function () { abrirArte(a); } }, ['Avisar o tutor (com foto)']);
+  }
+
+  // ---------- arte antes/depois para o tutor postar ----------
+  function carregarImg(src) {
+    return new Promise(function (ok, falha) {
+      var i = new Image();
+      i.onload = function () { ok(i); };
+      i.onerror = function () { falha(new Error('Não consegui abrir uma das fotos.')); };
+      i.src = src;
+    });
+  }
+  /** {antes, depois}: endereços que o canvas pode usar (foto tirada neste aparelho ou a do Drive vinda pelo servidor). */
+  function fotosDaArte(a) {
+    return new Promise(function (ok) {
+      var mem = FOTOS_MEM[a.id] || {}, res = {};
+      var falta = ['antes', 'depois'].filter(function (t) {
+        if (mem[t]) { res[t] = URL.createObjectURL(mem[t]); return false; }
+        return temFoto(a, t);
+      });
+      if (!falta.length) return ok(res);
+      chamar('agenda.fotoArquivo', { id: a.id }, function (r) {
+        falta.forEach(function (t) { if (r.fotos && r.fotos[t]) res[t] = r.fotos[t]; });
+        ok(res);
+      }, function () { ok(res); });
+    });
+  }
+  function retArred(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  /** Foto em cartão branco, cortada para preencher (sem distorcer), com o selo ANTES/DEPOIS embaixo. */
+  function cartaoArte(c, img, x, y, w, h, rotulo, cor) {
+    c.save(); c.shadowColor = 'rgba(20,20,80,.28)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+    c.fillStyle = '#fff'; retArred(c, x, y, w, h, 30); c.fill(); c.restore();
+    var p = 12, iw = w - 2 * p, ih = h - 2 * p, k = Math.max(iw / img.naturalWidth, ih / img.naturalHeight);
+    var sw = iw / k, sh = ih / k, sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) / 2;
+    c.save(); retArred(c, x + p, y + p, iw, ih, 22); c.clip(); c.drawImage(img, sx, sy, sw, sh, x + p, y + p, iw, ih); c.restore();
+    c.font = '800 34px Montserrat, "Arial Black", sans-serif';
+    var tw = c.measureText(rotulo).width + 64, th = 62, tx = x + (w - tw) / 2, ty = y + h - th / 2;
+    c.fillStyle = cor; retArred(c, tx, ty, tw, th, th / 2); c.fill();
+    c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(rotulo, x + w / 2, ty + th / 2 + 2);
+  }
+  /** Texto centralizado que diminui até caber na largura. */
+  function textoCabe(c, t, x, y, larg, tam, peso) {
+    do { c.font = peso + ' ' + tam + 'px Montserrat, "Arial Black", sans-serif'; tam -= 2; } while (c.measureText(t).width > larg && tam > 20);
+    c.fillText(t, x, y);
+  }
+  /** Arte 1080x1350 (formato de post): fundo amarelo da marca, moldura azul, logo, fotos, nome do pet. -> File JPEG */
+  function fazerArte(a) {
+    var fontes = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 64px Montserrat'), document.fonts.load('700 34px Montserrat')]).catch(function () {}) : Promise.resolve();
+    return Promise.all([fotosDaArte(a), fontes]).then(function (r) {
+      var src = r[0], tipos = ['antes', 'depois'].filter(function (t) { return src[t]; });
+      if (!tipos.length) throw new Error('As fotos ainda não chegaram do Drive. Atualize a página e tente de novo.');
+      return Promise.all([carregarImg(new URL('logo.png', location.href).href)].concat(tipos.map(function (t) { return carregarImg(src[t]); })))
+        .then(function (imgs) {
+          var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          var c = cv.getContext('2d');
+          var g = c.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 860);
+          g.addColorStop(0, '#FFDD37'); g.addColorStop(1, '#FCB01D');
+          c.fillStyle = g; c.fillRect(0, 0, W, H);
+          c.lineWidth = 6; c.strokeStyle = '#1E1EEE'; retArred(c, 26, 26, W - 52, H - 52, 40); c.stroke();
+          var logo = imgs[0], lw = 500, lh = lw * logo.naturalHeight / logo.naturalWidth;
+          c.drawImage(logo, (W - lw) / 2, 62, lw, lh);
+          var m = 64, gap = 30, topo = 250, alt = 800, larg = tipos.length === 2 ? (W - 2 * m - gap) / 2 : W - 2 * m;
+          tipos.forEach(function (t, i) {
+            cartaoArte(c, imgs[i + 1], m + i * (larg + gap), topo, larg, alt, t.toUpperCase(), t === 'antes' ? '#1B1B2F' : '#1E1EEE');
+          });
+          c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+          c.fillStyle = '#1414B8'; textoCabe(c, nomeProprio(semAspas(a.pet)), W / 2, 1160, W - 2 * m, 66, 800);
+          c.fillStyle = '#1B1B2F'; textoCabe(c, 'Banho e tosa na Andrade Pet', W / 2, 1212, W - 2 * m, 34, 700);
+          c.fillStyle = '#1E1EEE'; retArred(c, m + 80, 1244, W - 2 * m - 160, 54, 27); c.fill();
+          c.fillStyle = '#fff'; c.textBaseline = 'middle'; textoCabe(c, 'RAÇÕES & PET SHOP · SALOBRO-BA', W / 2, 1272, W - 2 * m - 200, 26, 800);
+          return new Promise(function (ok, falha) {
+            cv.toBlob(function (b) {
+              if (!b) return falha(new Error('O aparelho não conseguiu gerar a imagem.'));
+              ok(new File([b], 'andrade-pet-' + (chave(a.pet).replace(/[^a-z0-9]+/g, '-') || 'pet') + '.jpg', { type: 'image/jpeg' }));
+            }, 'image/jpeg', 0.9);
+          });
         });
-      } }, ['Avisar o tutor (com fotos)']);
-    }
-    return digitos(a.whats) ? botaoZap('Avisar o tutor', a.whats, msgPronto(a)) : null;
+    });
+  }
+  function abrirArte(a) {
+    var corpo = el('div', {}, [el('p', { class: 'nota', text: 'Montando a foto de antes e depois...' })]);
+    abrirModal('Foto para o tutor · ' + semAspas(a.pet), corpo, { largo: true });
+    fazerArte(a).then(function (arq) {
+      limpar(corpo);
+      var url = URL.createObjectURL(arq), txt = msgPronto(a, true), pode = false;
+      try { pode = !!navigator.canShare && navigator.canShare({ files: [arq] }); } catch (e) { pode = false; }
+      corpo.appendChild(el('img', { src: url, alt: 'Antes e depois' + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet), style: 'width:100%;max-width:420px;margin:0 auto;border-radius:12px;display:block' }));
+      var botoes = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px' });
+      if (pode) botoes.appendChild(el('button', { type: 'button', class: 'zap', onclick: function () {
+        try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {}); } catch (e) {}
+        navigator.share({ files: [arq], text: txt }).catch(function (e) {
+          if (e && e.name === 'AbortError') return;
+          toast('Não deu para compartilhar: ' + msgErro(e), true);
+        });
+      } }, ['Enviar no WhatsApp']));
+      botoes.appendChild(el('a', { class: 'btn sec', href: url, download: arq.name, text: 'Baixar a foto' }));
+      if (!pode && digitos(a.whats)) botoes.appendChild(botaoZap('Abrir o WhatsApp do tutor', a.whats, txt));
+      corpo.appendChild(botoes);
+      corpo.appendChild(el('p', { class: 'nota', style: 'margin-top:8px', text: pode
+        ? 'Escolha o WhatsApp e a conversa do tutor. A mensagem vai junto com a foto; ela também fica copiada, se precisar colar.'
+        : 'Baixe a foto, abra o WhatsApp do tutor e anexe a foto na conversa.' }));
+    }).catch(function (err) {
+      limpar(corpo);
+      corpo.appendChild(el('p', { class: 'nota', text: 'Não deu para montar a foto: ' + msgErro(err) }));
+      if (digitos(a.whats)) corpo.appendChild(botaoZap('Avisar só com a mensagem e o link da foto', a.whats, msgPronto(a)));
+    });
   }
 
   // ---------- indicações no caixa (Vendeu / Não quis) ----------
@@ -4518,7 +4923,7 @@
   function telaDono(erro) {
     $('donoPin').hidden = false; $('donoPainel').hidden = true;
     aviso('avisoDono', erro || (DEMO ? 'Modo de teste: senha do dono 9999.' : ''), !erro && DEMO);
-    $('entrarDono').disabled = false; $('entrarDono').textContent = 'Abrir os números';
+    $('entrarDono').disabled = false; $('entrarDono').textContent = 'Entrar';
     $('pinDono').value = '';
     setTimeout(function () { if (S.aba === 'numeros') $('pinDono').focus(); }, 50);
   }
@@ -4531,11 +4936,11 @@
     chamarDono('dono.entrar', {}, function () { abrirNumeros(); }, function (err, tratado) {
       if (tratado) return;
       guardarPinDono('');
-      $('entrarDono').disabled = false; $('entrarDono').textContent = 'Abrir os números';
+      $('entrarDono').disabled = false; $('entrarDono').textContent = 'Entrar';
       aviso('avisoDono', msgErro(err));
     });
   });
-  $('donoSair').addEventListener('click', function () { guardarPinDono(''); S.num = null; DET_MEM = {}; telaDono(''); });
+  $('donoSair').addEventListener('click', function () { guardarPinDono(''); S.num = null; S.donoIns = null; S.cfgDono = null; DET_MEM = {}; telaDono(''); });
   var PERIODOS = [['hoje', 'Hoje'], ['semana', 'Semana'], ['mes', 'Mês'], ['escolher', 'Escolher']];
   function periodoAtual() {
     var h = S.hoje;
@@ -4562,8 +4967,7 @@
     if (!pinDono()) return telaDono('');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('donoPin').hidden = true; $('donoPainel').hidden = false;
-    desenharPeriodos();
-    carregarNumeros();
+    irDono(S.dsub || 'numeros'); // v6
   }
   var NUM_MEM = {}; // só na memória: números do dono não ficam guardados no aparelho
   function carregarNumeros() {
@@ -4576,12 +4980,278 @@
     chamarDono('dono.numeros', { de: p.de, ate: p.ate }, function (r) {
       if (meu !== S.numPedido) return;
       NUM_MEM[ch] = r; S.num = r;
-      if (S.aba === 'numeros' && !digitando()) desenharNumeros();
+      if (S.aba === 'numeros' && S.dsub === 'numeros' && !digitando()) desenharNumeros();
     }, function (err, tratado) {
       if (tratado || meu !== S.numPedido) return;
       aviso('avisoNum', msgErro(err));
       if (!S.num) limpar($('numCorpo'));
     });
+  }
+
+
+  // ---------- v6: insumos do banho (equipe) ----------
+  var USA_EM_PADRAO = ['Todo banho', 'Hidratação', 'Antipulgas', 'Tosa'], UNID_PADRAO = ['L', 'ml', 'kg', 'g', 'un'];
+  $('insCard').addEventListener('toggle', function () { if (this.open) carregarInsumos(); });
+  function ddmmIso(iso) { return iso ? String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7) : ''; }
+  function tamTxt(g) { return (g.tamanho ? String(g.tamanho).replace('.', ',') + ' ' + (g.unidade || '') : '').trim(); }
+  function garantirIns(cb) {
+    if (S.ins) return cb();
+    chamar('agenda.insumos', {}, function (r) { S.ins = r; cb(); }, function () { cb(); });
+  }
+  function carregarInsumos() {
+    var box = $('insCorpo');
+    if (!S.ins) { limpar(box); box.appendChild(el('p', { class: 'vazio', text: 'Carregando...' })); }
+    chamar('agenda.insumos', {}, function (r) { S.ins = r; desenharInsumos(); }, function (err, tratado) {
+      if (tratado) return; limpar(box); box.appendChild(el('p', { class: 'aviso', text: msgErro(err) }));
+    });
+  }
+  function desenharInsumos() {
+    var r = S.ins || {}, box = $('insCorpo'); limpar(box);
+    box.appendChild(el('p', { class: 'nota', style: 'margin-top:8px', text: 'Abriu uma embalagem nova? Toque em "Abri". Acabou? "Acabou". Comprou? "+ Lançar compra".' }));
+    box.appendChild(el('div', { class: 'btns', style: 'margin-top:4px' }, [el('button', { type: 'button', text: '+ Lançar compra', onclick: function () { abrirCompraInsumo(carregarInsumos); } })]));
+    var uso = r.emUso || [], fech = r.fechados || [];
+    box.appendChild(el('p', { class: 'ins-tit', text: 'Em uso (' + uso.length + ')' }));
+    if (!uso.length) box.appendChild(el('p', { class: 'nota', text: 'Nenhuma embalagem aberta.' }));
+    uso.forEach(function (g) {
+      box.appendChild(el('div', { class: 'ins-l' }, [el('div', {}, [el('b', { text: g.produto }), el('small', { text: tamTxt(g) + ' · aberto em ' + ddmmIso(g.abertoEm) })]),
+        el('button', { type: 'button', class: 'perigo', text: 'Acabou', onclick: function (e) { marcarInsumo('agenda.insumoAcabou', g, e.currentTarget, 'Acabou o ' + g.produto + ' aberto em ' + ddmmIso(g.abertoEm) + '?'); } })]));
+    });
+    var grupos = {}, ordem = [];
+    fech.forEach(function (g) { var k = chave(g.produto); if (!grupos[k]) { grupos[k] = []; ordem.push(k); } grupos[k].push(g); });
+    box.appendChild(el('p', { class: 'ins-tit', text: 'Fechados no estoque (' + fech.length + ')' }));
+    if (!fech.length) box.appendChild(el('p', { class: 'nota', text: 'Nenhuma embalagem fechada.' }));
+    ordem.forEach(function (k) {
+      var l = grupos[k], g = l[0];
+      box.appendChild(el('div', { class: 'ins-l' }, [el('div', {}, [el('b', { text: g.produto + (l.length > 1 ? ' (' + l.length + ')' : '') }), el('small', { text: tamTxt(g) + ' · comprado em ' + ddmmIso(g.compradoEm) })]),
+        el('button', { type: 'button', class: 'sec', text: 'Abri', onclick: function (e) { marcarInsumo('agenda.insumoAbrir', g, e.currentTarget, 'Abriu agora um(a) ' + g.produto + '?'); } })]));
+    });
+  }
+  function marcarInsumo(acao, g, bt, pergunta) {
+    if (!window.confirm(pergunta)) return;
+    var txt = bt.textContent; bt.disabled = true; bt.textContent = '...';
+    chamar(acao, { id: g.id }, function () {
+      toast('Anotado: ' + g.produto + '.'); S.donoIns = null; carregarInsumos();
+    }, function (err, tratado) { bt.disabled = false; bt.textContent = txt; if (!tratado) toast(msgErro(err), true); });
+  }
+  function abrirCompraInsumo(depois) {
+    var r = S.ins || {}, prods = r.produtos || [];
+    var dl = el('datalist', { id: 'insProdutos' }); prods.forEach(function (p) { dl.appendChild(el('option', { value: p.produto })); });
+    var prod = el('input', { type: 'text', id: 'insProd', list: 'insProdutos', maxlength: '60', placeholder: 'Ex.: Shampoo neutro', autocomplete: 'off' });
+    var usa = el('select', { id: 'insUsa' }); (r.usaEm || USA_EM_PADRAO).forEach(function (u) { usa.appendChild(el('option', { value: u, text: u })); });
+    var tam = el('input', { type: 'text', id: 'insTam', inputmode: 'decimal', placeholder: '5' });
+    var un = el('select', { id: 'insUn' }); (r.unidades || UNID_PADRAO).forEach(function (u) { un.appendChild(el('option', { value: u, text: u })); });
+    var qtd = el('input', { type: 'number', id: 'insQtd', min: '1', max: '50', value: '1', inputmode: 'numeric' });
+    var val = el('input', { type: 'text', id: 'insVal', inputmode: 'decimal', placeholder: '0,00' });
+    var dt = el('input', { type: 'date', id: 'insData', value: S.hoje });
+    var forn = el('input', { type: 'text', id: 'insForn', maxlength: '60', placeholder: 'Opcional' });
+    prod.addEventListener('change', function () {
+      var p = prods.filter(function (x) { return chave(x.produto) === chave(prod.value); })[0];
+      if (!p) return;
+      usa.value = p.usaEm; if (p.tamanho) tam.value = String(p.tamanho).replace('.', ','); if (p.unidade) un.value = p.unidade; if (p.fornecedor && !forn.value) forn.value = p.fornecedor;
+    });
+    var av = el('div', { class: 'aviso', hidden: true }), salvar = el('button', { type: 'button', text: 'Salvar compra' });
+    salvar.addEventListener('click', function () {
+      var d = { produto: prod.value.trim(), usaEm: usa.value, tamanho: lerValor(tam.value), unidade: un.value, quantidade: Math.round(num(qtd.value)),
+        valorTotal: lerValor(val.value), data: dt.value, fornecedor: forn.value.trim() };
+      var erro = d.produto.length < 3 ? 'Escreva o nome do produto.' : !(d.tamanho > 0) ? 'Coloque o tamanho da embalagem.' :
+        !(d.quantidade >= 1 && d.quantidade <= 50) ? 'Quantidade de 1 a 50.' : !(d.valorTotal > 0) ? 'Coloque o valor pago.' : '';
+      if (erro) { av.textContent = erro; av.hidden = false; return; }
+      salvar.disabled = true; salvar.textContent = 'Salvando...'; av.hidden = true;
+      chamar('agenda.insumoCompra', d, function () {
+        fecharModal(true); S.ins = null; S.donoIns = null;
+        toast('Compra lançada: ' + d.quantidade + ' x ' + d.produto + '.');
+        if (depois) depois();
+      }, function (err, tratado) { if (tratado) return; salvar.disabled = false; salvar.textContent = 'Salvar compra'; av.textContent = msgErro(err); av.hidden = false; });
+    });
+    function campo(rot, inp, id) { return el('div', {}, [el('label', { for: id, text: rot }), inp]); }
+    abrirModal('Lançar compra de insumo', el('div', {}, [dl,
+      el('p', { class: 'sub', text: 'Cada embalagem vira uma linha. Ex.: 2 galões de 5 L = quantidade 2 e o valor total da nota.' }),
+      campo('Produto', prod, 'insProd'), campo('Usado em', usa, 'insUsa'),
+      el('div', { class: 'ins-grid2' }, [campo('Tamanho', tam, 'insTam'), campo('Unidade', un, 'insUn')]),
+      el('div', { class: 'ins-grid2' }, [campo('Quantidade', qtd, 'insQtd'), campo('Valor total (R$)', val, 'insVal')]),
+      el('div', { class: 'ins-grid2' }, [campo('Data da compra', dt, 'insData'), campo('Fornecedor', forn, 'insForn')]),
+      av, el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'sec', text: 'Cancelar', onclick: function () { fecharModal(); } }), salvar])]), { foco: '#insProd' });
+  }
+
+  // ---------- v6: área do dono (Números, Insumos, Configuração) ----------
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dsub]'), function (b) {
+    b.addEventListener('click', function () { irDono(b.getAttribute('data-dsub')); });
+  });
+  function irDono(sub) {
+    S.dsub = sub;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dsub]'), function (b) {
+      var x = b.getAttribute('data-dsub') === sub; b.classList.toggle('sel', x); b.setAttribute('aria-pressed', x ? 'true' : 'false');
+    });
+    $('donoNumBox').hidden = sub !== 'numeros'; $('donoInsBox').hidden = sub !== 'insumos'; $('donoCfgBox').hidden = sub !== 'config';
+    if (sub === 'numeros') { desenharPeriodos(); carregarNumeros(); }
+    else if (sub === 'insumos') carregarDonoIns();
+    else carregarConfig();
+  }
+  function carregarDonoIns() {
+    var box = $('donoInsBox');
+    if (S.donoIns) desenharDonoIns();
+    else { limpar(box); box.appendChild(el('div', { class: 'card vazio', text: 'Carregando os insumos...' })); }
+    chamarDono('dono.insumos', {}, function (r) { S.donoIns = r; if (S.dsub === 'insumos') desenharDonoIns(); }, function (err, tratado) {
+      if (tratado) return; limpar(box); box.appendChild(el('div', { class: 'aviso', text: msgErro(err) }));
+    });
+  }
+  function desenharDonoIns() {
+    var r = S.donoIns || {}, box = $('donoInsBox'); limpar(box);
+    var cab = el('div', { class: 'card' }, [el('div', { class: 'dia-topo' }, [
+      el('div', {}, [el('h2', { text: 'Insumos do banho' }), el('p', { class: 'sub', style: 'margin:0', text: 'Custo real de cada banho e quando comprar de novo.' })]),
+      el('button', { type: 'button', text: '+ Lançar compra', onclick: function () { garantirIns(function () { abrirCompraInsumo(function () { carregarDonoIns(); }); }); } })])]);
+    (r.avisos || []).forEach(function (t) { cab.appendChild(el('p', { class: 'aviso info', text: t })); });
+    box.appendChild(cab);
+    // custo real do banho
+    var c = r.custos || {}, linhas = c.linhas || [];
+    var cc = el('div', { class: 'card' }, [el('h2', { text: 'Custo real do banho' }),
+      el('p', { class: 'sub', text: 'Insumos (pelo peso do porte) + mão de obra (' + reais(c.custoMin || 0) + ' por minuto) + taxa média da maquininha (' + String(Math.round(num(c.taxaMedia) * 100) / 100).replace('.', ',') + '%).' })]);
+    if (!linhas.length) cc.appendChild(el('p', { class: 'nota', text: 'Não achei o preço do Banho na aba Serviços.' }));
+    else {
+      var tb = el('tbody');
+      linhas.forEach(function (l) {
+        tb.appendChild(el('tr', {}, [el('td', { text: l.porte }), el('td', { text: reais(l.insumos) }), el('td', { text: reais(l.maoDeObra) }), el('td', { text: reais(l.taxa) }),
+          el('td', {}, [el('b', { text: reais(l.custo) })]), el('td', { text: reais(l.preco) }),
+          el('td', { class: l.margem == null ? null : l.margem < 30 ? 'ruim' : 'bom', text: l.margem == null ? '—' : l.margem + '%' })]));
+      });
+      cc.appendChild(el('div', { class: 'tab-rolar' }, [el('table', { class: 't6' }, [el('thead', {}, [el('tr', {},
+        ['Banho', 'Insumos', 'Mão de obra', 'Taxa', 'Custo', 'Preço', 'Margem'].map(function (t) { return el('th', { text: t }); }))]), tb])]));
+      var hid = linhas.filter(function (l) { return l.hidratacao > 0; }), ap = linhas.filter(function (l) { return l.antipulgas > 0; });
+      if (hid.length) cc.appendChild(el('p', { class: 'nota', style: 'margin:8px 0 0', text: 'Com hidratação soma: ' + hid.map(function (l) { return l.porte + ' ' + reais(l.hidratacao); }).join(' · ') + '.' }));
+      if (ap.length) cc.appendChild(el('p', { class: 'nota', style: 'margin:4px 0 0', text: 'Com antipulgas soma: ' + ap.map(function (l) { return l.porte + ' ' + reais(l.antipulgas); }).join(' · ') + '.' }));
+    }
+    box.appendChild(cc);
+    // produtos e plano de compra
+    var ps = r.produtos || [];
+    var pc = el('div', { class: 'card' }, [el('h2', { text: 'Produtos e plano de compra' })]);
+    var comprar = ps.filter(function (p) { return p.situacao === 'comprar'; }).map(function (p) { return p.produto; });
+    if (comprar.length) pc.appendChild(el('p', { class: 'aviso', text: 'Comprar: ' + juntarE(comprar) + '.' }));
+    if (!ps.length) pc.appendChild(el('p', { class: 'nota', text: 'Nenhuma compra lançada ainda. Comece pelos shampoos, condicionadores e máscaras de hidratação.' }));
+    ps.forEach(function (p) {
+      var d = el('div', { class: 'prod' }, [
+        el('div', { class: 'prod-top' }, [el('b', { text: p.produto }), el('span', { class: 'chip-s ' + p.situacao, text: p.situacao })]),
+        el('p', { text: p.usaEm + ' · ' + tamTxt(p) + ' · último preço ' + reais(p.ultimoValor) }),
+        el('p', { class: 'forte', text: p.custoPorBanho > 0 ? reais(p.custoPorBanho) + ' por banho (porte Pequeno) · cerca de ' + p.banhosPorGalao + ' banhos por embalagem'
+          : 'Medindo: o custo aparece quando a 1ª embalagem acabar.' })]);
+      (p.emUso || []).forEach(function (u) {
+        d.appendChild(el('p', { text: 'Aberto em ' + ddmmIso(u.abertoEm) + ' · já deu ' + String(u.peso).replace('.', ',') + ' banho(s)' + (u.pct != null ? ' (' + Math.round(u.pct * 100) + '%)' : '') }));
+        if (u.pct != null) d.appendChild(el('div', { class: 'barra-uso' + (u.pct > 0.85 ? ' fim' : '') }, [el('i', { style: 'width:' + Math.round(u.pct * 100) + '%' })]));
+      });
+      d.appendChild(el('p', { text: p.fechados + (p.fechados === 1 ? ' fechada' : ' fechadas') + ' no estoque' + (p.acabaEm ? ' · deve acabar ~' + ddmmIso(p.acabaEm) : '') }));
+      pc.appendChild(d);
+    });
+    box.appendChild(pc);
+  }
+
+  // Configuração: muda a planilha sem abrir a planilha
+  var GRUPOS_CFG = [
+    ['Loja e horários', /^(Nome da loja|WhatsApp|Horário|Agenda Google|Abrir em|Link)/i],
+    ['Agenda e tempos', /(Duração|Acréscimo|Intervalo|ao mesmo tempo|Antecedência|Vagas|Idade|Desconto|Desembolo|Atendimentos)/i],
+    ['Custos e insumos', /(Custo|Taxa|Peso|insumo)/i],
+    ['Retorno dos clientes', /(Retorno|Raças)/i]
+  ];
+  function carregarConfig() {
+    var box = $('donoCfgBox');
+    if (S.cfgDono) desenharConfig();
+    else { limpar(box); box.appendChild(el('div', { class: 'card vazio', text: 'Carregando a configuração...' })); }
+    chamarDono('dono.config', {}, function (r) { S.cfgDono = r; if (S.dsub === 'config' && !digitando()) desenharConfig(); }, function (err, tratado) {
+      if (tratado) return; limpar(box); box.appendChild(el('div', { class: 'aviso', text: msgErro(err) }));
+    });
+  }
+  function salvarDono(acao, dados, st, ok) {
+    st.textContent = 'salvando...'; st.className = 'st';
+    chamarDono(acao, dados, function (r) { st.textContent = 'salvo ✓'; st.className = 'st ok'; cacheLimpar('dados:'); if (ok) ok(r); },
+      function (err, tratado) { if (tratado) return; st.textContent = msgErro(err); st.className = 'st erro'; });
+  }
+  function desenharConfig() {
+    var r = S.cfgDono || {}, box = $('donoCfgBox'); limpar(box);
+    var abertos = {};
+    box.appendChild(el('div', { class: 'card' }, [el('h2', { text: 'Configuração' }),
+      el('p', { class: 'sub', style: 'margin:0', text: 'Muda a planilha sem precisar abrir a planilha. Cada mudança fica registrada na aba Movimentos.' })]));
+    // senhas
+    var sen = el('details', { class: 'card cfg-sec' }, [el('summary', { text: 'Senhas' })]);
+    [['equipe', 'Senha da equipe', 'Os outros celulares vão pedir a senha nova.'], ['dono', 'Senha do dono', '']].forEach(function (x) {
+      var inp = el('input', { type: 'password', autocomplete: 'new-password', maxlength: '40', placeholder: 'Nova senha (mín. 4)', 'aria-label': 'Nova ' + x[1].toLowerCase() });
+      var st = el('span', { class: 'st' });
+      var bt = el('button', { type: 'button', class: 'sec', text: 'Trocar', onclick: function () {
+        var nova = inp.value.trim();
+        if (nova.length < 4) { st.textContent = 'mínimo 4 caracteres'; st.className = 'st erro'; return; }
+        if (!window.confirm('Trocar a ' + x[1].toLowerCase() + '?' + (x[2] ? ' ' + x[2] : ''))) return;
+        salvarDono('dono.senha', { qual: x[0], nova: nova }, st, function () {
+          inp.value = '';
+          if (x[0] === 'equipe') { PIN = nova; guardarPin(nova); } else guardarPinDono(nova);
+        });
+      } });
+      sen.appendChild(el('div', { class: 'cfg-l' }, [el('label', { text: x[1] }), el('div', {}, [el('div', { class: 'cfg-btns', style: 'margin:0' }, [inp, bt]), st])]));
+    });
+    box.appendChild(sen);
+    // itens da aba Config
+    var grupos = GRUPOS_CFG.map(function (g) { return { nome: g[0], re: g[1], l: [] }; }).concat([{ nome: 'Outros', re: null, l: [] }]);
+    (r.itens || []).forEach(function (it) {
+      if (it.senha) return;
+      var g = grupos.filter(function (x) { return x.re && x.re.test(it.item); })[0] || grupos[grupos.length - 1];
+      g.l.push(it);
+    });
+    grupos.forEach(function (g) {
+      if (!g.l.length) return;
+      var d = el('details', { class: 'card cfg-sec' }, [el('summary', { text: g.nome + ' (' + g.l.length + ')' })]);
+      g.l.forEach(function (it) {
+        var id = 'cfg' + it.linha, st = el('span', { class: 'st', text: it.protegido ? 'só na planilha' : '' });
+        var inp = el('input', { type: 'text', id: id, value: it.valor, disabled: it.protegido ? true : null, maxlength: '500' });
+        inp.addEventListener('change', function () { salvarDono('dono.configSalvar', { linha: it.linha, item: it.item, valor: inp.value }, st, function (x) { it.valor = x.valor != null ? x.valor : inp.value; }); });
+        d.appendChild(el('div', { class: 'cfg-l' }, [el('label', { for: id, text: it.item }), el('div', {}, [inp, st])]));
+      });
+      box.appendChild(d);
+    });
+    // serviços e preços
+    var svs = r.servicos || [];
+    var sv = el('details', { class: 'card cfg-sec' }, [el('summary', { text: 'Serviços e preços (' + svs.length + ')' })]);
+    var busca = el('input', { type: 'search', placeholder: 'Buscar serviço ou porte', 'aria-label': 'Buscar serviço' }), lista = el('div');
+    function desenharSv() {
+      limpar(lista);
+      var q = chave(busca.value);
+      svs.filter(function (s) { return !q || chave([s.servico, s.descricao, s.porte, s.tipo, s.codigo].join(' ')).indexOf(q) >= 0; }).forEach(function (s) {
+        var pr = el('input', { type: 'text', inputmode: 'decimal', value: num(s.preco).toFixed(2).replace('.', ','), 'aria-label': 'Preço de ' + s.servico + ' ' + s.porte });
+        var at = el('input', { type: 'checkbox', 'aria-label': 'Ativo' }); at.checked = !!s.ativo;
+        var st = el('span', { class: 'st' }), linha;
+        var base = { linha: s.linha, codigo: s.codigo, servico: s.servico };
+        pr.addEventListener('change', function () {
+          var v = lerValor(pr.value);
+          if (!(v >= 0)) { st.textContent = 'preço inválido'; st.className = 'st erro'; return; }
+          var d = clone(base); d.preco = v; salvarDono('dono.servicoSalvar', d, st, function () { s.preco = v; pr.value = v.toFixed(2).replace('.', ','); });
+        });
+        at.addEventListener('change', function () {
+          var d = clone(base); d.ativo = at.checked;
+          salvarDono('dono.servicoSalvar', d, st, function () { s.ativo = at.checked; linha.classList.toggle('inativo', !s.ativo); });
+        });
+        linha = el('div', { class: 'srv-l' + (s.ativo ? '' : ' inativo') }, [
+          el('div', {}, [el('b', { text: s.servico + (s.porte ? ' · ' + s.porte : '') }),
+            el('small', { text: [s.tipo, s.descricao && s.descricao !== s.servico ? s.descricao : '', s.codigo ? 'Zetta ' + s.codigo : ''].filter(Boolean).join(' · ') }), st]),
+          pr, el('label', { class: 'srv-at' }, [at, el('span', { text: 'ativo' })])]);
+        lista.appendChild(linha);
+      });
+      if (!lista.firstChild) lista.appendChild(el('p', { class: 'nota', text: 'Nada encontrado.' }));
+    }
+    busca.addEventListener('input', desenharSv);
+    sv.appendChild(el('p', { class: 'nota', text: 'O preço precisa bater com o Zetta. Desligado = o serviço some da agenda e do link do cliente.' }));
+    sv.appendChild(busca); sv.appendChild(lista); desenharSv();
+    box.appendChild(sv);
+    // mensagens do WhatsApp
+    var mens = r.mensagens || [];
+    var ms = el('details', { class: 'card cfg-sec' }, [el('summary', { text: 'Mensagens do WhatsApp (' + mens.length + ')' })]);
+    mens.forEach(function (m, i) {
+      var ta = el('textarea', { id: 'msgCfg' + i, maxlength: '1000' }); ta.value = m.texto || m.padrao || '';
+      var st = el('span', { class: 'st' });
+      var salvar = el('button', { type: 'button', class: 'sec', text: 'Salvar', onclick: function () {
+        var t = ta.value.trim(); salvarDono('dono.mensagemSalvar', { nome: m.nome, texto: t === String(m.padrao || '').trim() ? '' : t }, st, function () { m.texto = t; });
+      } });
+      var padrao = el('button', { type: 'button', class: 'link', text: 'Voltar ao padrão', onclick: function () {
+        ta.value = m.padrao || ''; salvarDono('dono.mensagemSalvar', { nome: m.nome, texto: '' }, st, function () { m.texto = ''; });
+      } });
+      ms.appendChild(el('div', { class: 'msg-cfg' }, [el('label', { for: 'msgCfg' + i, text: m.nome }),
+        el('small', { class: 'nota', text: (m.quando || '') + (m.marcadores ? ' · pode usar: ' + m.marcadores : '') }), ta, el('div', { class: 'cfg-btns' }, [salvar, padrao]), st]));
+    });
+    box.appendChild(ms);
   }
 
   // gráficos SVG simples (cores da marca)
@@ -5240,6 +5910,7 @@
     if (bobAnt) bobAnt.fotos = [{ tipo: 'antes', url: urlSite('simbolo.png'), miniatura: urlSite('simbolo.png') }, { tipo: 'depois', url: urlSite('logo.png'), miniatura: urlSite('logo.png') }];
     var thorHoje = ags.filter(function (a) { return a.idPet === 'P0001' && a.data === hoje; })[0];
     if (thorHoje) thorHoje.fotos = [{ tipo: 'depois', url: urlSite('icone.png'), miniatura: urlSite('icone.png') }];
+    ags.forEach(function (x) { (x.fotos || []).forEach(function (f, i) { if (!f.idArquivo) f.idArquivo = 'demo-' + x.id + '-' + i; }); }); // v6
 
     // --- feriados (mesmas regras do contrato: nacionais, Bahia 02/07, Páscoa) ---
     function pascoa(ano) {
@@ -5418,7 +6089,7 @@
       var peds = fins.map(function (a) { return a.pedido; }).filter(Boolean);
       if (peds.length >= 2 && peds.every(function (x) { return x === peds[0]; })) alertas.push('Sempre pede: ' + peds[0]);
       var fotos = [];
-      todos.forEach(function (a) { (a.fotos || []).forEach(function (f) { fotos.push({ data: a.data, tipo: f.tipo, url: f.url, miniatura: f.miniatura }); }); });
+      todos.forEach(function (a) { (a.fotos || []).forEach(function (f) { fotos.push({ data: a.data, tipo: f.tipo, url: f.url, miniatura: f.miniatura, idArquivo: f.idArquivo || '', id: a.id }); }); });
       return { ok: true,
         pet: { id: p.id, nome: p.nome, especie: p.especie, raca: p.raca, porte: p.porte, pelo: p.pelo, sexo: p.sexo, nascimento: p.nascimento, saude: p.saude,
           comportamento: p.comportamento, obs: p.obs, obsLoja: p.obsLoja, tutor: p.tutor, apelido: p.apelido, whats: p.whats, cliente: p.idCliente || '' },
@@ -5554,6 +6225,7 @@
       var c = JSON.parse(JSON.stringify(a)), p = petD(a.idPet) || {}, cl = cliPorId(p.idCliente) || {};
       c.sexo = p.sexo || ''; c.idCliente = cl.id || ''; c.codigoIndicacao = cl.codigo || ''; c.linkIndicacao = linkInd(cl.codigo);
       c.valorIndicacoes = vendidas(a); c.totalCobrar = num(a.total) + c.valorIndicacoes;
+      c.pagamentos = partesPag(a.pagamento, c.totalCobrar); // v6
       c.premios = premios.filter(function (x) { return x.idCliente === cl.id && sitEf(x) === 'Liberado'; }).map(function (x) { return { id: x.id, premio: x.premio, validoAte: x.validoAte }; });
       c.premiosUsados = a.premiosUsados || [];
       c.travado = travadoD(a); // v5
@@ -5691,6 +6363,94 @@
       ag.etapa = et; return l;
     }
 
+
+    // ================= v6 (insumos e configuração) =================
+    var insD = [
+      { id: 'I0001', produto: 'Shampoo neutro', usaEm: 'Todo banho', tamanho: 5, unidade: 'L', valor: 89.9, compradoEm: mais(hoje, -45), abertoEm: mais(hoje, -40), acabouEm: mais(hoje, -14), fornecedor: 'Distribuidora' },
+      { id: 'I0002', produto: 'Shampoo neutro', usaEm: 'Todo banho', tamanho: 5, unidade: 'L', valor: 89.9, compradoEm: mais(hoje, -45), abertoEm: mais(hoje, -14), acabouEm: '', fornecedor: 'Distribuidora' },
+      { id: 'I0003', produto: 'Shampoo neutro', usaEm: 'Todo banho', tamanho: 5, unidade: 'L', valor: 92.5, compradoEm: mais(hoje, -5), abertoEm: '', acabouEm: '', fornecedor: 'Distribuidora' },
+      { id: 'I0004', produto: 'Condicionador', usaEm: 'Todo banho', tamanho: 5, unidade: 'L', valor: 79.9, compradoEm: mais(hoje, -30), abertoEm: mais(hoje, -25), acabouEm: '', fornecedor: '' },
+      { id: 'I0005', produto: 'Máscara de hidratação', usaEm: 'Hidratação', tamanho: 1, unidade: 'kg', valor: 64.5, compradoEm: mais(hoje, -22), abertoEm: mais(hoje, -20), acabouEm: '', fornecedor: '' },
+      { id: 'I0006', produto: 'Shampoo antipulgas', usaEm: 'Antipulgas', tamanho: 1, unidade: 'L', valor: 42, compradoEm: mais(hoje, -10), abertoEm: '', acabouEm: '', fornecedor: '' }
+    ];
+    function galaoD(g) { var x = JSON.parse(JSON.stringify(g)); x.situacao = g.acabouEm ? 'Acabou' : g.abertoEm ? 'Em uso' : 'Fechado'; return x; }
+    function insumosDemo() {
+      var prod = {};
+      insD.forEach(function (g) { prod[chave(g.produto)] = { produto: g.produto, usaEm: g.usaEm, tamanho: g.tamanho, unidade: g.unidade, ultimoValor: g.valor, fornecedor: g.fornecedor }; });
+      return { ok: true, usaEm: USA_EM_PADRAO, unidades: UNID_PADRAO,
+        produtos: Object.keys(prod).map(function (k) { return prod[k]; }).sort(function (a, b) { return a.produto.localeCompare(b.produto); }),
+        emUso: insD.filter(function (g) { return g.abertoEm && !g.acabouEm; }).map(galaoD),
+        fechados: insD.filter(function (g) { return !g.abertoEm && !g.acabouEm; }).map(galaoD) };
+    }
+    function diasD(de, ate) { return Math.max(0, Math.round((dataDe(ate) - dataDe(de)) / 86400000)); }
+    var RITMO_D = { 'Todo banho': 2.4, 'Hidratação': 0.6, 'Antipulgas': 0.4, 'Tosa': 0.5 }; // banhos (peso) por dia no demo
+    var cfgItensD = [
+      ['Link do formulário (/exec)', '(link do Apps Script)', true], ['Nome da loja', 'Andrade Pet'], ['WhatsApp da loja', '(74) 99999-0000'],
+      ['Horário segunda', '08:00-11:00, 14:00-16:00'], ['Horário terça', '08:00-11:00, 14:00-16:00'], ['Horário sábado', 'fechado'],
+      ['Atendimentos ao mesmo tempo', '2'], ['Tosas ao mesmo tempo', '1'], ['Intervalo entre horários (min)', '10'], ['Antecedência mínima para o cliente (min)', '60'],
+      ['Duração banho Pequeno (min)', '50'], ['Duração banho Médio (min)', '60'], ['Duração banho Grande (min)', '80'], ['Acréscimo pelo longo (min)', '20'],
+      ['Retorno pelo curto (dias)', '30'], ['Retorno mínimo (dias)', '7'],
+      ['Custo da mão de obra (R$/min)', '0,30'], ['Taxa cartão de débito (%)', '1,37'], ['Taxa cartão de crédito (%)', '3,15'], ['Taxa Pix (%)', ''],
+      ['Peso do insumo por porte', 'Mini 1; Pequeno 1; Médio 1,5; Grande 2; Gigante 3'], ['Avisar compra de insumo (dias)', '10'],
+      ['Senha da equipe', '(definida)'], ['Senha do dono', '(definida)'], ['Pasta das fotos (Drive)', '1AbCdEf', true]
+    ].map(function (x, i) { return { linha: i + 2, item: x[0], valor: /^Senha/.test(x[0]) ? '' : x[1], protegido: i === 0 || !!x[2] || /^Senha/.test(x[0]), senha: /^Senha/.test(x[0]) }; });
+    var msgD = {};
+    function cfgValD(item) { var it = cfgItensD.filter(function (x) { return x.item === item; })[0]; return it ? it.valor : ''; }
+    function donoV6Demo(c) {
+      if (c.acao === 'dono.senha') return { ok: false, erro: 'No modo de teste a senha não muda.' };
+      if (c.acao === 'dono.configSalvar') {
+        var it = cfgItensD.filter(function (x) { return x.linha === +c.linha; })[0];
+        if (!it || it.item !== c.item) return { ok: false, erro: 'Item não encontrado. Atualize a página.' };
+        if (it.protegido) return { ok: false, erro: 'Este item não pode ser mudado por aqui.' };
+        it.valor = String(c.valor || '').slice(0, 500); return { ok: true, valor: it.valor };
+      }
+      if (c.acao === 'dono.servicoSalvar') {
+        var sv = servicos[+c.linha - 2];
+        if (!sv || sv.servico !== c.servico) return { ok: false, erro: 'Serviço não encontrado. Atualize a página.' };
+        if (c.preco != null && c.preco !== '') { if (!(num(c.preco) >= 0 && num(c.preco) <= 5000)) return { ok: false, erro: 'Preço inválido.' }; sv.preco = Math.round(num(c.preco) * 100) / 100; }
+        if (typeof c.ativo === 'boolean') sv._inativo = !c.ativo;
+        return { ok: true };
+      }
+      if (c.acao === 'dono.mensagemSalvar') {
+        if (!(c.nome in MSG_PADRAO)) return { ok: false, erro: 'Mensagem inválida.' };
+        msgD[c.nome] = String(c.texto || '').slice(0, 1000); return { ok: true };
+      }
+      if (c.acao === 'dono.config') {
+        return { ok: true, itens: cfgItensD,
+          servicos: servicos.map(function (x, i) { return { linha: i + 2, codigo: x.codigo || '', descricao: x.descricao || x.servico, tipo: x.tipo || '', servico: x.servico, porte: x.porte || '', preco: num(x.preco), ativo: !x._inativo }; }),
+          mensagens: Object.keys(MSG_PADRAO).map(function (k) { return { nome: k, quando: 'Mensagem do painel', texto: msgD[k] || '', padrao: MSG_PADRAO[k], marcadores: '{tutor} {pet} {link} {loja}' }; }) };
+      }
+      // dono.insumos: mesma conta do servidor, com um ritmo fixo de banhos por dia
+      var pesos = { Mini: 1, Pequeno: 1, 'Médio': 1.5, Grande: 2, Gigante: 3 }, avisoDias = Math.round(num(String(cfgValD('Avisar compra de insumo (dias)')).replace(',', '.')) || 10);
+      var porProd = {}, ordemP = [];
+      insD.forEach(function (g) { var k = chave(g.produto); if (!porProd[k]) { porProd[k] = []; ordemP.push(k); } porProd[k].push(g); });
+      var produtos = ordemP.map(function (k) {
+        var l = porProd[k], ult = l[l.length - 1], ritmo = RITMO_D[ult.usaEm] || 1;
+        var acab = l.filter(function (g) { return g.abertoEm && g.acabouEm; }).map(function (g) { return { valor: g.valor, peso: Math.round(diasD(g.abertoEm, g.acabouEm) * ritmo * 10) / 10 }; });
+        var sV = acab.reduce(function (t, x) { return t + x.valor; }, 0), sP = acab.reduce(function (t, x) { return t + x.peso; }, 0);
+        var custoP = sP > 0 ? sV / sP : 0, pesoG = acab.length ? sP / acab.length : 0;
+        var uso = l.filter(function (g) { return g.abertoEm && !g.acabouEm; }).map(function (g) { var p = Math.round(diasD(g.abertoEm, hoje) * ritmo * 10) / 10; return { id: g.id, abertoEm: g.abertoEm, peso: p, pct: pesoG > 0 ? Math.min(1, p / pesoG) : null }; });
+        var fech = l.filter(function (g) { return !g.abertoEm && !g.acabouEm; }).length, acabaEm = '', resta = null;
+        if (pesoG > 0) { var usado = uso.reduce(function (t, x) { return t + x.peso; }, 0); resta = Math.floor((Math.max(0, uso.length * pesoG - usado) + fech * pesoG) / ritmo); acabaEm = mais(hoje, resta); }
+        return { produto: ult.produto, usaEm: ult.usaEm, tamanho: ult.tamanho, unidade: ult.unidade, ultimoValor: ult.valor, galoesAcabados: acab.length,
+          custoPorBanho: Math.round(custoP * 100) / 100, banhosPorGalao: Math.round(pesoG), emUso: uso, fechados: fech, acabaEm: acabaEm, diasRestam: resta,
+          situacao: !acab.length ? 'medindo' : (resta != null && resta <= avisoDias) || (!uso.length && !fech) ? 'comprar' : 'ok' };
+      }).sort(function (a, b) { return (a.situacao === 'comprar' ? 0 : 1) - (b.situacao === 'comprar' ? 0 : 1) || a.produto.localeCompare(b.produto); });
+      function soma(u) { return produtos.filter(function (p) { return p.usaEm === u; }).reduce(function (t, p) { return t + p.custoPorBanho; }, 0); }
+      var base = soma('Todo banho'), hid = soma('Hidratação'), apu = soma('Antipulgas'), custoMin = num(String(cfgValD('Custo da mão de obra (R$/min)')).replace(',', '.')) || 0.3, taxaM = 0.018;
+      var linhasC = ['Pequeno', 'Médio', 'Grande'].map(function (porte) {
+        var sv = servicos.filter(function (x) { return chave(x.servico) === 'banho' && chave(x.porte) === chave(porte); })[0], preco = sv ? num(sv.preco) : 0;
+        var peso = pesos[porte], min = num(String(cfgValD('Duração banho ' + porte + ' (min)'))) || 60;
+        var ins = Math.round(base * peso * 100) / 100, mao = Math.round(min * custoMin * 100) / 100, tx = Math.round(preco * taxaM * 100) / 100, custo = Math.round((ins + mao + tx) * 100) / 100;
+        return { porte: porte, peso: peso, minutos: min, preco: preco, insumos: ins, maoDeObra: mao, taxa: tx, custo: custo,
+          sobra: preco ? Math.round((preco - custo) * 100) / 100 : null, margem: preco ? Math.round((preco - custo) / preco * 100) : null,
+          hidratacao: Math.round(hid * peso * 100) / 100, antipulgas: Math.round(apu * peso * 100) / 100 };
+      }).filter(function (l) { return l.preco > 0; });
+      var avisos = [];
+      if (!produtos.some(function (p) { return p.galoesAcabados > 0; })) avisos.push('Ainda medindo: o custo aparece quando a primeira embalagem de cada produto for marcada como "Acabou".');
+      return { ok: true, produtos: produtos, avisoDias: avisoDias, custos: { linhas: linhasC, custoMin: custoMin, taxaMedia: taxaM * 100, pesos: pesos }, avisos: avisos };
+    }
+
     function resp(o) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(o))); }, 350); }); }
     return {
       chamar: function (c) {
@@ -5787,6 +6547,20 @@
               if (c.pagamento && cfg.formasPagamento.indexOf(c.pagamento) < 0) return resp({ ok: false, erro: 'Forma de pagamento inválida.' });
               ag.pagamento = c.pagamento;
             }
+            if (Array.isArray(c.pagamentos)) { // v6: pagamento dividido
+              var cobrarD = num(ag.preco) + num(ag.valorExtras) + num(ag.desembolo) + vendidas(ag), vistasD = {};
+              if (!c.pagamentos.length) return resp({ ok: false, erro: 'Escolha a forma de pagamento.' });
+              for (var ip = 0; ip < c.pagamentos.length; ip++) {
+                var pp0 = c.pagamentos[ip];
+                if (cfg.formasPagamento.indexOf(pp0.forma) < 0) return resp({ ok: false, erro: 'Forma de pagamento inválida.' });
+                if (vistasD[pp0.forma]) return resp({ ok: false, erro: 'A forma ' + pp0.forma + ' apareceu duas vezes.' });
+                if (!(num(pp0.valor) > 0)) return resp({ ok: false, erro: 'Coloque o valor pago em ' + pp0.forma + '.' });
+                vistasD[pp0.forma] = 1;
+              }
+              var somaD = c.pagamentos.reduce(function (t, p) { return t + num(p.valor); }, 0);
+              if (Math.abs(somaD - cobrarD) > 0.01) return resp({ ok: false, erro: 'A soma das formas (' + reais(somaD) + ') não bate com o total (' + reais(cobrarD) + ').' });
+              ag.pagamento = textoPag(c.pagamentos);
+            }
             if (Array.isArray(c.extras)) aplicarExtras(ag, extrasDe(pets.filter(function (p) { return p.id === ag.idPet; })[0], c.extras));
             if (c.pago === true) ag.pagoEm = agora();
             if (c.pago === false) ag.pagoEm = '';
@@ -5831,8 +6605,14 @@
             if (!/^data:image\/jpeg;base64,/.test(c.imagem || '')) return resp({ ok: false, erro: 'Imagem inválida.' });
             if (c.imagem.length > 600 * 1024 * 4 / 3 + 30) return resp({ ok: false, erro: 'Foto grande demais (máx. 600 KB).' });
             var foto = { tipo: c.tipo, idArquivo: 'demo-' + Date.now(), url: c.imagem, miniatura: c.imagem };
-            ag.fotos = (ag.fotos || []).concat([{ tipo: foto.tipo, url: foto.url, miniatura: foto.miniatura }]);
+            ag.fotos = (ag.fotos || []).concat([{ tipo: foto.tipo, url: foto.url, miniatura: foto.miniatura, idArquivo: foto.idArquivo }]);
             return resp({ ok: true, foto: foto });
+          case 'agenda.fotoArquivo':
+            ag = acha(c.id);
+            if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
+            var fArq = {};
+            (ag.fotos || []).forEach(function (f) { if (f.url) fArq[f.tipo] = f.url; });
+            return resp({ ok: true, fotos: fArq });
           case 'agenda.indicacao':
             ag = acha(c.id);
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
@@ -5992,6 +6772,41 @@
             if (!ag) return resp({ ok: false, erro: 'Agendamento não encontrado. Atualize a página.' });
             ag.avisadoEm = agora();
             return resp({ ok: true, avisadoEm: ag.avisadoEm });
+          // ---------- v6 ----------
+          case 'agenda.fotoApagar':
+            var achouF = false;
+            ags.forEach(function (x) { var n0 = (x.fotos || []).length; x.fotos = (x.fotos || []).filter(function (f) { return f.idArquivo !== c.idArquivo; }); if (x.fotos.length < n0) achouF = true; });
+            return resp(achouF ? { ok: true } : { ok: false, erro: 'Foto não encontrada (já foi tirada?). Atualize a página.' });
+          case 'agenda.insumos': return resp(insumosDemo());
+          case 'agenda.insumoCompra':
+            var qD = Math.round(num(c.quantidade)), tD = num(c.valorTotal);
+            if (String(c.produto || '').trim().length < 3) return resp({ ok: false, erro: 'Escreva o nome do produto.' });
+            if (USA_EM_PADRAO.indexOf(c.usaEm) < 0) return resp({ ok: false, erro: 'Escolha onde ele é usado.' });
+            if (!(num(c.tamanho) > 0)) return resp({ ok: false, erro: 'Coloque o tamanho da embalagem (ex.: 5).' });
+            if (!(qD >= 1 && qD <= 50)) return resp({ ok: false, erro: 'Quantidade de 1 a 50.' });
+            if (!(tD > 0)) return resp({ ok: false, erro: 'Coloque o valor pago na compra.' });
+            var idsD = [];
+            for (var iq = 0; iq < qD; iq++) {
+              var idI = 'I' + String(insD.length + 1).padStart(4, '0'); idsD.push(idI);
+              insD.push({ id: idI, produto: String(c.produto).trim(), usaEm: c.usaEm, tamanho: num(c.tamanho), unidade: c.unidade || 'L', valor: Math.round(tD / qD * 100) / 100,
+                compradoEm: c.data || hoje, abertoEm: '', acabouEm: '', fornecedor: c.fornecedor || '' });
+            }
+            return resp({ ok: true, ids: idsD });
+          case 'agenda.insumoAbrir':
+          case 'agenda.insumoAcabou':
+            var gI = insD.filter(function (g) { return g.id === c.id; })[0];
+            if (!gI) return resp({ ok: false, erro: 'Embalagem não encontrada. Atualize a página.' });
+            if (c.acao === 'agenda.insumoAbrir') { if (gI.abertoEm) return resp({ ok: false, erro: 'Esta embalagem já estava aberta.' }); gI.abertoEm = hoje; }
+            else { if (!gI.abertoEm) return resp({ ok: false, erro: 'Marque "Abri" antes de "Acabou".' }); if (gI.acabouEm) return resp({ ok: false, erro: 'Já estava marcada como acabada.' }); gI.acabouEm = hoje; }
+            return resp({ ok: true });
+          case 'dono.insumos':
+          case 'dono.config':
+          case 'dono.configSalvar':
+          case 'dono.servicoSalvar':
+          case 'dono.mensagemSalvar':
+          case 'dono.senha':
+            if (c.pinDono !== '9999') return resp({ ok: false, donoInvalido: true, erro: 'Senha do dono errada. (teste: 9999)' });
+            return resp(donoV6Demo(c));
           case 'dono.entrar':
           case 'dono.numeros':
           case 'dono.aplicarTempos':
