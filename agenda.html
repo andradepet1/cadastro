@@ -4444,19 +4444,24 @@
       try { pode = !!navigator.canShare && navigator.canShare({ files: [arq] }); } catch (e) { pode = false; }
       corpo.appendChild(el('img', { src: url, alt: 'Antes e depois' + generoTxt(' do(a) ', sexoDe(a)) + semAspas(a.pet), style: 'width:100%;max-width:420px;margin:0 auto;border-radius:12px;display:block' }));
       var botoes = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px' });
+      // Só o arquivo: com texto junto, o WhatsApp (iPhone e versões novas do Android) fica com o texto e descarta a foto.
       if (pode) botoes.appendChild(el('button', { type: 'button', class: 'zap', onclick: function () {
-        try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {}); } catch (e) {}
-        navigator.share({ files: [arq], text: txt }).catch(function (e) {
+        navigator.share({ files: [arq] }).catch(function (e) {
           if (e && e.name === 'AbortError') return;
           toast('Não deu para compartilhar: ' + msgErro(e), true);
         });
-      } }, ['Enviar no WhatsApp']));
-      botoes.appendChild(el('a', { class: 'btn sec', href: url, download: arq.name, text: 'Baixar a foto' }));
-      if (!pode && digitos(a.whats)) botoes.appendChild(botaoZap('Abrir o WhatsApp do tutor', a.whats, txt));
+      } }, ['1. Enviar a foto']));
+      else botoes.appendChild(el('a', { class: 'btn zap', href: url, download: arq.name, text: '1. Baixar a foto' }));
+      if (digitos(a.whats)) botoes.appendChild(botaoZap('2. Mandar a mensagem', a.whats, txt));
+      else botoes.appendChild(el('button', { type: 'button', class: 'sec', onclick: function () {
+        try { navigator.clipboard.writeText(txt).then(function () { toast('Mensagem copiada.'); }, function () { toast('Não deu para copiar.', true); }); }
+        catch (e) { toast('Não deu para copiar.', true); }
+      } }, ['2. Copiar a mensagem']));
+      if (pode) botoes.appendChild(el('a', { class: 'btn sec', href: url, download: arq.name, text: 'Baixar a foto' }));
       corpo.appendChild(botoes);
       corpo.appendChild(el('p', { class: 'nota', style: 'margin-top:8px', text: pode
-        ? 'Escolha o WhatsApp e a conversa do tutor. A mensagem vai junto com a foto; ela também fica copiada, se precisar colar.'
-        : 'Baixe a foto, abra o WhatsApp do tutor e anexe a foto na conversa.' }));
+        ? 'Passo 1: escolha o WhatsApp e a conversa do tutor e envie a foto. Passo 2: volte aqui e toque em "Mandar a mensagem", que abre a conversa do tutor com o texto pronto.'
+        : 'Passo 1: baixe a foto e anexe na conversa do tutor. Passo 2: mande a mensagem.' }));
     }).catch(function (err) {
       limpar(corpo);
       corpo.appendChild(el('p', { class: 'nota', text: 'Não deu para montar a foto: ' + msgErro(err) }));
