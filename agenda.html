@@ -3941,7 +3941,11 @@
       sinc(false);
       S.fichas[idPet] = r;
       if (!document.body.contains(corpo)) return;
-      if (corpo.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return; // não apaga o que a pessoa digita
+      // não apaga o que a pessoa digita: campo em foco ou "Editar cliente" aberto (correção 15/12: a ficha guardada abria na hora,
+      // a pessoa abria "Editar cliente" e, quando a ficha nova chegava do servidor, a tela era redesenhada e o formulário fechava)
+      var fo = document.activeElement;
+      if (corpo.contains(fo) && /^(INPUT|TEXTAREA|SELECT)$/.test(fo.tagName)) return;
+      if (corpo.querySelector('.ed-cli:not([hidden])')) return;
       limpar(corpo); desenharFicha(corpo, r);
       if (r.pet && r.pet.nome) $('modalTit').textContent = 'Ficha: ' + semAspas(r.pet.nome);
     }, function (err, tratado) {
@@ -4072,14 +4076,18 @@
       if (d2 && d2.length < 10) { st.className = 'obs-status erro'; st.textContent = 'WhatsApp 2 incompleto (DDD + número).'; return; }
       if (pr === '2' && !d2) pr = '1';
       if (!nome.inp.value.trim()) { st.className = 'obs-status erro'; st.textContent = 'Digite o nome do tutor.'; return; }
+      var cepD = digitos(cep.inp.value); // F5: CEP obrigatório (o Zetta pede)
+      if (cepD.length !== 8) { st.className = 'obs-status erro'; st.textContent = cepD ? 'CEP com 8 números.' : 'O CEP não pode ficar vazio. Se não souber, use 44890-000.'; return; }
       salvar.disabled = true; st.className = 'obs-status'; st.textContent = 'Salvando...';
       chamar('agenda.clienteEditar', { idCliente: cli.id, idPet: p.id, tutor: nome.inp.value.trim(), apelido: apel.inp.value.trim(), whats: d1, whats2: d2, principal: pr,
         endereco: end.inp.value.trim(), numero: numE.inp.value.trim(), bairro: bai.inp.value.trim(), cep: cep.inp.value.trim() }, function (res) {
         salvar.disabled = false;
-        if (res.pet) { r.pet = res.pet; } if (res.cliente) { r.cliente = res.cliente; }
+        // o servidor devolve só tutor, apelido e WhatsApp do pet: juntar, sem perder raça, saúde, id etc. (correção 15/12)
+        if (res.pet) { r.pet = Object.assign({}, r.pet || {}, res.pet); } if (res.cliente) { r.cliente = res.cliente; }
         S.fichas[p.id] = r;
         var pd = petPorId(p.id); if (pd && res.pet) { pd.tutor = res.pet.tutor; pd.apelido = res.pet.apelido; pd.whats = res.pet.whats; }
-        toast('Cliente atualizado. As mensagens vão para ' + fone(pr === '2' ? d2 : d1) + '.');
+        if (S.cli.todos) carregarClientes('todos', true); // lista de Clientes com o número novo
+        toast('Cliente atualizado. As mensagens vão para ' + fone(pr === '2' ? d2 : d1) + '.' + (res.aviso ? ' ' + res.aviso : ''), false, res.aviso ? el('span') : null);
         limpar(box); desenharFicha(box, r);
       }, function (err, tratado) {
         salvar.disabled = false;
@@ -7008,8 +7016,10 @@
             ce.endereco = [ce.rua + (ce.numero ? ', ' + ce.numero : ''), ce.bairro, ce.municipio || ''].filter(Boolean).join(' - '); ce.cep = String(c.cep || '').slice(0, 9);
             pets.forEach(function (q) { if (q.idCliente === ce.id) { q.tutor = ce.tutor; q.apelido = ce.apelido; q.whats = cwp; } });
             ags.forEach(function (a) { var q = petD(a.idPet); if (q && q.idCliente === ce.id) { a.tutor = ce.tutor; a.whats = cwp; } });
-            var fe = fichaDemo(c.idPet);
-            return resp({ ok: true, cliente: cliPub(ce), pet: fe ? fe.pet : null });
+            // F6 (15/12): igual ao servidor real, o pet volta só com tutor, apelido e WhatsApp
+            var avD = '';
+            clientes.forEach(function (o) { if (o !== ce && (digitos(o.whats) === cwp || (ce.whats2 && digitos(o.whats) === ce.whats2))) avD = 'Atenção: um dos números também está no cadastro de ' + o.tutor + ' (' + o.id + '). Confira se é da mesma família.'; });
+            return resp({ ok: true, cliente: cliPub(ce), pet: { tutor: ce.tutor, apelido: ce.apelido || ce.tutor.split(' ')[0], whats: cwp }, aviso: avD });
           case 'agenda.ficha':
             var fi = fichaDemo(c.idPet);
             return resp(fi || { ok: false, erro: 'Pet não encontrado.' });
