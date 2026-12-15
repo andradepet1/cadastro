@@ -437,8 +437,8 @@
     <h2>Agende o banho e tosa</h2>
     <p class="sub">Digite seu WhatsApp para começar.</p>
     <div class="campo"><label for="whats0">Seu WhatsApp <small>(com DDD)</small></label>
-      <input type="tel" id="whats0" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="16">
-      <div class="erro-campo">Informe o número com DDD.</div></div>
+      <input type="tel" id="whats0" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="20">
+      <div class="erro-campo">Informe o celular com DDD (11 números).</div></div>
     <div class="aviso" id="avisoInicio" role="alert" hidden></div>
     <div class="btns"><button type="submit" id="continuar">Continuar</button></div>
   </form>
@@ -456,8 +456,8 @@
     <p class="nota" id="notaNovo" hidden>Ainda não temos seu cadastro. Faça agora para poder agendar.</p>
 
     <div class="campo" data-req><label for="whatsapp">WhatsApp</label>
-      <input type="tel" id="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="16">
-      <div class="erro-campo">Informe o número com DDD.</div></div>
+      <input type="tel" id="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="(74) 99999-9999" maxlength="20">
+      <div class="erro-campo">Informe o celular com DDD (11 números).</div></div>
 
     <div class="campo" data-req><label for="cpf">CPF</label>
       <input type="tel" id="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
@@ -1272,6 +1272,7 @@
   // ----- máscaras -----
   function mascaraFone(v) {
     var d = digitos(v);
+    if (d.length > 11 && d.charAt(0) === '0') d = d.slice(1); // 0 da operadora
     if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
     d = d.slice(0, 11);
     if (d.length <= 2) return d;
@@ -1296,7 +1297,9 @@
     r = (s * 10) % 11; if (r === 10) r = 0;
     return r === +d.charAt(10);
   }
-  function whatsCompleto() { var n = digitos($('whatsapp').value).length; return n === 10 || n === 11; }
+  // Correção 15/12/2026 (C1): celular com DDD = 11 números, o 3º é 9. Colar "+55 74 99999-9999" não corta mais.
+  function celularOk(d) { return d.length === 11 && d.charAt(2) === '9'; }
+  function whatsCompleto() { return celularOk(digitos($('whatsapp').value)); }
 
   $('whatsapp').addEventListener('input', function () {
     this.value = mascaraFone(this.value);
@@ -1388,7 +1391,7 @@
     cada(form.querySelectorAll('.campo'), function (campo) {
       var v = valorCampo(campo), ok = true, input = campo.querySelector('input'), id = input && input.id;
       if (campo.hasAttribute('data-req') && !v) ok = false;
-      if (id === 'whatsapp' && v) ok = [10, 11].indexOf(digitos(v).length) >= 0;
+      if (id === 'whatsapp' && v) ok = celularOk(digitos(v));
       if (id === 'cpf') $('cpfErro').textContent = v ? 'CPF inválido. Confira os números.' : 'Informe seu CPF.';
       if (id === 'cpf' && v) ok = cpfValido(v);
       if (id === 'cep' && v) ok = digitos(v).length === 8;
@@ -1617,7 +1620,7 @@
   $('inicio').addEventListener('submit', function (e) {
     e.preventDefault();
     var d = digitos(mascaraFone($('whats0').value));
-    if (d.length !== 10 && d.length !== 11) { $('whats0').closest('.campo').classList.add('invalido'); $('whats0').focus(); return; }
+    if (!celularOk(d)) { $('whats0').closest('.campo').classList.add('invalido'); $('whats0').focus(); return; }
     var btn = $('continuar');
     aviso('avisoInicio', '');
     var guardado = lerCacheCli(d), meu = ++seqCli;
