@@ -1877,6 +1877,7 @@
     'Indicação': 'Oi! Levo o(a) {pet} para banho e tosa na {loja} e recomendo 🐾 Cadastrando pelo meu link, seu pet ganha higienização bucal grátis no primeiro banho: {link}',
     'Convite para indicar': 'Oi {tutor}! Gostou do cuidado com o(a) {pet}? Indique a {loja} para 3 amigos: quem fizer o primeiro banho pelo seu link ganha higienização bucal grátis, e você ganha uma hidratação grátis. Seu link: {link}',
     'Prêmio liberado': 'Oi {tutor}! Sua indicação deu certo: {indicado} fez o primeiro banho aqui. Você ganhou uma hidratação grátis para o(a) {pet} (vale até {validade}). Manda seu link para mais amigos: {link}',
+    'Indicar no Pronto': 'Gostou? Indique a {loja} para um amigo: pelo seu link, o pet dele ganha higienização bucal grátis no 1º banho e você ganha uma hidratação grátis. {link}', // v9
     'Agradecer': 'Oi {tutor}! Passando para agradecer a confiança em cuidar do(a) {pet} com a gente. Você é muito especial para a {loja} 🐾',
     'Oferecer Clube': 'Oi {tutor}! O(a) {pet} veio {visitas} vezes nos últimos 60 dias. No Clube Andrade Pet os banhos saem mais em conta e o horário fica garantido. Quer saber como funciona? {link}',
     'Cliente sumido': 'Oi {tutor}! Sentimos falta do(a) {pet} por aqui 🐾 Já faz {dias} dias do último banho. Quer agendar? É só escolher o horário: {link}',
@@ -1975,14 +1976,20 @@
     var t = 'Olá, ' + nomeProprio(nomeCurto(a)) + '! O(a) ' + nomeProprio(semAspas(a.pet)) + ' está pronto(a), pode vir buscar. ' + valorTxt(a);
     if (ind.length) t += ' Durante o banho notamos sinais de ' + juntarE(ind) + '. Separamos opções para você ver na retirada.';
     var f = linkFoto(a, 'depois');
-    var m = modelo('Pronto', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), valor: valorTxt(a),
+    // v9: convite de indicação (nota 4 ou 5, um banho sim outro não: o servidor marca convidarIndicar)
+    var ic = a.convidarIndicar && a.linkIndicacao ? mensagem('Indicar no Pronto', { tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sx, link: a.linkIndicacao }) : '';
+    var m = modelo('Pronto', { indicacao: ic, tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), valor: valorTxt(a),
       total: reais(cobrarDe(a)), pagamento: a.pagamento || '', sexo: sx, plano: pl,
       achados: ind.length ? 'Durante o banho notamos sinais de ' + juntarE(ind) + '. Separamos opções para você ver na retirada.' : '',
       foto: !comFotos && f ? 'Veja como ficou: ' + f : '' });
     // texto da planilha sem {plano}: o consumo vai no fim
-    if (m) return pl && !/\{\s*plano\s*\}/i.test(MSGS.Pronto || '') ? m + ' ' + pl : m;
+    if (m) {
+      if (pl && !/\{\s*plano\s*\}/i.test(MSGS.Pronto || '')) m += ' ' + pl;
+      if (ic && !/\{\s*indica[cç][aã]o\s*\}/i.test(MSGS.Pronto || '')) m += '\n\n' + ic; // v9: texto antigo sem {indicacao}
+      return m;
+    }
     if (!comFotos && f) t += ' Veja como ficou: ' + f;
-    return generoTxt(t + (pl ? ' ' + pl : '') + ' Obrigado!', sx);
+    return generoTxt(t + (pl ? ' ' + pl : '') + ' Obrigado!', sx) + (ic ? '\n\n' + ic : '');
   }
 
   function botaoZap(texto, whats, msg, aoClicar) {
@@ -6650,6 +6657,7 @@
       c.premios = premios.filter(function (x) { return x.idCliente === cl.id && sitEf(x) === 'Liberado'; }).map(function (x) { return { id: x.id, premio: x.premio, validoAte: x.validoAte }; });
       c.premiosUsados = a.premiosUsados || [];
       c.travado = travadoD(a); // v5
+      c.convidarIndicar = a.etapa === 'Finalizado' && !!c.linkIndicacao; // v9 demo: todo pronto com link leva o convite
       return c;
     }
     // ---- v5: trava de dias passados (data < hoje ou pago); pinDono certo libera ----
