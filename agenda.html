@@ -480,6 +480,9 @@
   .selo.clube { background: radial-gradient(ellipse at 50% 30%, var(--amarelo-claro), var(--ambar)); color: var(--azul-escuro); font-size: 12px; }
   .selo.atraso { background: var(--erro-claro); color: var(--erro); }
   .selo.periodo { background: #FFF1C2; color: #7a5200; }
+  .selo.esp-dia { background: #E3E8FF; color: #1a2a8c; font-weight: 700; } /* v8: dia do pedido no cartão da espera */
+  .esp-naodeu { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .esp-naodeu > button { min-height: 34px; padding: 3px 10px; font-size: 13px; }
   .vagas-tit { font-size: 13px; font-weight: 700; color: var(--suave); margin: 10px 0 4px; }
   .estrelas { color: var(--ambar); letter-spacing: 2px; font-size: 18px; line-height: 1; white-space: nowrap; }
   .estrelas .off { color: #e3dbc2; }
@@ -5073,25 +5076,28 @@
       el('p', { class: 'sub', text: l.length ? esperando + (esperando === 1 ? ' pessoa esperando' : ' pessoas esperando') + ' · avise na ordem da lista (Ouro e Prata primeiro): o primeiro que confirmar fica com a vaga' : 'Clientes que pediram um dia sem horário livre aparecem aqui.' })]));
     barra.appendChild(el('button', { type: 'button', class: 'sec', text: 'Atualizar vagas', onclick: function () { carregarClientes('espera'); } }));
     if (!l.length) { corpo.appendChild(el('div', { class: 'card vazio', text: 'Ninguém na lista de espera.' })); return; }
-    var diaAtual = '', grade = el('div', { class: 'cli-grade' }); corpo.appendChild(grade); // v7: uma grade só
+    // v8: os cartões ficam lado a lado, como nos Lembretes; o dia vai no cartão. O "avisar todos que não deu" de cada
+    // dia (vaga preenchida ou dia passado) fica numa linha de botões acima da grade.
+    var grade = el('div', { class: 'cli-grade' });
+    var diasND = [], vistosND = {};
+    l.forEach(function (x) { if (!vistosND[x._iso]) { vistosND[x._iso] = 1; diasND.push(x._iso); } });
+    var linhaND = el('div', { class: 'esp-naodeu' });
+    diasND.forEach(function (iso) {
+      var naoDeuDia = l.filter(function (y) { return y._iso === iso && (naoDeuPendente(y) || (y.naoDeu && y.situacao === 'Não deu')) && digitos(y.whats); });
+      var pend = naoDeuDia.filter(naoDeuPendente).length;
+      if (!pend) return;
+      linhaND.appendChild(el('button', { type: 'button', class: 'zap', onclick: function () {
+        umPorUm({ titulo: 'Avisar todos que não deu · ' + (iso.length === 10 ? dataCurta(iso) : iso), lista: naoDeuDia, palavra: 'avisado',
+          nome: function (y) { return nomeProprio(apelidoDe(y)) + ' (' + semAspas(y.pet) + ')'; },
+          info: function (y) { return (PERIODO_TXT[y.periodo] || semAspas(y.periodo || '')) + ' · ' + semAspas(y.servico) + ' · ' + fone(y.whats); },
+          whats: function (y) { return y.whats; }, msg: msgNaoDeu,
+          feito: function (y) { return y.situacao === 'Não deu'; }, feitoTxt: function (y) { return 'Avisado ' + (y.naoDeuEm ? fmtDataHora(y.naoDeuEm) : ''); },
+          marcar: function (y) { marcarNaoDeu([y]); } });
+      } }, ['Não deu ' + (iso.length === 10 ? dataCurta(iso) : iso) + ' (' + pend + ')']));
+    });
+    if (linhaND.childNodes.length) corpo.appendChild(linhaND);
+    corpo.appendChild(grade);
     l.forEach(function (x) {
-      if (x._iso !== diaAtual) {
-        diaAtual = x._iso;
-        var doDia = l.filter(function (y) { return y._iso === x._iso; });
-        var naoDeuDia = doDia.filter(function (y) { return (naoDeuPendente(y) || (y.naoDeu && y.situacao === 'Não deu')) && digitos(y.whats); });
-        var pend = naoDeuDia.filter(naoDeuPendente).length;
-        grade.appendChild(el('div', { class: 'grupo-linha grade-tit' }, [
-          el('h3', { class: 'cli-grupo', text: x._iso.length === 10 ? tituloDiaTxt(x._iso) : x._iso }),
-          pend ? el('button', { type: 'button', class: 'zap', onclick: function () {
-            umPorUm({ titulo: 'Avisar todos que não deu', lista: naoDeuDia, palavra: 'avisado',
-              nome: function (y) { return nomeProprio(apelidoDe(y)) + ' (' + semAspas(y.pet) + ')'; },
-              info: function (y) { return (PERIODO_TXT[y.periodo] || semAspas(y.periodo || '')) + ' · ' + semAspas(y.servico) + ' · ' + fone(y.whats); },
-              whats: function (y) { return y.whats; }, msg: msgNaoDeu,
-              feito: function (y) { return y.situacao === 'Não deu'; }, feitoTxt: function (y) { return 'Avisado ' + (y.naoDeuEm ? fmtDataHora(y.naoDeuEm) : ''); },
-              marcar: function (y) { marcarNaoDeu([y]); } });
-          } }, ['Avisar todos que não deu (' + pend + ')']) : null
-        ]));
-      }
       var sit = x.situacao || 'Esperando', naoDeu = naoDeuPendente(x), feito = sit === 'Agendado' || sit === 'Não deu', passou = x._iso < S.hoje;
       var vagas = naoDeu || passou ? [] : (x.vagas || []), escolhida = { h: vagas[0] || '' };
       var acoes = el('div', { class: 'cli-acoes' });
@@ -5122,6 +5128,7 @@
           el('span', { class: 'badge ' + (sit === 'Avisado' ? 'na-fila' : sit === 'Agendado' ? 'finalizado' : sit === 'Não deu' ? 'nao-deu' : 'aguardando'), text: sit })
         ]),
         el('div', { class: 'selos' }, [
+          el('span', { class: 'selo esp-dia', text: x._iso.length === 10 ? (x._iso === S.hoje ? 'Hoje ' + ddmm(x._iso) : dataCurta(x._iso)) : x._iso }), // v8
           x.selo === 'Ouro' || x.selo === 'Prata' ? seloCli(x) : null, // v5: prioridade
           el('span', { class: 'selo periodo', text: PERIODO_TXT[x.periodo] || semAspas(x.periodo || 'qualquer horário') }),
           naoDeu ? el('span', { class: 'selo naodeu', text: passou ? 'O dia passou: avise que não deu' : 'A vaga foi preenchida: avise que não deu' }) : null
