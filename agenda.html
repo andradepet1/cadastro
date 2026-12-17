@@ -1212,6 +1212,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoDe(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function dataDe(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function somarDiasIso(iso, n) { var d = dataDe(iso); d.setDate(d.getDate() + n); return isoDe(d); } // v8
   function ddmm(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
   function maisDias(iso, n) { var d = dataDe(iso); d.setDate(d.getDate() + n); return isoDe(d); }
   function segundaDe(iso) { var d = dataDe(iso); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoDe(d); }
@@ -2918,6 +2919,72 @@
     }
     return el('div', { class: 'seg hist-tog', role: 'group', 'aria-label': 'Pendentes ou histórico' }, [bt('Pendentes', false), bt('Histórico', true)]);
   }
+  // v8: histórico da espera editável (voltar para a espera, trocar a situação). Nada se apaga: a planilha registra quem mudou.
+  function limparHistEspera() { Object.keys(S.histDados).forEach(function (k) { if (k.indexOf('espera:') === 0) delete S.histDados[k]; }); }
+  function depoisMudarEspera(txt) {
+    limparHistEspera();
+    toast(txt);
+    carregarClientes('espera', true);
+    if (S.aba === 'clientes' && !modalAberto) desenhar();
+  }
+  function trocarSituacaoHist(x, sit) {
+    chamar('agenda.esperaSituacao', { id: x.id, situacao: sit }, function () {
+      depoisMudarEspera(semAspas(x.pet) + ': situação trocada para ' + (sit === 'Expirado' ? 'Desistiu' : sit) + '.');
+    }, function (err, tratado) { if (!tratado) toast('Não deu para trocar a situação: ' + msgErro(err), true); });
+  }
+  function voltarParaEspera(x) {
+    var hoje = S.hoje, dias = [];
+    for (var i = 0; i < 7; i++) dias.push(somarDiasIso(hoje, i));
+    var xd = isoDeTxt(x.data) || String(x.data || '');
+    var esc = { data: dias.indexOf(xd) >= 0 ? xd : '', periodo: x.periodo || 'Qualquer' };
+    var segD = el('div', { class: 'seg', role: 'group', 'aria-label': 'Dia' }), segP = el('div', { class: 'seg', role: 'group', 'aria-label': 'Período' });
+    var av = el('div', { class: 'aviso', role: 'alert', hidden: true });
+    var bt = el('button', { type: 'button', text: 'Voltar para a espera' });
+    function des() {
+      limpar(segD); limpar(segP);
+      dias.forEach(function (d) {
+        segD.appendChild(el('button', { type: 'button', class: esc.data === d ? 'sel' : null, 'aria-pressed': esc.data === d ? 'true' : 'false', text: dataCurta(d),
+          onclick: function () { esc.data = d; av.hidden = true; des(); } }));
+      });
+      ['Manhã', 'Tarde', 'Qualquer'].forEach(function (p) {
+        segP.appendChild(el('button', { type: 'button', class: esc.periodo === p ? 'sel' : null, 'aria-pressed': esc.periodo === p ? 'true' : 'false', text: p === 'Qualquer' ? 'Qualquer hora' : p,
+          onclick: function () { esc.periodo = p; des(); } }));
+      });
+    }
+    des();
+    bt.addEventListener('click', function () {
+      if (!esc.data) { av.textContent = 'Escolha o dia.'; av.hidden = false; return; }
+      bt.disabled = true; bt.textContent = 'Salvando...';
+      chamar('agenda.esperaVoltar', { id: x.id, data: esc.data, periodo: esc.periodo }, function () {
+        fecharModal(true);
+        depoisMudarEspera(semAspas(x.pet) + ' voltou para a lista de espera (' + dataCurta(esc.data) + ', ' + (PERIODO_TXT[esc.periodo] || esc.periodo) + ').');
+      }, function (err, tratado) {
+        bt.disabled = false; bt.textContent = 'Voltar para a espera';
+        if (tratado) return;
+        av.textContent = msgErro(err); av.hidden = false;
+      });
+    });
+    abrirModal('Voltar para a espera: ' + semAspas(x.pet), el('div', {}, [
+      el('p', { class: 'nota', text: 'O pedido volta para "Esperando" e aparece de novo em Clientes > Espera. Confira o dia e o período.' }),
+      el('p', { class: 'fator-tit', text: 'Dia' }), segD,
+      el('p', { class: 'fator-tit', text: 'Período' }), segP,
+      av,
+      el('div', { class: 'btns', style: 'margin-top:12px' }, [el('button', { type: 'button', class: 'sec', text: 'Cancelar', onclick: function () { fecharModal(); } }), bt])
+    ]));
+  }
+  function acoesHistEspera(x) {
+    if (!x.id) return null;
+    var sel = el('select', { 'aria-label': 'Trocar a situação de ' + semAspas(x.pet) });
+    sel.appendChild(el('option', { value: '', text: 'Trocar situação...' }));
+    [['Agendado', 'Conseguiu vaga'], ['Não deu', 'Não deu'], ['Expirado', 'Desistiu']].forEach(function (o) {
+      if (o[0] !== x.situacao) sel.appendChild(el('option', { value: o[0], text: o[1] }));
+    });
+    sel.addEventListener('change', function () { if (sel.value) trocarSituacaoHist(x, sel.value); sel.blur(); });
+    return el('div', { class: 'cli-acoes' }, [
+      el('button', { type: 'button', class: 'sec', text: '↩ Voltar para a espera', onclick: function () { voltarParaEspera(x); } }),
+      sel
+    ]);
+  }
   function desenharHistorico(sub, barra, corpo) {
     var ch = sub + ':' + S.histDias, d = S.histDados[ch];
     var per = el('div', { class: 'seg hist-per', role: 'group', 'aria-label': 'Período' });
@@ -2950,7 +3017,8 @@
           el('div', { class: 'cli-nome' }, [x.idPet ? petLink(x.idPet, x.pet) : semAspas(x.pet), el('small', { text: semAspas(x.tutor) + ' · ' + (fmtDataHora(x.em).split(' ')[1] || '') })]),
           el('span', { class: 'hist-res h-' + (x.cls || 'neutro'), text: x.resultado })
         ]),
-        x.detalhe ? el('div', { class: 'cli-dados', text: semAspas(x.detalhe) }) : null
+        x.detalhe ? el('div', { class: 'cli-dados', text: semAspas(x.detalhe) }) : null,
+        sub === 'espera' ? acoesHistEspera(x) : null // v8
       ]));
     });
     corpo.appendChild(grade);
@@ -4987,6 +5055,7 @@
   function marcarNaoDeu(lista) {
     var antes = lista.map(function (x) { return { s: x.situacao, e: x.naoDeuEm }; }), agora = agoraTxt();
     lista.forEach(function (x) { x.situacao = 'Não deu'; x.naoDeuEm = agora; });
+    limparHistEspera(); // v8
     guardarCli('espera'); contarClientes();
     chamar('agenda.esperaNaoDeu', { ids: lista.map(function (x) { return x.id; }) }, function () {}, function (err, tratado) {
       lista.forEach(function (x, k) { x.situacao = antes[k].s; x.naoDeuEm = antes[k].e; });
@@ -5033,16 +5102,18 @@
           chips.appendChild(el('button', { type: 'button', class: h === escolhida.h ? 'sel' : null, 'aria-pressed': h === escolhida.h ? 'true' : 'false', text: h,
             onclick: function () { escolhida.h = h; desenharAcoes(); } }));
         });
-        // v5: vaga preenchida por outro ou dia passado: avisar que não deu
-        if (naoDeu && digitos(x.whats)) acoes.appendChild(botaoZap('Avisar que não deu', x.whats, msgNaoDeu(x), function () { marcarNaoDeu([x]); setTimeout(desenhar, 300); }));
-        if (escolhida.h && digitos(x.whats) && !feito) acoes.appendChild(botaoZap('Avisar: ' + escolhida.h, x.whats, msgEspera(x, escolhida.h), function () { marcarEspera(x.id, 'Avisado'); setTimeout(desenhar, 300); }));
+        // v8: os dois avisos pelo WhatsApp ficam sempre à mão. "Avisar vaga" marca Avisado; "Avisar que não deu" marca
+        // Não deu (a qualquer hora, não só depois que o dia passa) e o cartão vai para o Histórico.
+        if (escolhida.h && digitos(x.whats) && !feito) acoes.appendChild(botaoZap('Avisar vaga ' + escolhida.h, x.whats, msgEspera(x, escolhida.h), function () { marcarEspera(x.id, 'Avisado'); setTimeout(desenhar, 300); }));
+        if (!feito && digitos(x.whats)) acoes.appendChild(botaoZap('Avisar que não deu', x.whats, msgNaoDeu(x), function () { marcarNaoDeu([x]); setTimeout(desenhar, 300); }));
         if (!feito && !passou) acoes.appendChild(el('button', { type: 'button', class: 'sec', text: escolhida.h ? 'Agendar ' + escolhida.h : 'Agendar', onclick: function () { agendarDaEspera(x, escolhida.h); } }));
-        if (sit === 'Não deu') return;
-        var sel = el('select', { 'aria-label': 'Situação de ' + semAspas(x.pet) });
-        ['Esperando', 'Avisado', 'Agendado', 'Expirado'].forEach(function (s) { sel.appendChild(el('option', { value: s, text: s === 'Expirado' ? 'Desistiu / expirou' : s })); });
-        sel.value = sit;
-        sel.addEventListener('change', function () { marcarEspera(x.id, sel.value); sel.blur(); desenhar(); });
-        acoes.appendChild(sel);
+        if (feito) return;
+        if (sit === 'Avisado') acoes.appendChild(el('button', { type: 'button', class: 'sec', text: '↩ Esperando', title: 'Volta para Esperando (o cliente não respondeu)',
+          onclick: function () { marcarEspera(x.id, 'Esperando'); desenhar(); } }));
+        acoes.appendChild(el('button', { type: 'button', class: 'sec', text: '✓ Já agendou', title: 'O cliente já foi agendado por outro caminho: vai para o Histórico',
+          onclick: function () { marcarEspera(x.id, 'Agendado'); limparHistEspera(); desenhar(); } }));
+        acoes.appendChild(el('button', { type: 'button', class: 'sec', text: 'Desistiu', title: 'O cliente não quer mais: vai para o Histórico',
+          onclick: function () { marcarEspera(x.id, 'Expirado'); limparHistEspera(); desenhar(); } }));
       }
       desenharAcoes();
       grade.appendChild(el('article', { class: 'card cli-card' + (feito ? ' feito' : '') }, [
@@ -5053,7 +5124,7 @@
         el('div', { class: 'selos' }, [
           x.selo === 'Ouro' || x.selo === 'Prata' ? seloCli(x) : null, // v5: prioridade
           el('span', { class: 'selo periodo', text: PERIODO_TXT[x.periodo] || semAspas(x.periodo || 'qualquer horário') }),
-          naoDeu ? el('span', { class: 'selo naodeu', text: passou ? 'O dia passou' : 'A vaga foi preenchida' }) : null
+          naoDeu ? el('span', { class: 'selo naodeu', text: passou ? 'O dia passou: avise que não deu' : 'A vaga foi preenchida: avise que não deu' }) : null
         ]),
         el('div', { class: 'cli-dados' }, [
           el('div', {}, [el('b', { text: semAspas(x.servico) })]),
@@ -6307,7 +6378,7 @@
         var c = JSON.parse(JSON.stringify(x)), p = petD(x.idPet) || {};
         c.vagas = x.data >= hoje ? vagasEspera(x) : []; c.origem = x.origem || 'cliente'; c.obs = x.obs || ''; c.sexo = p.sexo || ''; c.pet = p.nome || c.pet; c.tutor = p.tutor || c.tutor;
         c.apelido = p.apelido || ''; c.selo = selos[p.idCliente] || ''; c.naoDeu = naoDeuE(x); c.naoDeuEm = x.naoDeuEm || '';
-        if (c.naoDeu) c.mensagemNaoDeu = mensagem('Não deu vaga', { tutor: primeiroNome(p.apelido || p.tutor), pet: p.nome, sexo: p.sexo,
+        if (ativaE(x)) c.mensagemNaoDeu = mensagem('Não deu vaga', { tutor: primeiroNome(p.apelido || p.tutor), pet: p.nome, sexo: p.sexo,
           dia: DIAS_LONGO[dataDe(x.data).getDay()] + ' ' + ddmm(x.data), link: cfg.linkPagina });
         return c;
       }).sort(function (a, b) {
@@ -6367,7 +6438,8 @@
         espera.forEach(function (x) {
           var res = x.situacao === 'Agendado' ? ['Conseguiu vaga', 'ok'] : x.situacao === 'Não deu' ? ['Não deu', 'ruim'] : x.situacao === 'Expirado' ? ['Desistiu', 'ruim'] : null;
           if (!res) return;
-          add({ em: x.naoDeuEm || x.avisadoEm || x.criadoEm, idPet: x.idPet, pet: x.pet, tutor: x.tutor, resultado: res[0], cls: res[1], detalhe: 'Pediu ' + ddmm(x.data) + ' (' + String(x.periodo).toLowerCase() + ') · ' + x.servico });
+          add({ em: x.naoDeuEm || x.avisadoEm || x.criadoEm, idPet: x.idPet, pet: x.pet, tutor: x.tutor, resultado: res[0], cls: res[1], detalhe: 'Pediu ' + ddmm(x.data) + ' (' + String(x.periodo).toLowerCase() + ') · ' + x.servico,
+            id: x.id, situacao: x.situacao, data: x.data, periodo: x.periodo }); // v8
         });
         [['P0004', -3, 'Conseguiu vaga', 'ok', 'Pediu ' + ddmm(mais(hoje, -2)) + ' (manhã) · Banho · vaga das 08:40'], ['P0009', -6, 'Não deu', 'ruim', 'Pediu ' + ddmm(mais(hoje, -5)) + ' (tarde) · Banho + tosa'],
          ['P0002', -12, 'Conseguiu vaga', 'ok', 'Pediu ' + ddmm(mais(hoje, -11)) + ' (qualquer) · Banho']].forEach(function (f) {
@@ -6984,6 +7056,14 @@
             return resp({ ok: true });
           case 'agenda.espera':
             return resp({ ok: true, itens: esperaAtual() });
+          case 'agenda.esperaVoltar': // v8
+            var exV = espera.filter(function (x) { return x.id === c.id; })[0];
+            if (!exV) return resp({ ok: false, erro: 'Pedido não encontrado.' });
+            if (c.data && c.data < hoje) return resp({ ok: false, erro: 'Escolha um dia de hoje em diante.' });
+            if (c.data) exV.data = c.data; if (c.periodo) exV.periodo = c.periodo;
+            if (exV.data < hoje) return resp({ ok: false, erro: 'O dia deste pedido já passou. Escolha um dia novo.' });
+            exV.situacao = 'Esperando'; exV.avisadoEm = ''; exV.naoDeuEm = '';
+            return resp({ ok: true });
           case 'agenda.esperaSituacao':
             var ex1 = espera.filter(function (x) { return x.id === c.id; })[0];
             if (!ex1) return resp({ ok: false, erro: 'Pedido não encontrado.' });

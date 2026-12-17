@@ -252,6 +252,7 @@
   .espera-form { margin-top: 4px; background: var(--creme); border-radius: 14px; padding: 4px 14px 14px; }
   .espera-form .ag-sec { margin-top: 12px; }
   .espera-form .dica { margin: 10px 0; }
+  .espera-form .dias { margin: 0; padding: 2px 0 8px; } /* v8: dia da lista de espera */
   .espera-ok { display: flex; align-items: flex-start; background: #E9FBF0; border: 1.5px solid var(--verde); color: #0E4F27; border-radius: 14px; padding: 14px; font-size: 15px; }
   .espera-ok:before { content: "\2713"; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800;
     display: flex; align-items: center; justify-content: center; margin-right: 12px; }
@@ -616,9 +617,10 @@
         <fieldset class="ag-sec" id="agDiaBox"><legend>Dia</legend><div class="dias" id="agDias"></div></fieldset>
         <fieldset class="ag-sec" id="agHoraBox" hidden><legend>Horário</legend><div class="horas" id="agHoras" aria-live="polite"></div></fieldset>
         <div class="espera" id="esperaBox" hidden>
-          <button type="button" class="sec largo" id="esperaAbrir">Entrar na lista de espera para este dia</button>
+          <button type="button" class="sec largo" id="esperaAbrir">Entrar na lista de espera</button>
           <div class="espera-form" id="esperaForm" hidden>
-            <fieldset class="ag-sec"><legend id="esperaTit">Lista de espera</legend>
+            <fieldset class="ag-sec"><legend>Lista de espera: qual dia você quer?</legend><div class="dias" id="esperaDias"></div></fieldset>
+            <fieldset class="ag-sec"><legend id="esperaTit">Qual período serve?</legend>
               <div class="opcoes" id="esperaPer">
                 <label><input type="radio" name="esperaPer" value="Manhã"><span>Manhã</span></label>
                 <label><input type="radio" name="esperaPer" value="Tarde"><span>Tarde</span></label>
@@ -792,6 +794,7 @@
     clientePlanoSimular: postar('cliente.planoSimular'),
     clientePlanoContratar: postar('cliente.planoContratar'),
     clienteEspera: postar('cliente.espera'),
+    clienteDiasLivres: postar('cliente.diasLivres'), // v8
     indicacaoVer: postar('indicacao.ver')
   } : servidorDemo();
 
@@ -909,7 +912,7 @@
     }
     function dias(n) {
       var out = [], hoje = new Date(), agora = hoje.getHours() * 60 + hoje.getMinutes() + 60;
-      for (var i = 0; i < (n || 14); i++) {
+      for (var i = 0; i < (n || 7); i++) { // v8: 7 dias (antes 14)
         var d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i), jan = janelas[d.getDay()], f = fechado(iso(d));
         var x = { data: iso(d), aberto: !f && jan.length > 0 && (i > 0 || jan.some(function (j) { return j[1] > agora; })) };
         if (f) { x.motivo = f.motivo; x.tipo = f.tipo; }
@@ -1101,6 +1104,19 @@
         if (!hs.length) { r.semVaga = 'lotado'; r.mensagem = 'Nenhum horário livre neste dia.'; }
         ok(r);
       }),
+      // v8: os dias abertos dos próximos 7 dias com os horários livres de cada um.
+      clienteDiasLivres: depois(function (q, ok, falha) {
+        var x = achar(q);
+        if (x.erro) return falha(new Error(x.erro));
+        var abertos = dias().filter(function (d) { return d.aberto; });
+        var futuros = futurosAvulsos(x.pet.id);
+        if (futuros >= 3) return ok({ ok: true, dias: abertos.map(function (d) { return { data: d.data, horarios: [] }; }), avisos: x.avisos, semVaga: 'limite',
+          mensagem: x.pet.nome + ' já tem ' + futuros + ' agendamentos marcados. Para marcar outro, fale com a loja pelo WhatsApp.' });
+        var ds = abertos.map(function (d) { return { data: d.data, horarios: livres(d.data, x.dur) }; });
+        var r = { ok: true, dias: ds, avisos: x.avisos };
+        if (!ds.some(function (d) { return d.horarios.length; })) { r.semVaga = 'lotado'; r.mensagem = 'Sem vaga nos próximos 7 dias.'; }
+        ok(r);
+      }, 500),
       // v4: link de indicação. Códigos de demo: MARIA47 (Maria) e JOAO12 (João).
       indicacaoVer: depois(function (q, ok) {
         var cod = String(q.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1879,21 +1895,21 @@
     if (!semRolar) $('agAvancar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // ----- horários: pedidos guardados por 1 minuto e pré-carregados -----
-  // Assim que pet e serviço estão escolhidos, já pede os horários do primeiro dia aberto (com o estado do pelo
-  // e os extras marcados no momento). Se o cliente muda o estado/extras no passo 2, pede de novo (com espera curta).
-  var HC = {}, tPre = 0;
-  function pedidoHoras(data) {
-    return { whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: data, estado: DET.estado, extras: DET.extras.slice() };
+  // ----- dias e horários: pedidos guardados por 1 minuto e pré-carregados -----
+  // v8: uma chamada só (cliente.diasLivres) traz os dias abertos dos próximos 7 dias com os horários livres de cada um
+  // (com o estado do pelo e os extras marcados no momento). Se o cliente muda o estado/extras no passo 2, pede de novo.
+  var HC = {}, tPre = 0, DL = null;
+  function pedidoDias() {
+    return { whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, estado: DET.estado, extras: DET.extras.slice() };
   }
-  function chaveHoras(q) { return [q.idPet, q.codigo, q.data, q.estado, q.extras.slice().sort().join(',')].join('|'); }
+  function chaveDias(q) { return [q.idPet, q.codigo, q.estado, q.extras.slice().sort().join(',')].join('|'); }
   /** cb(erro, resposta). Junta pedidos iguais em andamento; resposta guardada vale 60 s. */
-  function pedirHoras(q, cb) {
-    var k = chaveHoras(q), c = HC[k];
+  function pedirDias(q, cb) {
+    var k = chaveDias(q), c = HC[k];
     if (c && c.r && new Date().getTime() - c.t < 60000) return cb(null, c.r);
     if (c && c.cbs) { c.cbs.push(cb); return; }
     c = HC[k] = { cbs: [cb] };
-    chamar('clienteHorarios', q, function (r) {
+    chamar('clienteDiasLivres', q, function (r) {
       HC[k] = { r: r, t: new Date().getTime() };
       c.cbs.forEach(function (f) { f(null, r); });
     }, function (err) {
@@ -1907,8 +1923,7 @@
     if (MODO !== 'avulso' || !AG.pet || !AG.serv || !DET.estado || !WHATS || CLI_ATUALIZANDO) return;
     tPre = setTimeout(function () {
       if (MODO !== 'avulso' || !AG.pet || !AG.serv) return;
-      var data = AG.data || primeiroAberto(CLI && CLI.dias);
-      if (data) pedirHoras(pedidoHoras(data), function () { /* só guarda */ });
+      pedirDias(pedidoDias(), function () { /* só guarda */ });
     }, espera || 0);
   }
 
@@ -2005,7 +2020,7 @@
         if (!PL.sim.ok) return 'Algumas datas estão ocupadas. Troque o horário delas para continuar.';
         return '';
       }
-      if (!AG.data) return 'Escolha o dia.';
+      if (!AG.data) return DL && !diasComVaga().length ? 'Sem vaga nos próximos 7 dias: entre na lista de espera abaixo.' : 'Escolha o dia.';
       if (!AG.hora) return 'Escolha o horário.';
     }
     return '';
@@ -2047,9 +2062,7 @@
       $('agHoraBox').hidden = true; $('esperaBox').hidden = true; desenharAvisos($('agAvisos'), []);
       return;
     }
-    if (!AG.data) AG.data = primeiroAberto(CLI && CLI.dias);
-    desenharDias();
-    if (AG.data) carregarHoras(); else { $('agHoraBox').hidden = true; $('esperaBox').hidden = true; desenharAvisos($('agAvisos'), []); }
+    carregarDias();
   }
 
   /** "Feriado: Natal", "Ponto facultativo: Carnaval" ou o motivo do bloqueio como veio. */
@@ -2078,13 +2091,24 @@
     return lab;
   }
 
+  /** v8: posição do dia a partir de hoje (0 = hoje, 1 = amanhã), para o rótulo do botão. */
+  function idxDia(iso) { return Math.round((dataDe(iso) - dataDe(hojeIso())) / 864e5); }
+  /** v8: dias que têm pelo menos um horário livre (da última resposta do cliente.diasLivres). */
+  function diasComVaga() { return ((DL && DL.dias) || []).filter(function (d) { return d.horarios && d.horarios.length; }); }
+  /** v8: dias abertos dos próximos 7 (lotados também), para a lista de espera. */
+  function diasAbertos() {
+    var hj = hojeIso();
+    var l = DL && DL.dias ? DL.dias.map(function (d) { return { data: d.data, aberto: true }; })
+      : ((CLI && CLI.dias) || []).filter(function (d) { return d.aberto; });
+    return l.filter(function (d) { var i = idxDia(d.data); return d.data >= hj && i < 7; });
+  }
+
   function desenharDias() {
     var box = $('agDias'); limpar(box);
-    if (AG.data && !(((CLI && CLI.dias) || []).some(function (d) { return d.data === AG.data && d.aberto; }))) AG.data = '';
-    ((CLI && CLI.dias) || []).forEach(function (d, i) {
-      box.appendChild(botaoDia('agDia', d, i, d.data === AG.data, function () { AG.data = d.data; AG.hora = ''; carregarHoras(); }));
+    diasComVaga().forEach(function (d) {
+      box.appendChild(botaoDia('agDia', { data: d.data, aberto: true }, idxDia(d.data), d.data === AG.data, function () { AG.data = d.data; AG.hora = ''; aviso('avisoAg', ''); mostrarHoras(); }));
     });
-    // rola até o dia escolhido (pode estar fora da tela depois de dias fechados largos)
+    // rola até o dia escolhido
     var sel = box.querySelector('input:checked');
     if (sel) { var lab = sel.parentNode; box.scrollLeft = Math.max(0, lab.offsetLeft - box.offsetLeft - 24); }
   }
@@ -2094,93 +2118,120 @@
     (lista || []).forEach(function (t) { box.appendChild(el('div', { class: 'alerta-cli', text: t })); });
   }
 
-  /** Pede os horários livres (com estado do pelo e extras). Resposta de pedido antigo é ignorada. */
-  function carregarHoras(manterAviso) {
-    var meu = ++seqHoras, box = $('agHoras');
+  /** v8: pede os dias com vaga dos próximos 7 dias (com estado do pelo e extras). Resposta de pedido antigo é ignorada. */
+  function carregarDias(manterAviso) {
+    var meu = ++seqHoras, box = $('agDias');
     if (!manterAviso) aviso('avisoAg', '');
-    $('agHoraBox').hidden = false;
-    $('esperaBox').hidden = true;
+    DL = null;
     limpar(box);
-    box.appendChild(el('p', { class: 'vazio', text: 'Buscando horários livres...' }));
-    pedirHoras(pedidoHoras(AG.data), function (err, r) {
+    box.appendChild(el('p', { class: 'vazio', text: 'Buscando os dias com vaga...' }));
+    $('agHoraBox').hidden = true; $('esperaBox').hidden = true; desenharAvisos($('agAvisos'), []);
+    pedirDias(pedidoDias(), function (err, r) {
       if (meu !== seqHoras) return;
       limpar(box);
-      // v4 (item 1): erro do servidor aparece DENTRO da caixa de horários e a lista de espera é oferecida
       if (err) {
-        AG.hora = '';
-        desenharAvisos($('agAvisos'), []);
-        box.appendChild(el('div', { class: 'alerta-cli', role: 'alert', text: msgErro(err) + ' Escolha outro dia ou entre na lista de espera.' }));
+        AG.data = ''; AG.hora = '';
+        box.appendChild(el('div', { class: 'alerta-cli', role: 'alert', text: msgErro(err) + ' Tente de novo ou entre na lista de espera.' }));
         return mostrarEspera(false);
       }
+      DL = r;
       AVISOS = r.avisos || [];
       desenharAvisos($('agAvisos'), AVISOS);
-      var hs = r.horarios || [];
-      if (AG.hora && hs.indexOf(AG.hora) < 0) AG.hora = '';
-      if (!hs.length || r.semVaga) {
-        var limite = r.semVaga === 'limite';
-        var msg = String(r.mensagem || 'Nenhum horário livre neste dia.').trim();
+      var livres = diasComVaga();
+      if (!livres.some(function (d) { return d.data === AG.data; })) { AG.data = livres.length ? livres[0].data : ''; AG.hora = ''; }
+      if (!livres.length) {
+        var msg = String(r.mensagem || 'Sem vaga nos próximos 7 dias.').trim();
         if (!/[.!?]$/.test(msg)) msg += '.';
-        box.appendChild(el('div', { class: limite ? 'alerta-cli' : 'vazio', text: msg +
-          (limite ? ' Se quiser, entre na lista de espera deste dia.' : ' Escolha outro dia ou entre na lista de espera.') }));
-        hs = [];
-        mostrarEspera(false);
-      } else {
-        mostrarEspera(true); // há horários: link "Não achou o horário que queria?"
+        box.appendChild(el('div', { class: r.semVaga === 'limite' ? 'alerta-cli' : 'vazio', text: msg +
+          ' Se quiser, entre na lista de espera: escolha o dia e o período, e a loja chama você pelo WhatsApp se abrir vaga.' }));
+        return mostrarEspera(false);
       }
-      hs.forEach(function (h) {
-        box.appendChild(opcao('agHora', h, h === AG.hora, [h], function () {
-          AG.hora = h; aviso('avisoAg', '');
-          $('agAvancar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }));
-      });
+      desenharDias();
+      mostrarHoras();
     });
   }
+  /** v8: horários do dia escolhido, da resposta já guardada (sem nova chamada). */
+  function mostrarHoras() {
+    var box = $('agHoras'); limpar(box);
+    var d = diasComVaga().filter(function (x) { return x.data === AG.data; })[0];
+    if (!d) { $('agHoraBox').hidden = true; return mostrarEspera(false); }
+    $('agHoraBox').hidden = false;
+    var hs = d.horarios;
+    if (AG.hora && hs.indexOf(AG.hora) < 0) AG.hora = '';
+    hs.forEach(function (h) {
+      box.appendChild(opcao('agHora', h, h === AG.hora, [h], function () {
+        AG.hora = h; aviso('avisoAg', '');
+        $('agAvancar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }));
+    });
+    mostrarEspera(true); // há horários: link "Não achou o dia ou o horário que queria?"
+  }
 
-  // ----- lista de espera (dia sem horário livre) -----
-  var ESPERAS = {}; // pet|data -> período pedido nesta visita
-  function chaveEspera() { return AG.pet.id + '|' + AG.data; }
-  /** comHoras = o dia tem horários: o convite vira o link "Não achou o horário que queria?". */
+  // ----- lista de espera (v8: o cliente escolhe o dia, entre os 7, e o período) -----
+  var ESPERAS = {}; // id do pet -> [{data, periodo}] pedidos feitos nesta visita
+  var ESP = { data: '' }; // dia marcado no formulário da espera
+  /** comHoras = há dias com vaga: o convite vira o link "Não achou o dia ou o horário que queria?". Sem vaga: o formulário já abre. */
   function mostrarEspera(comHoras) {
-    var feito = ESPERAS[chaveEspera()], b = $('esperaAbrir');
+    var feitos = (AG.pet && ESPERAS[AG.pet.id]) || [], b = $('esperaAbrir');
     $('esperaBox').hidden = false;
-    b.hidden = !!feito;
-    b.className = comHoras ? 'link' : 'sec largo';
-    b.textContent = comHoras ? 'Não achou o horário que queria? Entrar na lista de espera' : 'Entrar na lista de espera para este dia';
-    $('esperaForm').hidden = true;
-    $('esperaOk').hidden = !feito;
     $('esperaAviso').hidden = true;
-    if (feito) textoEsperaOk(feito);
+    $('esperaOk').hidden = !feitos.length;
+    if (feitos.length) textoEsperaOk(feitos);
+    b.className = comHoras ? 'link' : 'sec largo';
+    b.textContent = feitos.length ? 'Pedir outro dia na lista de espera' : comHoras ? 'Não achou o dia ou o horário que queria? Entrar na lista de espera' : 'Entrar na lista de espera';
+    if (!comHoras && !feitos.length) abrirFormEspera();
+    else { b.hidden = false; $('esperaForm').hidden = true; }
+  }
+  function abrirFormEspera() {
+    $('esperaAbrir').hidden = true;
+    $('esperaForm').hidden = false;
+    var abertos = diasAbertos();
+    if (!abertos.some(function (d) { return d.data === ESP.data; })) ESP.data = abertos.some(function (d) { return d.data === AG.data; }) ? AG.data : '';
+    desenharDiasEspera();
     cada(document.querySelectorAll('input[name=esperaPer]'), function (r) { r.checked = false; });
   }
-  function textoEsperaOk(periodo) {
+  function desenharDiasEspera() {
+    var box = $('esperaDias'); limpar(box);
+    var abertos = diasAbertos();
+    if (!abertos.length) { box.appendChild(el('p', { class: 'vazio', text: 'A loja não abre nos próximos 7 dias. Fale com a loja pelo WhatsApp.' })); return; }
+    abertos.forEach(function (d) {
+      box.appendChild(botaoDia('esperaDia', d, idxDia(d.data), d.data === ESP.data, function () { ESP.data = d.data; aviso('esperaAviso', ''); }));
+    });
+  }
+  function textoEsperaOk(feitos) {
     var box = $('esperaOk'); limpar(box);
-    var per = periodo === 'Qualquer' ? 'qualquer horário' : 'de ' + periodo.toLowerCase();
+    var lista = feitos.map(function (f) {
+      return diaLongo(f.data) + ' (' + (f.periodo === 'Qualquer' ? 'qualquer horário' : f.periodo.toLowerCase()) + ')';
+    }).join('; ');
     box.appendChild(el('div', {}, [
       el('b', { text: 'Você está na lista de espera!' }),
-      nomeProprio(AG.pet.nome) + ', ' + diaLongo(AG.data) + ' (' + per + '). Se abrir um horário, a loja chama você pelo WhatsApp. ' +
-      'Ainda não é um agendamento: se preferir, escolha outro dia acima.'
+      nomeProprio(AG.pet.nome) + ': ' + lista + '. Se abrir um horário, a loja chama você pelo WhatsApp. Ainda não é um agendamento.'
     ]));
   }
   cada(document.querySelectorAll('input[name=esperaPer]'), function (r) { r.addEventListener('change', function () { aviso('esperaAviso', ''); }); });
   $('esperaAbrir').addEventListener('click', function () {
-    $('esperaAbrir').hidden = true;
-    $('esperaForm').hidden = false;
-    $('esperaTit').textContent = 'Lista de espera: ' + diaLongo(AG.data) + '. Qual período serve?';
+    abrirFormEspera();
     $('esperaForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   $('esperaEnviar').addEventListener('click', function () {
+    if (!ESP.data) return aviso('esperaAviso', 'Escolha o dia que você quer.');
     var m = document.querySelector('input[name=esperaPer]:checked');
     if (!m) return aviso('esperaAviso', 'Escolha o período: manhã, tarde ou qualquer horário.');
-    var btn = this, chave = chaveEspera(), periodo = m.value, data = AG.data;
+    var btn = this, pet = AG.pet, periodo = m.value, data = ESP.data;
     btn.disabled = true; btn.textContent = 'Enviando...';
     aviso('avisoAg', ''); aviso('esperaAviso', '');
-    chamar('clienteEspera', { whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: data, periodo: periodo }, function () {
+    chamar('clienteEspera', { whatsapp: WHATS, idPet: pet.id, codigo: AG.serv.codigo, data: data, periodo: periodo }, function () {
       btn.disabled = false; btn.textContent = 'Entrar na lista de espera';
-      ESPERAS[chave] = periodo;
-      if (chaveEspera() !== chave) return; // o cliente já trocou de dia
+      var l = (ESPERAS[pet.id] || []).filter(function (f) { return f.data !== data; });
+      l.push({ data: data, periodo: periodo });
+      l.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+      ESPERAS[pet.id] = l;
+      ESP.data = '';
+      if (AG.pet !== pet) return; // o cliente já trocou de pet
       $('esperaForm').hidden = true;
-      textoEsperaOk(periodo);
+      textoEsperaOk(l);
       $('esperaOk').hidden = false;
+      $('esperaAbrir').className = 'link'; $('esperaAbrir').textContent = 'Pedir outro dia na lista de espera'; $('esperaAbrir').hidden = false;
       $('esperaOk').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, function (err) {
       btn.disabled = false; btn.textContent = 'Entrar na lista de espera';
