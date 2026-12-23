@@ -627,7 +627,7 @@
                 <label><input type="radio" name="esperaPer" value="Qualquer"><span>Qualquer horário</span></label>
               </div>
             </fieldset>
-            <p class="dica">Se alguém desmarcar, a loja chama você pelo WhatsApp. Não é um agendamento confirmado.</p>
+            <p class="dica">A lista vale para os próximos 3 dias em que a loja abre. Se alguém desmarcar, a loja chama você pelo WhatsApp. Não é um agendamento confirmado.</p>
             <button type="button" class="verde largo" id="esperaEnviar">Entrar na lista de espera</button>
           </div>
           <div class="espera-ok" id="esperaOk" role="status" hidden></div>
@@ -1150,6 +1150,7 @@
         var ativos = db.espera.filter(function (e) { return e.whats === chave && e.situacao === 'Esperando' && e.data >= hoje; });
         var ja = ativos.filter(function (e) { return e.idPet === pet.id && e.data === q.data; })[0];
         if (ja) { ja.periodo = q.periodo; ja.codigo = s.codigo; return ok({ ok: true, id: ja.id }); }
+        if (!dias().filter(function (d) { return d.aberto; }).slice(0, 3).some(function (d) { return d.data === q.data; })) return falha(new Error('A lista de espera vale só para os próximos 3 dias em que a loja abre. Escolha outro dia.')); // v14
         if (ativos.length >= 3) return falha(new Error('Você já está na lista de espera de 3 dias. Para pedir outro, fale com a loja pelo WhatsApp.'));
         if (db.espera.filter(function (e) { return e.data === q.data && e.situacao === 'Esperando'; }).length >= 2) return falha(new Error('A lista de espera de ' + ddmm(q.data) + ' já está cheia (2 pets). Escolha outro dia.'));
         var id = 'E' + ('000' + (db.espera.length + 1)).slice(-4);
@@ -2125,12 +2126,13 @@
   function idxDia(iso) { return Math.round((dataDe(iso) - dataDe(hojeIso())) / 864e5); }
   /** v8: dias que têm pelo menos um horário livre (da última resposta do cliente.diasLivres). */
   function diasComVaga() { return ((DL && DL.dias) || []).filter(function (d) { return d.horarios && d.horarios.length; }); }
-  /** v8: dias abertos dos próximos 7 (lotados também), para a lista de espera. */
+  var ESPERA_DIAS = 3; // v14: a fila vale para os próximos 3 dias em que a loja abre (o servidor confere)
+  /** v14: os próximos ESPERA_DIAS dias abertos (lotados também), para a lista de espera. */
   function diasAbertos() {
     var hj = hojeIso();
     var l = DL && DL.dias ? DL.dias.map(function (d) { return { data: d.data, aberto: true, cheia: !!d.esperaCheia }; }) // v11: cheia = fila de espera cheia
       : ((CLI && CLI.dias) || []).filter(function (d) { return d.aberto; });
-    return l.filter(function (d) { var i = idxDia(d.data); return d.data >= hj && i < 7; });
+    return l.filter(function (d) { var i = idxDia(d.data); return d.data >= hj && i < 7; }).slice(0, ESPERA_DIAS);
   }
 
   function desenharDias() {
@@ -2197,7 +2199,7 @@
     mostrarEspera(true); // há horários: link "Não achou o dia ou o horário que queria?"
   }
 
-  // ----- lista de espera (v8: o cliente escolhe o dia, entre os 7, e o período) -----
+  // ----- lista de espera (v8: o cliente escolhe o dia e o período; v14: entre os próximos 3 dias abertos) -----
   var ESPERAS = {}; // id do pet -> [{data, periodo}] pedidos feitos nesta visita
   var ESP = { data: '' }; // dia marcado no formulário da espera
   /** comHoras = há dias com vaga: o convite vira o link "Não achou o dia ou o horário que queria?". Sem vaga: o formulário já abre. */
@@ -2234,7 +2236,7 @@
     });
     var cheios = abertos.filter(filaCheia).length;
     $('esperaEnviar').hidden = cheios === abertos.length;
-    if (cheios === abertos.length) box.appendChild(el('p', { class: 'vazio', text: 'A lista de espera está cheia nos próximos 7 dias. Fale com a loja pelo WhatsApp.' }));
+    if (cheios === abertos.length) box.appendChild(el('p', { class: 'vazio', text: 'A lista de espera está cheia nos próximos ' + abertos.length + ' dias de atendimento. Fale com a loja pelo WhatsApp.' }));
   }
   function textoEsperaOk(feitos) {
     var box = $('esperaOk'); limpar(box);
