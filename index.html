@@ -262,6 +262,20 @@
   .espera button.link { display: block; width: 100%; text-align: center; min-height: 44px; padding: 10px 4px; white-space: normal; line-height: 1.3; }
   .espera .aviso { margin-top: 10px; }
 
+  /* v15: meus agendamentos */
+  .meus { margin-top: 10px; background: var(--creme); border-radius: 14px; padding: 14px; font-size: 15px; }
+  .meus h3 { margin: 0 0 8px; font-size: 16px; }
+  .meus h3:not(:first-child) { margin-top: 16px; }
+  .meus ul { list-style: none; margin: 0; padding: 0; }
+  .meus li { background: #fff; border: 1.5px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .meus li b { display: block; }
+  .meus li small { display: block; color: var(--suave); font-size: 14px; }
+  .meus li.cancelado b { text-decoration: line-through; color: var(--suave); }
+  .meus .sit { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 10px; background: #E9FBF0; color: #0E4F27; font-size: 13px; font-weight: 700; }
+  .meus .sit.fora { background: #F4F2EA; color: #55536A; }
+  .meus p { margin: 0 0 8px; }
+  .meus p:last-child { margin-bottom: 0; }
+
   /* v4: nomes em caixa alta enquanto digita */
   input.maiusc { text-transform: uppercase; }
 
@@ -549,6 +563,9 @@
       <button type="button" class="link alvo" id="atualizarCad">Atualizar meu cadastro ou adicionar pet</button>
       <button type="button" class="link alvo" id="trocarNumero">Trocar número</button>
     </div>
+    <!-- v15: o cliente confere o que está marcado -->
+    <button type="button" class="sec largo" id="verMeus" aria-expanded="false" aria-controls="meusBox" hidden>Meus agendamentos</button>
+    <div class="meus" id="meusBox" role="status" hidden></div>
 
     <div id="agSemPet" hidden>
       <p class="nota">Ainda não tem nenhum pet no seu cadastro.</p>
@@ -686,6 +703,7 @@
     <dl class="resumo recibo" id="agRecibo"></dl>
     <p class="sub" id="agFeitoSub">A loja vai confirmar pelo WhatsApp.</p>
     <a class="botao" id="agZap" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>Falar com a loja no WhatsApp</span></a>
+    <button type="button" class="sec largo" id="meusFeito">Ver meus agendamentos</button>
     <button type="button" class="sec largo" id="outroPet">Agendar outro pet</button>
   </div>
 
@@ -806,6 +824,7 @@
     clientePlanoContratar: postar('cliente.planoContratar'),
     clienteEspera: postar('cliente.espera'),
     clienteDiasLivres: postar('cliente.diasLivres'), // v8
+    clienteMeus: postar('cliente.meus'), // v15
     indicacaoVer: postar('indicacao.ver')
   } : servidorDemo();
 
@@ -1158,6 +1177,18 @@
         window.__ultimaEspera = q;
         ok({ ok: true, id: id });
       }, 450),
+      // v15: banhos de hoje em diante e pedidos na fila
+      clienteMeus: depois(function (q, ok, falha) {
+        var c = db.clientes[w(q.whatsapp)], hoje = iso(new Date());
+        if (!c) return falha(new Error('Não encontramos seu cadastro. Faça o cadastro para poder agendar.'));
+        function nome(id) { var p = c.pets.filter(function (x) { return x.id === id; })[0]; return p ? p.nome : ''; }
+        function ord(a, b) { return a.data + (a.hora || '') < b.data + (b.hora || '') ? -1 : 1; }
+        ok({ ok: true,
+          itens: db.ags.filter(function (a) { return nome(a.idPet) && a.data >= hoje; }).map(function (a) {
+            return { pet: nome(a.idPet), data: a.data, hora: hm(a.ini), servico: a.servico || 'Banho', situacao: 'Marcado' }; }).sort(ord),
+          espera: db.espera.filter(function (e) { return e.whats === w(q.whatsapp) && e.data >= hoje && e.situacao === 'Esperando'; }).map(function (e) {
+            return { pet: e.pet, data: e.data, periodo: e.periodo, servico: e.servico }; }).sort(ord) });
+      }, 400),
       clienteAgendar: depois(function (q, ok, falha) {
         var x = achar(q);
         if (x.erro) return falha(new Error(x.erro));
@@ -1169,7 +1200,7 @@
         guardarOrigem(x.c, q);
         if (livres(q.data, x.dur).indexOf(q.hora) < 0) return falha(new Error('O horário ' + q.hora + ' não está mais livre. Escolha outro.'));
         var p = q.hora.split(':'), ini = +p[0] * 60 + +p[1];
-        db.ags.push({ idPet: x.pet.id, data: q.data, ini: ini, fim: ini + x.dur });
+        db.ags.push({ idPet: x.pet.id, data: q.data, ini: ini, fim: ini + x.dur, servico: x.s.servico });
         x.pet.ultimoEstado = q.estado;
         window.__ultimoAgendamento = q;
         var valorExtras = x.ex.reduce(function (t, e) { return t + e.preco; }, 0);
@@ -1786,6 +1817,7 @@
   });
   $('trocarNumero').addEventListener('click', function () {
     CLI = null; WHATS = ''; seqCli++; atualizandoCli(false); esperandoDias = false;
+    fecharMeus(); // v15
     $('whats0').value = '';
     mostrar(0);
     $('whats0').focus();
@@ -1859,8 +1891,63 @@
     return (AG.serv ? +AG.serv.preco || 0 : 0) + extrasEscolhidos().reduce(function (t, x) { return t + (+x.preco || 0); }, 0);
   }
 
+  // ----- v15: meus agendamentos (sempre pede ao servidor; nada fica guardado no aparelho) -----
+  var MEUS = { aberto: false, seq: 0 };
+  function fecharMeus() {
+    MEUS.aberto = false; MEUS.seq++;
+    $('meusBox').hidden = true;
+    $('verMeus').textContent = 'Meus agendamentos'; $('verMeus').setAttribute('aria-expanded', 'false');
+  }
+  function abrirMeus() {
+    var meu = ++MEUS.seq, box = $('meusBox');
+    MEUS.aberto = true;
+    $('verMeus').textContent = 'Fechar meus agendamentos'; $('verMeus').setAttribute('aria-expanded', 'true');
+    limpar(box); box.appendChild(el('p', { text: 'Buscando seus agendamentos...' }));
+    box.hidden = false;
+    chamar('clienteMeus', { whatsapp: WHATS }, function (r) {
+      if (meu === MEUS.seq) desenharMeus(r);
+    }, function (err) {
+      if (meu !== MEUS.seq) return;
+      limpar(box);
+      box.appendChild(el('p', { text: 'Não deu para buscar agora. ' + msgErro(err) }));
+      box.appendChild(el('button', { type: 'button', class: 'sec largo', text: 'Tentar de novo', onclick: abrirMeus }));
+    });
+  }
+  function desenharMeus(r) {
+    var box = $('meusBox'), itens = r.itens || [], espera = r.espera || [];
+    limpar(box);
+    box.appendChild(el('h3', { text: 'Banhos marcados' }));
+    if (!itens.length) {
+      box.appendChild(el('p', { text: 'Nenhum banho marcado de hoje em diante.' }));
+      box.appendChild(el('p', { text: 'Escolheu um horário e não viu a tela "Agendamento feito!"? Então ele não foi salvo: marque de novo abaixo.' }));
+    } else {
+      box.appendChild(el('ul', {}, itens.map(function (a) {
+        var fora = a.situacao === 'Cancelado';
+        return el('li', { class: fora ? 'cancelado' : null }, [
+          el('b', { text: nomeProprio(a.pet) + ': ' + diaLongo(a.data) + ' às ' + a.hora }),
+          el('small', { text: a.servico }),
+          el('span', { class: 'sit' + (fora ? ' fora' : ''), text: a.situacao })
+        ]);
+      })));
+    }
+    if (espera.length) {
+      box.appendChild(el('h3', { text: 'Lista de espera' }));
+      box.appendChild(el('ul', {}, espera.map(function (e) {
+        return el('li', {}, [
+          el('b', { text: nomeProprio(e.pet) + ': ' + diaLongo(e.data) + ' (' + (e.periodo === 'Qualquer' ? 'qualquer horário' : e.periodo.toLowerCase()) + ')' }),
+          el('small', { text: e.servico }),
+          el('span', { class: 'sit fora', text: 'Ainda não é um agendamento' })
+        ]);
+      })));
+    }
+    if (itens.length || espera.length) box.appendChild(el('p', { text: 'Para mudar ou cancelar, fale com a loja pelo WhatsApp.' }));
+  }
+  $('verMeus').addEventListener('click', function () { if (MEUS.aberto) fecharMeus(); else abrirMeus(); });
+  $('meusFeito').addEventListener('click', function () { novoAgendamento(); mostrar(4); abrirMeus(); });
+
   function abrirAgendamento(res, doInicio) {
     CLI = res;
+    fecharMeus(); // v15
     $('agTitulo').textContent = doInicio ? 'Olá, ' + (nomeProprio(res.nome) || 'tudo bem') + '!' : 'Agendar banho e tosa';
     novoAgendamento();
     mostrar(4);
@@ -2014,6 +2101,8 @@
     for (var i = 1; i <= 4; i++) $('ap' + i).hidden = i !== n;
     cada($('trilha').children, function (li, i) { li.className = i + 1 === n ? 'atual' : i + 1 < n ? 'feito' : ''; });
     $('agLinks').hidden = n !== 1;
+    $('verMeus').hidden = n !== 1 || !(CLI && CLI.pets && CLI.pets.length); // v15
+    $('meusBox').hidden = n !== 1 || !MEUS.aberto;
     $('agSub').textContent = ['', 'Escolha o pet e o serviço.', 'Conte como o pet está hoje.', 'Escolha o dia e o horário.', 'Confira o resumo e escolha como vai pagar.'][n];
     aviso('avisoAg', '');
     $('agExtrasBox').hidden = MODO === 'clube' || !(AG.pet && AG.pet.extras && AG.pet.extras.length);
