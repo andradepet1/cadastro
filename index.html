@@ -776,12 +776,23 @@
 
   // Dentro do Google usa google.script.run. Fora (site/index.html) manda para o Apps Script por fetch.
   // Sem nenhum dos dois (teste local) usa um servidor de mentira.
+  var ESPERA_MAX_MS = 40000; // v10: não fica em "Enviando..." para sempre
+  var GRAVA = { 'salvarCadastro': 1, 'cliente.agendar': 1, 'cliente.planoContratar': 1, 'cliente.espera': 1 };
   function postar(acao) {
     return function (d, ok, falha) {
+      var fim = false;
+      function so1(fn) { return function (x) { if (fim) return; fim = true; clearTimeout(t); fn(x); }; }
+      var deuOk = so1(ok), deuErro = so1(falha);
+      var t = setTimeout(function () {
+        var e = new Error(GRAVA[acao] ? 'A loja demorou a responder e o seu pedido pode já ter sido salvo. Toque de novo no botão para confirmar: não vai repetir.'
+          : 'A loja demorou a responder. Confira a internet e tente de novo.');
+        e.demora = true;
+        deuErro(e);
+      }, ESPERA_MAX_MS);
       fetch(CFG.api, { method: 'POST', body: JSON.stringify({ acao: acao, dados: d }) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.ok) ok(j); else falha(new Error((j && j.erro) || 'Não foi possível enviar.')); })
-        .catch(function () { falha(new Error('Sem conexão com a loja. Confira a internet.')); });
+        .then(function (j) { if (j && j.ok) deuOk(j); else deuErro(new Error((j && j.erro) || 'Não foi possível enviar.')); })
+        .catch(function () { deuErro(new Error('Sem conexão com a loja. Confira a internet.')); });
     };
   }
   // Nomes das funções no Apps Script (google.script.run) -> ação do doPost (fetch).
@@ -1106,13 +1117,14 @@
       }),
       // v8: os dias abertos dos próximos 7 dias com os horários livres de cada um.
       clienteDiasLivres: depois(function (q, ok, falha) {
+        function cheiaD(data) { return db.espera.filter(function (e) { return e.data === data && e.situacao === 'Esperando'; }).length >= 2; } // v11
         var x = achar(q);
         if (x.erro) return falha(new Error(x.erro));
         var abertos = dias().filter(function (d) { return d.aberto; });
         var futuros = futurosAvulsos(x.pet.id);
-        if (futuros >= 3) return ok({ ok: true, dias: abertos.map(function (d) { return { data: d.data, horarios: [] }; }), avisos: x.avisos, semVaga: 'limite',
+        if (futuros >= 3) return ok({ ok: true, dias: abertos.map(function (d) { return { data: d.data, horarios: [], esperaCheia: cheiaD(d.data) }; }), avisos: x.avisos, semVaga: 'limite',
           mensagem: x.pet.nome + ' já tem ' + futuros + ' agendamentos marcados. Para marcar outro, fale com a loja pelo WhatsApp.' });
-        var ds = abertos.map(function (d) { return { data: d.data, horarios: livres(d.data, x.dur) }; });
+        var ds = abertos.map(function (d) { return { data: d.data, horarios: livres(d.data, x.dur), esperaCheia: cheiaD(d.data) }; });
         var r = { ok: true, dias: ds, avisos: x.avisos };
         if (!ds.some(function (d) { return d.horarios.length; })) { r.semVaga = 'lotado'; r.mensagem = 'Sem vaga nos próximos 7 dias.'; }
         ok(r);
@@ -1139,6 +1151,7 @@
         var ja = ativos.filter(function (e) { return e.idPet === pet.id && e.data === q.data; })[0];
         if (ja) { ja.periodo = q.periodo; ja.codigo = s.codigo; return ok({ ok: true, id: ja.id }); }
         if (ativos.length >= 3) return falha(new Error('Você já está na lista de espera de 3 dias. Para pedir outro, fale com a loja pelo WhatsApp.'));
+        if (db.espera.filter(function (e) { return e.data === q.data && e.situacao === 'Esperando'; }).length >= 2) return falha(new Error('A lista de espera de ' + ddmm(q.data) + ' já está cheia (2 pets). Escolha outro dia.'));
         var id = 'E' + ('000' + (db.espera.length + 1)).slice(-4);
         db.espera.push({ id: id, whats: chave, idPet: pet.id, pet: pet.nome, codigo: s.codigo, servico: s.servico, data: q.data, periodo: q.periodo, situacao: 'Esperando' });
         window.__ultimaEspera = q;
@@ -1170,6 +1183,23 @@
     if (servidor) return servidor[nome](dados, ok, falha);
     google.script.run.withSuccessHandler(ok).withFailureHandler(falha)[nome](dados);
   }
+
+  // v10: código do pedido. O mesmo pedido reenviado (internet caiu, demorou) leva o mesmo código e o servidor não grava
+  // de novo. Mudou alguma coisa no pedido = código novo.
+  var PEDIDO = { txt: '', id: '' };
+  function codigoAleatorio() {
+    var b = [], i, s = '';
+    try { b = window.crypto.getRandomValues(new Uint8Array(16)); } catch (e) { for (i = 0; i < 16; i++) b.push(Math.floor(Math.random() * 256)); }
+    for (i = 0; i < 16; i++) s += ('0' + b[i].toString(16)).slice(-2);
+    return s;
+  }
+  function comPedido(d) {
+    var txt = JSON.stringify(d);
+    if (PEDIDO.txt !== txt) PEDIDO = { txt: txt, id: codigoAleatorio() };
+    d.pedidoId = PEDIDO.id;
+    return d;
+  }
+  function pedidoFeito() { PEDIDO = { txt: '', id: '' }; }
 
   var $ = function (id) { return document.getElementById(id); };
   var digitos = function (v) { return String(v || '').replace(/\D/g, ''); };
@@ -1618,7 +1648,7 @@
         mostrarAviso(msg + ' Toque em Voltar.');
         return;
       }
-      mostrarAviso(msg + ' Tente de novo.');
+      mostrarAviso(err && err.demora ? msg : msg + ' Tente de novo.');
     });
   });
   function pedeQualDados(p) {
@@ -2098,7 +2128,7 @@
   /** v8: dias abertos dos próximos 7 (lotados também), para a lista de espera. */
   function diasAbertos() {
     var hj = hojeIso();
-    var l = DL && DL.dias ? DL.dias.map(function (d) { return { data: d.data, aberto: true }; })
+    var l = DL && DL.dias ? DL.dias.map(function (d) { return { data: d.data, aberto: true, cheia: !!d.esperaCheia }; }) // v11: cheia = fila de espera cheia
       : ((CLI && CLI.dias) || []).filter(function (d) { return d.aberto; });
     return l.filter(function (d) { var i = idxDia(d.data); return d.data >= hj && i < 7; });
   }
@@ -2186,17 +2216,25 @@
     $('esperaAbrir').hidden = true;
     $('esperaForm').hidden = false;
     var abertos = diasAbertos();
-    if (!abertos.some(function (d) { return d.data === ESP.data; })) ESP.data = abertos.some(function (d) { return d.data === AG.data; }) ? AG.data : '';
+    var servem = abertos.filter(function (d) { return !filaCheia(d); });
+    if (!servem.some(function (d) { return d.data === ESP.data; })) ESP.data = servem.some(function (d) { return d.data === AG.data; }) ? AG.data : '';
     desenharDiasEspera();
     cada(document.querySelectorAll('input[name=esperaPer]'), function (r) { r.checked = false; });
   }
+  /** v11: fila cheia neste dia (quem já está nela pode mudar o período). */
+  function filaCheia(d) { return !!d.cheia && !((AG.pet && ESPERAS[AG.pet.id]) || []).some(function (f) { return f.data === d.data; }); }
   function desenharDiasEspera() {
     var box = $('esperaDias'); limpar(box);
     var abertos = diasAbertos();
     if (!abertos.length) { box.appendChild(el('p', { class: 'vazio', text: 'A loja não abre nos próximos 7 dias. Fale com a loja pelo WhatsApp.' })); return; }
     abertos.forEach(function (d) {
-      box.appendChild(botaoDia('esperaDia', d, idxDia(d.data), d.data === ESP.data, function () { ESP.data = d.data; aviso('esperaAviso', ''); }));
+      var ch = filaCheia(d), lab = botaoDia('esperaDia', ch ? { data: d.data, aberto: false, motivo: 'fila cheia' } : d, idxDia(d.data), d.data === ESP.data, function () { ESP.data = d.data; aviso('esperaAviso', ''); });
+      if (ch) lab.querySelector('input').setAttribute('aria-label', diaLongo(d.data) + ', lista de espera cheia');
+      box.appendChild(lab);
     });
+    var cheios = abertos.filter(filaCheia).length;
+    $('esperaEnviar').hidden = cheios === abertos.length;
+    if (cheios === abertos.length) box.appendChild(el('p', { class: 'vazio', text: 'A lista de espera está cheia nos próximos 7 dias. Fale com a loja pelo WhatsApp.' }));
   }
   function textoEsperaOk(feitos) {
     var box = $('esperaOk'); limpar(box);
@@ -2235,6 +2273,10 @@
       $('esperaOk').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, function (err) {
       btn.disabled = false; btn.textContent = 'Entrar na lista de espera';
+      if (/lista de espera de .* cheia/i.test(msgErro(err)) && DL && DL.dias) { // v11: encheu agora
+        DL.dias.forEach(function (d) { if (d.data === data) d.esperaCheia = true; });
+        ESP.data = ''; desenharDiasEspera();
+      }
       aviso('esperaAviso', msgErro(err));
     });
   });
@@ -2526,7 +2568,9 @@
     btn.disabled = true; btn.textContent = 'Contratando...';
     aviso('avisoAg', '');
     var d = comOrigem(pedidoPlano()); d.aceite = true; d.pagamento = PAG;
+    comPedido(d); // v10
     chamar('clientePlanoContratar', d, function (r) {
+      pedidoFeito();
       btn.disabled = false; atualizarBotoes();
       HC = {}; origemRespondida(d);
       mostrarPlanoFeito(r.plano);
@@ -2576,7 +2620,9 @@
     var pedido = comOrigem({ whatsapp: WHATS, idPet: AG.pet.id, codigo: AG.serv.codigo, data: AG.data, hora: AG.hora,
       estado: DET.estado, pulgas: DET.pulgas, pedido: DET.pedido.trim().slice(0, 300), extras: DET.extras.slice(), pagamento: PAG,
       lamina: pedeLamina() ? DET.lamina : '' }); // v5
+    comPedido(pedido); // v10
     chamar('clienteAgendar', pedido, function (r) {
+      pedidoFeito();
       btn.disabled = false; atualizarBotoes();
       HC = {}; // a agenda mudou: horários guardados não valem mais
       origemRespondida(pedido);

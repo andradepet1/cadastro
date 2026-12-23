@@ -158,7 +158,7 @@
       <p class="sub" id="fimTxt"></p>
       <div class="mini-estrelas" id="fimEstrelas" aria-hidden="true"></div>
       <a class="botao google" id="btnGoogle" href="#" target="_blank" rel="noopener" hidden><span class="g" aria-hidden="true">G</span>Avaliar no Google</a>
-      <!-- v4: link de indicação (nota 5): compartilha no WhatsApp do cliente, sem número -->
+      <!-- v4: link de indicação (v11: nota 4 ou 5): compartilha no WhatsApp do cliente, sem número -->
       <div class="indicar" id="indicarBox" hidden>
         <b>Indique para 3 amigos 🐾</b>
         <p>Quem fizer o primeiro banho pelo seu link ganha higienização bucal grátis, e você ganha uma hidratação grátis.</p>
@@ -188,8 +188,16 @@
   codigo = codigo.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
 
   // ----- servidor: Apps Script por fetch (POST sem Content-Type) ou servidor de mentira (demo, "api" vazio) -----
+  var ESPERA_MAX_MS = 40000; // v10: não fica em "Enviando..." para sempre
   function postar(acao) {
-    return function (d, ok, falha) {
+    return function (d, ok0, falha0) {
+      var fim = false;
+      function so1(fn) { return function (x) { if (fim) return; fim = true; clearTimeout(t); fn(x); }; }
+      var ok = so1(ok0), falha = so1(falha0);
+      var t = setTimeout(function () {
+        falha({ message: acao === 'avaliacao.responder' ? 'A loja demorou a responder e a sua avaliação pode já ter sido salva. Toque de novo em Enviar para confirmar.'
+          : 'A loja demorou a responder. Confira a internet e tente de novo.', rede: true });
+      }, ESPERA_MAX_MS);
       fetch(CFG.api, { method: 'POST', body: JSON.stringify({ acao: acao, dados: d }) })
         .then(function (r) { return r.json(); })
         .then(function (j) { if (j && j.ok) ok(j); else falha({ message: (j && j.erro) || 'Não foi possível abrir a avaliação.', servidor: true }); })
@@ -221,7 +229,7 @@
         if (!a) return falha(invalido());
         var r = { ok: true, pet: a.pet, loja: CFG.loja, data: a.data, respondida: a.nota > 0 };
         if (a.nota) r.nota = a.nota;
-        if (a.nota === 5) r.indicacao = indicacaoDemo(a);
+        if (a.nota >= 4) r.indicacao = indicacaoDemo(a);
         ok(r);
       }),
       responder: depois(function (q, ok, falha) {
@@ -233,7 +241,7 @@
         a.nota = n; a.comentario = String(q.comentario || '').slice(0, 500);
         window.__ultimaAvaliacao = q;
         var r = { ok: true, google: n === 5 ? 'https://g.page/r/CQp2ivUI9o59EBM/review' : '' };
-        if (n === 5) r.indicacao = indicacaoDemo(a);
+        if (n >= 4) r.indicacao = indicacaoDemo(a);
         ok(r);
       }, 550)
     };
@@ -327,7 +335,7 @@
     for (var i = 1; i <= 5; i++) box.appendChild(svgEstrela(i <= n ? 'acesa' : ''));
     box.hidden = !n;
     $('btnGoogle').hidden = true;
-    mostrarIndicar(n === 5 ? indicacao : null);
+    mostrarIndicar(n >= 4 ? indicacao : null); // v11: 4 ou 5
     ic.className = 'icone'; ic.innerHTML = '&#10003;';
     if (jaRespondida) {
       $('fimTit').textContent = 'Obrigado pela avaliação!';
