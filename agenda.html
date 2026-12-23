@@ -1154,6 +1154,7 @@
       <h3><span id="tituloHora">Horário</span> <small id="duracaoTxt" style="font-weight:400;color:var(--suave)"></small></h3>
       <p class="nota" id="notaHoraPref" hidden></p>
       <div class="horas" id="listaHoras"></div>
+      <div class="espera-novo" id="encaixeNovo" hidden></div>
       <div class="espera-novo" id="esperaNovo" hidden></div>
     </div>
 
@@ -3610,7 +3611,7 @@
 
   function escolherPet(p) {
     var n = S.novo;
-    n.pet = p; n.serv = null; n.hora = ''; n.fatores = null; n.tempo = null; n.modo = 'avulso'; n.extras = []; n.pulgas = null; n.pagamento = ''; n.espAberto = false;
+    n.pet = p; n.serv = null; n.hora = ''; n.fatores = null; n.tempo = null; n.modo = 'avulso'; n.extras = []; n.pulgas = null; n.pagamento = ''; n.espAberto = false; n.encaixe = false; n.encAberto = false;
     $('passoPet').hidden = true;
     var box = $('petEscolhido'); limpar(box); box.hidden = false;
     box.appendChild(el('span', {}, [el('b', { text: semAspas(p.nome) }), el('small', { text: semAspas(p.tutor) + ' · ' + (p.porte || 'sem porte') + (p.raca ? ' · ' + p.raca : '') })]));
@@ -3806,7 +3807,7 @@
   }
 
   function escolherServ(s) {
-    S.novo.serv = s; S.novo.hora = '';
+    S.novo.serv = s; S.novo.hora = ''; S.novo.encaixe = false; S.novo.encAberto = false; // v13
     if (!S.novo.fatores) S.novo.fatores = copiaFatores(S.novo.pet.fatores);
     Array.prototype.forEach.call($('listaServ').querySelectorAll('.opcao'), function (b) { b.classList.toggle('sel', b.getAttribute('data-codigo') === s.codigo); });
     $('passoFim').hidden = true; $('passoDatas').hidden = true;
@@ -3831,7 +3832,7 @@
     var n = S.novo, s = n.serv, meu = ++seqTempo;
     n.tempo = null;
     $('passoHora').hidden = false;
-    desenharEsperaNovo();
+    desenharEsperaNovo(); $('encaixeNovo').hidden = true;
     $('duracaoTxt').textContent = '';
     limpar($('avisosTempo'));
     $('calculoTxt').textContent = 'Calculando o tempo...';
@@ -3844,14 +3845,15 @@
       desenharTempo(r);
       limpar(box);
       $('duracaoTxt').textContent = '(' + r.duracao + ' min)';
-      if (n.hora && r.horarios.indexOf(n.hora) < 0) { n.hora = ''; $('passoFim').hidden = true; }
+      if (n.hora && r.horarios.indexOf(n.hora) >= 0) n.encaixe = false; // v13: passou a caber
+      if (n.hora && r.horarios.indexOf(n.hora) < 0 && !n.encaixe) { n.hora = ''; $('passoFim').hidden = true; }
       var nota = $('notaHoraPref'); nota.hidden = true;
       if (!n.hora && n.horaPref) {
         if (r.horarios.indexOf(n.horaPref) >= 0) { n.hora = n.horaPref; n.horaPref = ''; $('passoFim').hidden = false; }
-        else { nota.textContent = 'O horário ' + n.horaPref + ' não está livre para este serviço (duração ' + r.duracao + ' min). Escolha outro.'; nota.hidden = false; }
+        else { nota.textContent = 'O horário ' + n.horaPref + ' não está livre para este serviço (duração ' + r.duracao + ' min). Escolha outro ou encaixe.'; nota.hidden = false; n.encAberto = true; n.encHora = n.horaPref; }
       }
-      textoSalvar(); totalNovo();
-      if (!r.horarios.length) { box.appendChild(el('p', { class: 'nota', text: 'Nenhum horário livre neste dia para este serviço. Use "Colocar na lista de espera" abaixo.' })); return; }
+      textoSalvar(); totalNovo(); desenharEncaixeNovo();
+      if (!r.horarios.length) { box.appendChild(el('p', { class: 'nota', text: 'Nenhum horário livre neste dia para este serviço. Encaixe ou coloque na lista de espera, abaixo.' })); return; }
       var fins = r.fins || {};
       r.horarios.forEach(function (h) {
         box.appendChild(el('button', { type: 'button', class: h === n.hora ? 'sel' : null, 'data-hora': h, onclick: function () { escolherHora(h); } },
@@ -3873,6 +3875,7 @@
       $('salvar').textContent = n.plano && n.plano.ok && n.hora ? 'Salvar plano (' + reais(n.plano.preco) + ')' : 'Salvar plano';
       return;
     }
+    if (n && n.hora && n.encaixe) { $('salvar').textContent = 'Salvar encaixe às ' + n.hora; return; } // v13
     $('salvar').textContent = n && n.hora && fins[n.hora] ? 'Salvar (' + n.hora + '–' + fins[n.hora] + ')' : 'Salvar agendamento';
   }
 
@@ -3912,7 +3915,7 @@
     var n = S.novo, s = n.serv, meu = ++seqTempo;
     n.tempo = null; n.plano = null;
     $('passoHora').hidden = false;
-    desenharEsperaNovo();
+    desenharEsperaNovo(); $('encaixeNovo').hidden = true;
     $('tituloHora').textContent = '1º banho: horário';
     $('duracaoTxt').textContent = '';
     $('notaHoraPref').hidden = true;
@@ -3925,7 +3928,7 @@
     } else $('notaDatas').textContent = 'Conferindo as datas...';
     textoSalvar(); totalNovo();
     chamar('agenda.planoSimular', {
-      idPet: n.pet.id, codigo: s.codigo, data: n.data, hora: n.hora, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
+      idPet: n.pet.id, codigo: s.codigo, data: n.data, hora: n.hora, encaixe: n.encaixe === true, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
       fatores: copiaFatores(n.fatores), filhote: n.filhoteOk === true
     }, function (r) {
       if (meu !== seqTempo || n !== S.novo || n.serv !== s) return;
@@ -3938,14 +3941,17 @@
       desenharTempo(n.tempo);
       $('duracaoTxt').textContent = '(' + b1.duracao + ' min)';
       var box = $('listaHoras'); limpar(box);
-      if (n.hora && b1.livres.indexOf(n.hora) < 0) n.hora = '';
-      if (!n.hora && n.horaPref) { $('notaHoraPref').textContent = 'O horário ' + n.horaPref + ' não está livre para o 1º banho. Escolha outro.'; $('notaHoraPref').hidden = false; }
+      var encRuim = n.encaixe && n.hora && !b1.ok ? b1.motivo : ''; // v13: nem o encaixe passa (bloqueado, fora do expediente)
+      if (n.hora && b1.livres.indexOf(n.hora) >= 0) n.encaixe = false;
+      if (n.hora && b1.livres.indexOf(n.hora) < 0 && !b1.encaixe) { n.hora = ''; n.encaixe = false; }
+      if (!n.hora && n.horaPref) { $('notaHoraPref').textContent = 'O horário ' + n.horaPref + ' não está livre para o 1º banho. Escolha outro ou encaixe.'; $('notaHoraPref').hidden = false; n.encAberto = true; n.encHora = n.horaPref; }
+      if (encRuim) { aviso('avisoNovo', encRuim); n.encAberto = true; }
       if (!b1.livres.length) box.appendChild(el('p', { class: 'nota', text: (/vagas|atende/i.test(b1.motivo) ? b1.motivo + ' ' : '') + 'Nenhum horário livre neste dia para o 1º banho.' }));
       b1.livres.forEach(function (h) {
         box.appendChild(el('button', { type: 'button', class: h === n.hora ? 'sel' : null, 'data-hora': h, onclick: function () { escolherHora(h); } }, [h]));
       });
       if (n.hora) desenharDatasPlano(pl); else { $('passoDatas').hidden = true; $('passoFim').hidden = true; }
-      textoSalvar();
+      textoSalvar(); desenharEncaixeNovo();
       if (rolar) $('passoTempo').scrollIntoView({ block: 'start', behavior: 'smooth' });
     }, function (err, tratado) {
       if (meu !== seqTempo || tratado) return;
@@ -3957,6 +3963,32 @@
   }
 
   function dataCurta(iso) { return DIAS_CURTO[dataDe(iso).getDay()] + ' ' + ddmm(iso); }
+
+  /** v13: encaixe no "+ Novo": a equipe marca em qualquer horário do expediente, mesmo sem caber. O servidor confere de novo. */
+  function desenharEncaixeNovo() {
+    var n = S.novo, box = $('encaixeNovo'); limpar(box);
+    box.hidden = !n || !n.pet || !n.serv || !n.tempo || n.data < S.hoje || !!diaTodo(n.data) || !(janelasDo(n.data) || []).length;
+    if (box.hidden) return;
+    if (!n.encAberto && !n.encaixe) {
+      box.appendChild(el('button', { type: 'button', class: 'sec', style: 'width:100%', text: 'Encaixar em outro horário', onclick: function () { n.encAberto = true; desenharEncaixeNovo(); var i = $('encNovoHora'); if (i) i.focus(); } }));
+      return;
+    }
+    if (n.encaixe && n.hora) n.encHora = n.hora;
+    var iH = el('input', { type: 'time', id: 'encNovoHora', step: 300 }), sit = el('p', { class: 'nota', style: 'margin:8px 0', 'aria-live': 'polite' }), bt = el('button', { type: 'button' });
+    iH.value = n.encHora || '';
+    function pintar() {
+      var h = /^\d{2}:\d{2}$/.test(iH.value) ? iH.value : '', livre = h && n.tempo.horarios.indexOf(h) >= 0, feito = !!h && n.encaixe && n.hora === h;
+      n.encHora = h;
+      sit.textContent = !h ? 'Escolha a hora. Marca mesmo se não couber.' : livre ? 'Cabe às ' + h + ', sem precisar de encaixe.'
+        : (naoCabeNaTela({ id: '', duracao: n.tempo.duracao, desembolo: n.fatores && n.fatores.desembolo ? 1 : 0 }, n.data, h) || 'Não cabe certinho às ' + h + '.') + ' Entra como encaixe.';
+      bt.disabled = !h || feito;
+      bt.textContent = !h ? 'Escolha a hora' : feito ? 'Encaixe às ' + h + ' escolhido' : livre ? 'Usar ' + h : 'Encaixar às ' + h + ' mesmo assim';
+    }
+    iH.addEventListener('input', pintar);
+    bt.addEventListener('click', function () { var h = n.encHora; if (h) escolherHora(h, n.tempo.horarios.indexOf(h) < 0); });
+    pintar();
+    box.appendChild(el('div', { class: 'bl-form' }, [el('h3', { text: 'Encaixe' }), el('label', { for: 'encNovoHora', text: 'Horário' }), iH, sit, el('div', { class: 'btns' }, [bt])]));
+  }
 
   /** v4: "Colocar na lista de espera" (equipe inclui quem ligou / chamou no WhatsApp). Usa pet, serviço e dia do formulário. */
   function desenharEsperaNovo() {
@@ -4009,18 +4041,19 @@
     var n = S.novo, ul = $('listaDatas'); limpar(ul);
     var ruins = pl.banhos.filter(function (b) { return !b.ok; }).length;
     $('notaDatas').textContent = ruins ? ruins + (ruins === 1 ? ' data com conflito: troque o horário ou o dia dela.' : ' datas com conflito: troque o horário ou o dia delas.')
-      : 'Tudo livre. O plano vale até ' + ddmm(pl.dataFim) + '.';
+      : (pl.banhos.some(function (b) { return b.encaixe; }) ? 'Datas certas, com encaixe. O plano vale até ' : 'Tudo livre. O plano vale até ') + ddmm(pl.dataFim) + '.';
     var usadas = pl.banhos.map(function (b) { return b.data; });
     pl.banhos.forEach(function (b, i) {
       var li = el('li', { class: b.ok ? null : 'conflito' }, [
         el('div', { class: 'dt' }, [el('span', { text: b.n + 'º ' + dataCurta(b.data) + ' ' + (b.hora || '--:--') + (b.fim ? '–' + b.fim : '') }),
-          el('small', { text: b.ok ? 'livre' : b.motivo.replace(/\.$/, '') })]),
+          el('small', { text: b.encaixe ? 'encaixe' : b.ok ? 'livre' : b.motivo.replace(/\.$/, '') })]),
         el('div', { class: 'itens', text: (b.itens && b.itens.length ? 'Banho + ' + b.itens.join(', ').toLowerCase() : 'Banho') + ' · ' + b.duracao + ' min' })
       ]);
       if (i > 0 && (!b.ok || (n.trocas && n.trocas[i]))) {
         var selH = el('select', { 'aria-label': 'Horário do ' + b.n + 'º banho', onchange: function () { if (!selH.value) return; n.trocas[i] = { data: b.data, hora: selH.value }; simularPlano(); } },
           [el('option', { value: '', text: b.livres && b.livres.length ? 'Horário' : 'Sem horário' })]);
         (b.livres || []).forEach(function (h) { selH.appendChild(el('option', { value: h, text: h })); });
+        if (b.encaixe) selH.appendChild(el('option', { value: b.hora, text: b.hora + ' (encaixe)' })); // v13
         if (b.ok) selH.value = b.hora;
         var selD = el('select', { 'aria-label': 'Dia do ' + b.n + 'º banho', onchange: function () { if (!selD.value) return; n.trocas[i] = { data: selD.value }; simularPlano(); } });
         (pl.dias || []).forEach(function (d) {
@@ -4031,6 +4064,8 @@
         });
         selD.value = b.data;
         li.appendChild(el('div', { class: 'troca' }, [selH, selD]));
+        if (!b.ok && b.podeEncaixar) li.appendChild(el('button', { type: 'button', class: 'link', text: 'Encaixar às ' + b.hora + ' mesmo assim', // v13
+          onclick: function () { n.trocas[i] = { data: b.data, hora: b.hora, encaixe: true }; simularPlano(); } }));
       }
       ul.appendChild(li);
     });
@@ -4058,11 +4093,12 @@
     c.appendChild(document.createTextNode(r.calculo || ''));
   }
 
-  function escolherHora(h) {
-    S.novo.hora = h; S.novo.horaPref = '';
+  function escolherHora(h, encaixe) {
+    S.novo.hora = h; S.novo.horaPref = ''; S.novo.encaixe = encaixe === true; if (!encaixe) S.novo.encAberto = false; // v13
     $('notaHoraPref').hidden = true;
     Array.prototype.forEach.call($('listaHoras').querySelectorAll('button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-hora') === h); });
     if (S.novo.serv && S.novo.serv.plano) { S.novo.trocas = []; simularPlano(); return; }
+    desenharEncaixeNovo();
     textoSalvar(); totalNovo();
     $('passoFim').hidden = false;
     aviso('avisoNovo', '');
@@ -4089,6 +4125,7 @@
     var corpo = { data: n.data, hora: n.hora, idPet: n.pet.id, codigo: n.serv.codigo, fatores: copiaFatores(n.fatores), extras: n.extras.slice(),
       responsavel: $('responsavel').value.trim(), obs: $('obs').value.trim() };
     var f = extrasDoFim(); for (var k in f) corpo[k] = f[k];
+    if (n.encaixe) corpo.encaixe = true; // v13
     if (n.esperaId) corpo.esperaId = n.esperaId; // v11: o servidor dá baixa na lista de espera ao gravar
     comPedido(corpo); // v10
     chamar('agenda.salvar', corpo, function (r) {
@@ -4100,7 +4137,7 @@
       $('okTexto').textContent = semAspas(a.pet) + ' · ' + semAspas(a.servico) + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : '') + (des > 0 ? ' + desembolo' : '') +
         (semAspas(a.lamina) ? ' · Lâmina ' + semAspas(a.lamina) : '') + ' · ' +
         DIAS[dataDe(a.data).getDay()] + ' ' + ddmm(a.data) + ' ' + a.hora + (a.fim ? '–' + a.fim : '') + ' · Total ' + reais(totalDe(a)) +
-        (a.pagamento ? ' (' + a.pagamento + ')' : '') + (a.calculo ? ' · Tempo: ' + a.calculo : '');
+        (a.encaixe ? ' · Encaixe' : '') + (a.pagamento ? ' (' + a.pagamento + ')' : '') + (a.calculo ? ' · Tempo: ' + a.calculo : '');
       aviso('okAviso', r.aviso || '');
       var w = $('okWhats');
       w.hidden = !digitos(a.whats);
@@ -4112,8 +4149,13 @@
       if (n.esperaId) marcarEspera(n.esperaId, 'Agendado', true);
       mostrar('telaOk');
     }, function (err, tratado) {
-      btn.disabled = false; btn.textContent = 'Salvar agendamento';
+      btn.disabled = false; textoSalvar();
       if (tratado) return;
+      if (err && err.naoCabe) { // v13: ocupou agora; oferece o encaixe sem perder o que já foi preenchido
+        n.horaPref = n.hora; n.hora = ''; n.encaixe = false; $('passoFim').hidden = true;
+        aviso('avisoNovo', (err.motivo || 'Não cabe neste horário.') + ' Escolha outro horário ou encaixe mesmo assim.');
+        return atualizarTempo();
+      }
       if (/não está mais livre/.test(msgErro(err)) && n.serv) escolherServ(n.serv); // recarrega os horários
       aviso('avisoNovo', msgErro(err));
     });
@@ -4125,7 +4167,7 @@
     btn.disabled = true; btn.textContent = 'Salvando...';
     aviso('avisoNovo', '');
     var corpo = {
-      idPet: n.pet.id, codigo: n.serv.codigo, data: n.data, hora: n.hora, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
+      idPet: n.pet.id, codigo: n.serv.codigo, data: n.data, hora: n.hora, encaixe: n.encaixe === true, extrasEm: n.extrasEm || 'primeiro', banhos: n.trocas || [],
       fatores: copiaFatores(n.fatores), filhote: n.filhoteOk === true, estado: n.fatores.estado,
       responsavel: $('responsavel').value.trim(), obs: $('obs').value.trim()
     };
@@ -6536,8 +6578,9 @@
         else {
           b.livres = livres(data, t.duracao, t.desembolo.incluido, extra);
           if (!hora) b.motivo = 'Escolha o horário.';
-          else if (b.livres.indexOf(hora) < 0) b.motivo = 'Horário ocupado.';
-          else b.ok = true;
+          else if (b.livres.indexOf(hora) >= 0) b.ok = true;
+          else if (i === 0 ? c.encaixe : tr.encaixe) { b.ok = true; b.encaixe = true; } // v13
+          else { b.motivo = 'Horário ocupado.'; b.podeEncaixar = true; }
         }
         if (b.ok) {
           var ini = min(hora), fm = t.desembolo.incluido ? fimReal(janelasDia(data), ini, t.duracao, true) : ini + t.duracao;
@@ -6563,7 +6606,7 @@
         var a = { id: 'A' + ('000' + (++seq)).slice(-4), data: b.data, hora: b.hora, fim: b.fim, idPet: pet.id, pet: pet.nome, tutor: pet.tutor,
           whats: pet.whats, porte: pet.porte, servico: s.servico + ' (banho ' + b.n + ' de ' + s.banhos + ')' + (b.itens.length ? ' + ' + b.itens.map(curto).join(', ') : ''),
           codigo: '', preco: i === 0 ? m.preco : 0, responsavel: c.responsavel || '', etapa: 'Aguardando', obs: c.obs || '', duracao: b.duracao, calculo: b.calculo,
-          desembolo: des, plano: id, banhoPlano: b.n + '/' + s.banhos, tipoPlano: s.clube ? 'Clube' : 'Pacote', validade: m.dataFim };
+          desembolo: des, plano: id, banhoPlano: b.n + '/' + s.banhos, tipoPlano: s.clube ? 'Clube' : 'Pacote', validade: m.dataFim, encaixe: !!b.encaixe };
         completar(a, i === 0 ? { pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : c.pulgas === 'naosei' ? 'Não sei' : '', pedido: c.pedido, pagamento: c.pagamento } : {});
         ags.push(a); return a;
       });
@@ -7276,9 +7319,11 @@
             if (c.pagamento && cfg.formasPagamento.indexOf(c.pagamento) < 0) return resp({ ok: false, erro: 'Forma de pagamento inválida.' });
             if (sv.pedeLamina && ['4', '7', '10'].indexOf(String(c.lamina || '')) < 0) return resp({ ok: false, erro: 'Escolha a altura da lâmina.' }); // v5
             var trS = checarTrava(c, { data: c.data }); if (trS) return resp(trS);
-            if (livres(c.data, t.duracao, t.desembolo.incluido).indexOf(c.hora) < 0) return resp({ ok: false, erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
+            var foraS = livres(c.data, t.duracao, t.desembolo.incluido).indexOf(c.hora) < 0; // v13
+            if (foraS && !c.encaixe) return resp({ ok: false, naoCabe: true, motivo: 'Esse horário já está cheio.', erro: 'O horário ' + c.hora + ' não está mais livre. Escolha outro.' });
             var a = novo(c.data, c.hora, pet, sv, { resp: c.responsavel, obs: c.obs, fatores: c.fatores, extras: c.extras, lamina: sv.pedeLamina ? String(c.lamina) : '',
               pulgas: c.pulgas === true ? 'Sim' : c.pulgas === false ? 'Não' : c.pulgas === 'naosei' ? 'Não sei' : '', pedido: String(c.pedido || '').slice(0, 300), pagamento: c.pagamento });
+            a.encaixe = foraS; if (!a.fim) a.fim = hm(min(c.hora) + t.duracao);
             pet.estadoLoja = t.fatores.estado; // como a coluna Q da aba Pets
             baixaFilaD(pet.id, c.data);
             return resp({ ok: true, agendamento: pub(a), mensagem: mensagemDe(pub(a)) });
