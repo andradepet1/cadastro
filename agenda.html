@@ -1979,19 +1979,12 @@
   }
   /** Confirmação do agendamento (depois de salvar e no botão WhatsApp dos detalhes). */
   function mensagemDe(a) {
-    var d = dataDe(a.data), des = num(a.desembolo), ex = listaExtras(a), vEx = num(a.valorExtras);
+    var d = dataDe(a.data), des = num(a.desembolo), ex = listaExtras(a);
     var sx = sexoDe(a), T = nomeProprio(nomeCurto(a)), P = nomeProprio(semAspas(a.pet));
-    var partes = [];
-    if (ex.length || des > 0) {
-      partes.push(txtServ(a) + ' ' + reais(a.preco));
-      if (ex.length) partes.push(ex.join(', ').toLowerCase() + ' ' + reais(vEx));
-      if (des > 0) partes.push('desembolo ' + reais(des));
-    }
-    var valor = reais(totalDe(a)) + (partes.length ? ' (' + partes.join(' + ') + ')' : '');
-    // banho de plano: o valor do plano está só na linha do 1º banho
+    // v16: a confirmação não leva valor; o valor vai só na mensagem Pronto (fechamento)
     var txtValor = a.plano
-      ? (num(a.preco) > 0 ? ' Valor do plano: ' + reais(a.preco) + ', pagamento antecipado.' : ' Já incluído no plano.') + (des > 0 ? ' Desembolo à parte: ' + reais(des) + '.' : '')
-      : ' Valor: ' + valor + '.';
+      ? (num(a.preco) > 0 ? ' Plano com pagamento antecipado.' : ' Já incluído no plano.') + (des > 0 ? ' Desembolo à parte.' : '')
+      : '';
     var m = modelo('Confirmação', { tutor: nomeCurto(a), pet: semAspas(a.pet), sexo: sx,
       servico: semAspas(a.servico) + (des > 0 ? ' com desembolo' : '') + (ex.length ? ' + ' + ex.join(', ').toLowerCase() : ''),
       dia: DIAS_LONGO[d.getDay()] + ' ' + ddmm(a.data), hora: a.hora, total: reais(totalDe(a)), pagamento: a.pagamento || '',
@@ -2006,10 +1999,10 @@
     var t = totalDe(a), sx = sexoDe(a);
     var m = modelo('Lembrete', { tutor: nomeCurto(a), pet: semAspas(a.pet), servico: txtServ(a), dia: quandoTxt(a), hora: a.hora, sexo: sx,
       total: reais(t), pagamento: a.pagamento || '',
-      valor: a.plano && !t ? 'Já incluído no plano.' : t ? 'Valor: ' + reais(t) + (a.pagamento ? ' (' + a.pagamento + ')' : '') + '.' : '' });
+      valor: a.plano && !t ? 'Já incluído no plano.' : '' }); // v16: lembrete sem valor
     if (m) return m;
     return generoTxt('Olá, ' + nomeProprio(nomeCurto(a)) + '! Passando para lembrar do ' + txtServ(a) + ' do(a) ' + nomeProprio(semAspas(a.pet)) + ' ' + quandoTxt(a) + ' às ' + a.hora +
-      ' na ' + CFG.loja + '.' + (a.plano && !t ? ' Já incluído no plano.' : t ? ' Valor: ' + reais(t) + (a.pagamento ? ' (' + a.pagamento + ')' : '') + '.' : '') +
+      ' na ' + CFG.loja + '.' + (a.plano && !t ? ' Já incluído no plano.' : '') +
       ' Se precisar remarcar, é só responder aqui.', sx);
   }
   function msgInicio(a) {
