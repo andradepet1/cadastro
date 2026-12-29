@@ -2743,7 +2743,7 @@
     zap('Olá! Acabei de agendar pela página: ' + nomeProprio(a.pet) + ', ' + dia + ' às ' + a.hora + ', ' + a.servico +
       (extras.length ? ' + ' + extras.map(function (x) { return x.servico; }).join(', ') : '') +
       (a.lamina ? ', lâmina ' + a.lamina : '') +
-      ' (total ' + reais(total) + ', pagamento: ' + pag + '). Aguardo a confirmação.');
+      ' (pagamento: ' + pag + '). Aguardo a confirmação.'); // v17: sem o total na mensagem para a loja
     mostrar(5);
   }
   $('outroPet').addEventListener('click', function () { novoAgendamento(); mostrar(4); });
